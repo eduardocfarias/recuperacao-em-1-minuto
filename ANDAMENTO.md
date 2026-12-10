@@ -1,0 +1,29 @@
+# Andamento — Recuperação em 1 minuto (HR60)
+
+Registro de atualizações entre agentes para manter o `main` sincronizado.
+
+## 2026-12-10 — Melhorias de UX/UI e navegação (commit `a6976e0` / integrado em `feca5e2`)
+
+### O que mudou
+- **Menu expansível lateral (drawer):** botão `☰ Menu` + indicador da seção atual na barra superior fixa, com abertura/fechamento, backdrop, tecla `Esc` e destaque do item ativo.
+- **Telas focadas:** `#screen-faq`, `#screen-activities` e `#screen-roadmap` passaram a abrir como telas dedicadas a partir do menu (ou do link de FAQ no consentimento), com botão `← Voltar ao teste` que retorna exatamente à etapa ativa do fluxo.
+- **Painel ao vivo em 2 colunas:** na tela de exercício, pulso (BPM), HRV, pré-visualização da câmera, gráfico ao vivo, cronômetro e botão de parar ficaram lado a lado acima da dobra (`.live-dashboard`).
+- **Acordeões expansíveis (`<details class="info-accordion">`):** orientações extensas (aquecimento, escala de esforço 0–10, estimativa de FC e checklist de gravação no upload) foram organizadas em acordeões com ícones `+`/`−`.
+- **Destaque no resultado:** cartão de *Queda no 1.º minuto* destacado visualmente.
+- **Idiomas:** chaves `nav.*` e `upload.checklistTitle` adicionadas nos 4 idiomas (`pt`, `en`, `es`, `zh`), mantendo siglas `BR/US/ES/CN`.
+
+### Arquivos alterados
+- `index.html`
+- `styles.css`
+- `src/renderer.js`
+- `src/i18n.js`
+- `dist/renderer.bundle.js` (recompilado via `esbuild`)
+
+### Testes
+- `npm run build:renderer`: OK (`dist\renderer.bundle.js`, ~451.7 kb).
+- `npm run smoke` (inclui `scripts/boot-test.js`): **PASS** em todas as verificações (perfis, cálculo de queda em %, chaves i18n nos 4 idiomas, elementos HTML de upload/CSP, curva simulada, sintaxe Node e boot sem IPC).
+
+### O que falta (próximos passos)
+1. Testar a câmera real no PC do Eduardo (`DEMO_MODE=0` no `.env`, `npm start`) e validar pulso/HRV reais com `@smartspectra/node-sdk`.
+2. Gravar os vídeos de demonstração (GoPro + celular nos 60 s de recuperação + upload no app com OBS para remo, esteira e bike).
+3. Revisar e publicar o post no DEV (`DEV-POST-DRAFT.md`, tag `#presagechallenge`) até 27/12/2026 23:59 PST (28/12 04:59 BRT).

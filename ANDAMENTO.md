@@ -34,7 +34,8 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
   - Evolução e dossiê de março/2026 (VO₂ máx 54,75 ml/kg/min / 15,64 METs, queda de −24 bpm no 1.º min, FEVE 58%, LDL 39 mg/dL, HbA1c 5,5%, 66 kg).
   - Reversão de cardiopata para maratonista e preparação atual para os 10 km abaixo de 60 minutos com teto tático de 160 bpm e limite de 40 km/sem.
 - **Idiomas:** traduções completas adicionadas em `pt`, `en`, `es` e `zh` em `src/i18n.js`.
-- **Arquivos:** `index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`, `dist/renderer.bundle.js`.
+- **Mídia pessoal (`midia/`):** adicionados o vídeo da Maratona do Rio 2022 (`midia/VID-20220619-WA0046.mp4`) e a foto da chegada no Uphill da Serra dos Órgãos com 780 m de altimetria (`midia/imagem1.jpg`) com legendas nos 4 idiomas.
+- **Arquivos:** `index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`, `midia/`, `dist/renderer.bundle.js`.
 - **Testes:** `npm run build:renderer` e `npm run smoke` passaram após as edições.
 
 ## 2026-12-10 — Tela inicial compacta em 2 colunas (sem scroll)

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' blob:; worker-src 'self' blob:;">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recuperação em 1 minuto</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1 data-i18n="title">Recuperação em 1 minuto</h1>
+  <div class="lang-selector" role="group" aria-label="Idioma / Language / Idioma / 语言">
+    <button type="button" class="lang-btn active" data-lang="pt" aria-pressed="true"><span class="flag">🇧🇷</span><span class="lang-name">Português</span></button>
+    <button type="button" class="lang-btn" data-lang="en" aria-pressed="false"><span class="flag">🇺🇸</span><span class="lang-name">English</span></button>
+    <button type="button" class="lang-btn" data-lang="es" aria-pressed="false"><span class="flag">🇪🇸</span><span class="lang-name">Español</span></button>
+    <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false"><span class="flag">🇨🇳</span><span class="lang-name">中文</span></button>
+  </div>
+  <span id="mode-badge" class="badge">a carregar…</span>
+</header>
+<p id="status-line" class="status" data-i18n="welcome">Bem-vindo.</p>
+
+<main>
+  <!-- 1. CONSENTIMENTO -->
+  <section id="screen-consent" class="screen">
+    <h2 data-i18n="consent.title">Antes de começar</h2>
+    <p data-i18n="consent.intro">Esta app mede o seu pulso através da webcam, com o SDK SmartSpectra da Presage, durante um treino moderado a forte e durante 60 segundos depois de parar.</p>
+
+    <h3 data-i18n="consent.who">Quem é você?</h3>
+    <p class="hint" data-i18n="consent.whoHint">O perfil muda apenas o texto e a sugestão de ritmo do exercício. Não muda nenhum valor de referência nem dá conselho médico personalizado.</p>
+    <div class="profile-options" role="radiogroup" aria-label="Perfil">
+      <label><input type="radio" name="profile" value="sedentario"> <span data-i18n="profile.sedentario">Sedentário</span></label>
+      <label><input type="radio" name="profile" value="cardiopata"> <span data-i18n="profile.cardiopata">Cardiopata</span></label>
+      <label><input type="radio" name="profile" value="atleta"> <span data-i18n="profile.atleta">Atleta</span></label>
+    </div>
+    <p class="hint" data-i18n="consent.savedHint">Guardado apenas neste computador. Pode mudar quando quiser.</p>
+    <ul>
+      <li data-i18n-html="consent.liLocal"><strong>Processamento local:</strong> as imagens da câmara são processadas no seu computador. Nada é gravado nem guardado.</li>
+      <li data-i18n-html="consent.liStorage"><strong>Sem armazenamento:</strong> os valores de pulso existem apenas durante a sessão. Ao fechar a app, desaparecem.</li>
+      <li data-i18n-html="consent.liConsent"><strong>Consentimento:</strong> a câmara só liga depois de aceitar aqui. Pode parar a qualquer momento.</li>
+      <li data-i18n-html="consent.liNoDiag"><strong>Não é diagnóstico:</strong> o resultado é apenas informação/educação. Não é aconselhamento médico nem substitui o seu cardiologista. Nunca altere nem pare medicação por conta própria.</li>
+    </ul>
+    <p class="hint" data-i18n-html="consent.challengeHint"><strong>Regras do desafio:</strong> sem diagnóstico, sem decisão médica — apenas informação de bem-estar. Consentimento explícito e dados apenas locais.</p>
+    <label class="consent-check">
+      <input type="checkbox" id="consent-check">
+      <span data-i18n="consent.check">Li e aceito: a câmara pode ser usada apenas nesta sessão, os meus dados não são guardados, e compreendo que o resultado não é um diagnóstico.</span>
+    </label>
+    <button id="btn-consent" class="primary" data-i18n="consent.btn">Aceito — começar</button>
+    <button id="btn-consent-upload" class="secondary" data-i18n="consent.btnUpload">Aceito — subir vídeo gravado</button>
+    <p class="hint" data-i18n-html="consent.faqLink">Dúvidas sobre a ciência por trás da câmera? Veja as <a href="#screen-faq">perguntas frequentes</a> no fim desta página.</p>
+  </section>
+
+  <!-- 2. EXERCÍCIO -->
+  <section id="screen-exercise" class="screen hidden">
+    <h2 data-i18n="exercise.title">Exercício — teste de esforço</h2>
+    <p class="warning" data-i18n-html="exercise.warning"><strong>Só faça este teste se um profissional médico já liberou exercício para você.</strong> Todo exercício aqui precisa de validação médica. Se você tem histórico cardíaco, dor no peito, falta de ar fora do normal ou palpitações, não faça o teste — fale com o seu médico primeiro.</p>
+    <p data-i18n="exercise.intro">Faça um treino moderado a forte, que suba o pulso de verdade — por exemplo, 2 minutos de remo, esteira ou bike indoor. Busque a percepção de esforço entre 5 e 7 (de 0 a 10) ou o pulso entre 77% e 95% do máximo estimado (220 menos a sua idade). Quando parar, carregue no botão abaixo.</p>
+    <h3 data-i18n="exercise.howTitle">Como saber se o esforço está certo?</h3>
+    <p data-i18n-html="exercise.rpe"><strong>Escala de percepção de esforço (0 a 10):</strong> 0 é repouso, 3 é moderado (respira mais rápido, ainda fala frases), 5 é forte (fala só frases curtas), 7 é muito forte (mal consegue falar), 10 é o máximo. Para este teste, busque entre 5 e 7.</p>
+    <p data-i18n-html="exercise.hrScale"><strong>Escala de batimentos (estimativa):</strong> o pulso máximo estimado é 220 menos a sua idade — é só uma estimativa, varia de pessoa para pessoa. Esforço moderado fica entre 64% e 76% desse valor; vigoroso, entre 77% e 95%. Exemplo: aos 50 anos, o máximo estimado é 170 bpm; moderado fica entre 109 e 129 bpm, e vigoroso entre 131 e 162 bpm. Se você não sabe o seu limite, use a escala de percepção de esforço e a orientação do seu médico.</p>
+    <p id="exercise-advice" class="advice"></p>
+    <div class="pulse-box">
+      <div class="pulse-number"><span id="pulse-value">—</span><small>bpm</small></div>
+      <div class="hrv">HRV (RMSSD): <span id="hrv-value">—</span> ms</div>
+    </div>
+    <video id="camera-preview" autoplay muted playsinline></video>
+    <canvas id="pulse-chart" width="900" height="220"></canvas>
+    <p class="timer"><span data-i18n="exercise.timerLabel">Tempo de exercício:</span> <strong id="exercise-timer">00:00</strong></p>
+    <button id="btn-stop-exercise" class="primary" data-i18n="exercise.btnStop">Parei — iniciar recuperação de 60 s</button>
+  </section>
+
+  <!-- 2b. SUBIR VÍDEO GRAVADO -->
+  <section id="screen-upload" class="screen hidden">
+    <h2 data-i18n="upload.title">Subir vídeo gravado</h2>
+    <p class="warning" data-i18n-html="upload.warning"><strong>Só faça este teste se um profissional médico já liberou exercício para você.</strong> Todo exercício aqui precisa de validação médica. Se você tem histórico cardíaco, dor no peito, falta de ar fora do normal ou palpitações, não faça o teste — fale com o seu médico primeiro.</p>
+    <p data-i18n="upload.how">Grave o treino no celular (remo, esteira ou bike indoor) e depois suba o vídeo aqui. Não precisa de computador na academia.</p>
+    <ol>
+      <li data-i18n-html="upload.step1"><strong>1. Grave o treino:</strong> filme o seu rosto durante o esforço moderado a forte e continue a filmar por 1 minuto parado, de frente para a câmera, depois de parar.</li>
+      <li data-i18n-html="upload.step2"><strong>2. Marque o corte:</strong> arraste o cursor ou toque em "Marcar" no momento exato em que você saiu do treino e ficou parado.</li>
+      <li data-i18n-html="upload.step3"><strong>3. Analise:</strong> o app mede o pulso a partir do corte: o pico no fim do treino e a queda durante os 60 segundos parado.</li>
+    </ol>
+    <div class="notice" data-i18n-html="upload.before"><strong>Antes de subir o vídeo — leia com atenção:</strong><ul><li>O vídeo precisa ter pelo menos 60 segundos depois do ponto em que você saiu do treino forte e ficou parado na frente da câmera.</li><li>O rosto precisa estar enquadrado, com luz boa na frente. Se estiver fora do enquadramento ou com luz fraca, o app avisa e não inventa resultado.</li><li>O SDK leva alguns segundos para estabilizar depois do corte, por isso o pico medido pode ficar um pouco abaixo do pico real no instante da parada.</li><li>Grave um treino moderado a forte e fique parado 60 segundos na frente da câmera. Só faça com liberação médica.</li><li>O vídeo fica só neste computador e é descartado ao sair desta tela. O resultado é só informação, não diagnóstico.</li></ul></div>
+    <label class="upload-label" for="upload-file" data-i18n="upload.fileLabel">Escolher vídeo (mp4, mov ou webm)</label>
+    <input type="file" id="upload-file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm">
+    <video id="upload-preview" controls muted playsinline preload="metadata"></video>
+    <p class="hint" data-i18n="upload.cutHint">Arraste o cursor até ao momento em que parou o treino e ficou de frente para a câmera. O vídeo precisa de ter pelo menos 60 segundos a partir desse ponto.</p>
+    <input type="range" id="upload-cut-range" min="0" max="0" step="0.1" value="0" disabled>
+    <p class="timer"><span data-i18n="upload.cutLabel">Momento do corte:</span> <strong id="upload-cut-time">00:00</strong> / <span id="upload-duration">00:00</span></p>
+    <button id="btn-upload-mark" class="primary" data-i18n="upload.btnMark" disabled>Marcar aqui o fim do treino</button>
+    <button id="btn-upload-analyze" class="primary" data-i18n="upload.btnAnalyze" disabled>Analisar os 60 s a partir do corte</button>
+    <div class="pulse-box">
+      <div class="pulse-number"><span id="upload-pulse-value">—</span><small>bpm</small></div>
+    </div>
+    <div class="bar"><div id="upload-bar"></div></div>
+    <p class="hint" data-i18n-html="upload.note"><strong>Como funciona:</strong> o app lê o pulso do vídeo gravado com o mesmo SDK da câmera ao vivo. O SDK precisa de alguns segundos para estabilizar depois do corte, por isso o pico mostrado é o maior pulso medido nos 60 segundos — pode ficar um pouco abaixo do pico real no instante em que parou. O vídeo fica só neste computador e não é enviado para lado nenhum.</p>
+    <button id="btn-upload-back" class="secondary" data-i18n="upload.btnBack">Voltar ao início</button>
+  </section>
+
+  <!-- 3. RECUPERAÇÃO -->
+  <section id="screen-recovery" class="screen hidden">
+    <h2 data-i18n="recovery.title">Recuperação — 60 segundos</h2>
+    <p data-i18n="recovery.text">Fique parado, a respirar normalmente. O pulso continua a ser medido.</p>
+    <div class="pulse-box">
+      <div class="pulse-number"><span id="pulse-value-2">—</span><small>bpm</small></div>
+    </div>
+    <div class="big-timer" id="recovery-timer">01:00</div>
+    <div class="bar"><div id="recovery-bar"></div></div>
+  </section>
+
+  <!-- 4. RESULTADO -->
+  <section id="screen-result" class="screen hidden">
+    <h2 data-i18n="result.title">Resultado</h2>
+    <div class="results">
+      <div><span data-i18n="result.peak">Pulso máximo</span><strong id="result-peak">—</strong></div>
+      <div><span data-i18n="result.end">Pulso aos 60 s</span><strong id="result-end">—</strong></div>
+      <div><span data-i18n="result.drop">Queda no 1.º minuto</span><strong id="result-drop">—</strong></div>
+      <div><span data-i18n="result.dropPct">Queda em % do pulso máximo</span><strong id="result-drop-pct">—</strong></div>
+    </div>
+    <p class="hint" data-i18n="result.pctHint">A percentagem é apenas a descrição aritmética do que foi medido (queda ÷ pulso máximo × 100). Não é uma pontuação de saúde.</p>
+    <p id="result-reference" class="reference"></p>
+    <p class="reference-source" data-i18n="result.refSource">Referência educativa: estudo da Cleveland Clinic, publicado no New England Journal of Medicine, com mais de 2.400 pessoas acompanhadas durante 6 anos — uma queda de 12 batimentos ou menos no primeiro minuto após o esforço foi associada ao dobro do risco de morte. Este valor é um dado de um estudo em população geral, não uma avaliação individual.</p>
+    <p class="warning" data-i18n-html="result.warning"><strong>Aviso de segurança:</strong> isto é apenas informação. Não é um diagnóstico nem aconselhamento médico. Interprete o resultado com o seu cardiologista e nunca altere nem pare medicação por conta própria.</p>
+
+    <section class="context-box">
+      <h3><span data-i18n="context.title">Meu contexto</span> <span class="optional" data-i18n="context.optional">(opcional, só para si)</span></h3>
+      <p data-i18n="context.text">Anote aqui o que quiser guardar para a sua própria referência — por exemplo, os medicamentos que toma ou o que o seu médico lhe disse.</p>
+      <label for="context-notes" data-i18n="context.notesLabel">As minhas notas</label>
+      <textarea id="context-notes" rows="4" data-i18n-placeholder="context.notesPlaceholder" placeholder="Ex.: tomo betabloqueador de manhã; o meu cardiologista disse que posso fazer exercício leve."></textarea>
+      <label for="context-file" data-i18n="context.fileLabel">Relatório do médico (ficheiro local)</label>
+      <input type="file" id="context-file">
+      <p id="context-file-info" class="hint" data-i18n="context.fileNone">Nenhum ficheiro associado.</p>
+      <p class="warning" data-i18n-html="context.important"><strong>Importante:</strong> esta app não mede placas, não verifica medicamentos e não diagnostica nada. O ficheiro nunca é lido, analisado ou enviado — fica apenas o nome dele guardado neste computador. Qualquer dúvida sobre medicamentos ou placas é com o seu cardiologista.</p>
+      <p class="hint" data-i18n="context.hint">As notas e a referência ao ficheiro ficam guardadas apenas neste computador (armazenamento local). Nada é enviado para lado nenhum.</p>
+    </section>
+
+    <button id="btn-restart" class="primary" data-i18n="result.btnRestart">Fazer outra medição</button>
+  </section>
+
+  <!-- 5. PERGUNTAS FREQUENTES -->
+  <section id="screen-faq" class="screen">
+    <h2 data-i18n="faq.title">Perguntas frequentes</h2>
+
+    <details>
+      <summary data-i18n="faq.q1">Como é que a câmera mede o meu pulso?</summary>
+      <div data-i18n-html="faq.a1"><p>A técnica chama-se fotopletismografia remota (rPPG). A cada batimento, o sangue muda um bocadinho a cor da pele — impercetível a olho nu, mas visível para a câmera. O SDK SmartSpectra, da Presage, segue essa variação ao longo do vídeo e calcula o pulso, a variabilidade (HRV) e a respiração. Não precisa de tocar em nada, nem de relógio ou cinta.</p></div>
+    </details>
+
+    <details>
+      <summary data-i18n="faq.q2">Isto tem embasamento científico?</summary>
+      <div data-i18n-html="faq.a2"><p>Sim. A rPPG é estudada há anos em artigos científicos revistos por outros cientistas. O SmartSpectra Vital Signs Monitor 1.0 recebeu liberação 510(k) do FDA americano (K254169) para medir pulso e frequência respiratória pela câmera, sem sensores. Na validação clínica, comparando com ECG, o erro do pulso foi de 1,73 batimentos por minuto no Android e 1,77 no iPhone, em estudos com 112 e 99 participantes.</p><p>Onde ver: <a href="https://presagetech.com/" target="_blank" rel="noopener">presagetech.com</a> — página de validação clínica e cartões de modelo do SmartSpectra (FDA 510(k) K254169); <a href="https://fda-staging.innolitics.com/device/K254169" target="_blank" rel="noopener">registo do FDA 510(k) K254169</a>.</p></div>
+    </details>
+
+    <details>
+      <summary data-i18n="faq.q3">E se a pessoa tiver outra cor de pele?</summary>
+      <div data-i18n-html="faq.a3"><p>É uma pergunta legítima e um ponto fraco histórico desta tecnologia: a melanina absorve mais luz, por isso o sinal do pulso fica mais fraco na pele mais escura. Num estudo que auditou 100 pesquisas de rPPG, os métodos antigos erravam em média 5,2 bpm em pele clara e 14,1 bpm em pele bem escura; os modelos mais recentes, com inteligência artificial, reduziram essa diferença para 6,0 para 9,5 bpm, mas não a eliminaram.</p><p>A Presage afirma que testou os seus modelos nos seis tipos de pele da escala de Fitzpatrick e que o desempenho foi consistente entre tons de pele. Um estudo com o SDK da Presage (90 pessoas, 330 vídeos) encontrou um erro médio de 3 bpm em todos os grupos de tom de pele, sem queda de desempenho em nenhum grupo.</p><p>Na prática: luz boa na cara e ficar parado ajudam em qualquer tom de pele. Se a leitura oscilar muito, não confie nela sozinha — compare com o seu relógio ou com outro aparelho.</p><p>Onde ver: <a href="https://www.medrxiv.org/content/10.1101/2023.04.02.23288057v1.full.txt" target="_blank" rel="noopener">avaliação do SDK em diferentes tons de pele (medRxiv, 2023)</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12491395/" target="_blank" rel="noopener">auditoria de viés demográfico em rPPG (npj Digital Medicine, 2025)</a>.</p></div>
+    </details>
+
+    <details>
+      <summary data-i18n="faq.q4">Os valores são iguais para toda a gente?</summary>
+      <div data-i18n-html="faq.a4"><p>Não. O pulso e a recuperação variam de pessoa para pessoa — idade, treino, medicamentos (por exemplo, betabloqueadores), sono, stress e doenças do coração mudam os números. O valor de referência de 12 batimentos ou menos no primeiro minuto, associado ao dobro do risco de morte, vem de um estudo da Cleveland Clinic, publicado no New England Journal of Medicine, com mais de 2.400 pessoas acompanhadas durante 6 anos. É um dado de população geral, não uma avaliação individual. Para informações precisas sobre o seu caso, fale com o seu médico.</p></div>
+    </details>
+
+    <details>
+      <summary data-i18n="faq.q5">O que é a Medicina 3.0?</summary>
+      <div data-i18n-html="faq.a5"><p>É a ideia, popularizada pelo médico Peter Attia, de que a medicina não deve esperar pela doença para agir. Na Medicina 3.0, o paciente entende o seu próprio corpo — mede, acompanha e percebe os sinais — e leva essa informação ao seu médico, para prevenir doenças futuras em vez de só as tratar depois de aparecerem. Esta app segue esse espírito: mostra-lhe o que a câmera mediu, para que possa conversar com o seu cardiologista com dados na mão. Não diagnostica nada nem substitui o médico.</p></div>
+    </details>
+
+    <details>
+      <summary data-i18n="faq.q6">Posso confiar neste resultado?</summary>
+      <div data-i18n-html="faq.a6"><p>Confie, mas verifique. Compare a leitura da câmera com o seu relógio ou com outro aparelho, no mesmo momento. Se os valores forem próximos, a leitura está boa naquele ambiente. Se divergirem muito, desconfie da leitura da câmera. E lembre-se: isto é apenas informação e educação, não um diagnóstico. A interpretação é sempre com o seu cardiologista, e nunca altere nem pare medicação por conta própria.</p></div>
+    </details>
+
+    <details>
+      <summary data-i18n="faq.q7">Qual esforço preciso fazer para o teste valer?</summary>
+      <div data-i18n-html="faq.a7"><p>Um esforço moderado a forte, que suba o pulso de verdade — por exemplo, 2 minutos de remo, esteira ou bike indoor.</p><p><strong>Como saber se está no ponto?</strong> Use a escala de percepção de esforço (0 a 10): busque entre 5 (forte, só fala frases curtas) e 7 (muito forte, mal consegue falar). Ou use a escala de batimentos: o pulso máximo estimado é 220 menos a sua idade; moderado é 64% a 76% desse valor, vigoroso é 77% a 95%. São estimativas — o valor certo para você é o que o seu médico indicar.</p><p><strong>Sempre com validação médica:</strong> todo exercício aqui precisa de liberação de um profissional médico. Se você tem histórico cardíaco, dor no peito, falta de ar fora do normal ou palpitações, não faça o teste sem falar com o seu médico.</p></div>
+    </details>
+  </section>
+
+  <!-- 6. PRÓXIMOS PASSOS (VERSÃO FUTURA) -->
+  <section id="screen-roadmap" class="screen">
+    <h2 data-i18n="roadmap.title">Próximos passos — versão futura</h2>
+    <p class="hint" data-i18n="roadmap.hint">Estas funções ainda não existem. São o plano para depois do desafio, quando a versão da webcam estiver pronta e testada.</p>
+    <ol>
+      <li data-i18n-html="roadmap.item1"><strong>Importar o treino do relógio.</strong> Trazer o ficheiro exportado pelo relógio (Garmin, Coros ou Amazfit/Zepp) e comparar o pulso do relógio com o pulso medido pela câmera, lado a lado, na mesma tela.</li>
+      <li data-i18n-html="roadmap.item2"><strong>Ligar o relógio ao vivo.</strong> Ligar a conta Garmin, Coros ou Amazfit para o app ler o pulso do relógio durante o exercício, sempre com a sua autorização — cada marca precisa de uma ligação separada.</li>
+      <li data-i18n-html="roadmap.item3"><strong>Comparar câmera e relógio.</strong> Mostrar os dois valores ao mesmo tempo e dizer quando estão próximos ou quando divergem, para você saber em qual confiar naquele dia.</li>
+      <li data-i18n-html="roadmap.item4"><strong>Histórico e evolução.</strong> Guardar as suas medições neste computador e mostrar como a sua recuperação evolui ao longo das semanas.</li>
+      <li data-i18n-html="roadmap.item5"><strong>Levar ao médico.</strong> Gerar um resumo simples das medições para mostrar ao seu cardiologista — no espírito da Medicina 3.0, o paciente entende o próprio corpo e leva a informação ao médico para prevenir.</li>
+    </ol>
+    <p class="hint" data-i18n="roadmap.hint2">Nada disto muda a versão atual: a webcam continua a ser a medição principal, e o relógio entra como comparação, nunca como substituto do médico.</p>
+  </section>
+
+  <!-- 7. EXEMPLOS DE ATIVIDADES -->
+  <section id="screen-activities" class="screen">
+    <h2 data-i18n="activities.title">Exemplos de atividades</h2>
+    <p class="hint" data-i18n="activities.hint">O mesmo teste em 3 aparelhos: esforço com a câmera a medir o pulso ao vivo, depois 60 segundos parado para medir a recuperação. Só faça se o seu médico já liberou exercício leve a moderado. Pare imediatamente se sentir dor no peito, falta de ar fora do normal ou palpitações, e procure o seu médico.</p>
+
+    <details>
+      <summary data-i18n="activities.rowSummary">Remo indoor</summary>
+      <div data-i18n-html="activities.rowHow"><p><strong>Como fazer:</strong> 2 minutos de remo em ritmo forte, mas controlado, com a câmera a ver o seu rosto. Depois pare, sente-se e fique parado 60 segundos.</p></div>
+      <div data-i18n-html="activities.rowShow"><p><strong>O que mostrar no vídeo:</strong> o pulso a subir durante o remo, o pico ao parar e a queda nos 60 segundos.</p></div>
+      <div data-i18n-html="activities.rowScript"><p><strong>Roteiro (55–60 s):</strong> “Será que o remo derruba o pulso mais rápido que a esteira? Hoje eu testo. Dois minutos de remo, câmera lendo meu pulso ao vivo. Olha o pico. Agora 60 segundos parado. Caiu tanto em um minuto. Salva esse vídeo e comenta: remo ou esteira?”</p></div>
+    </details>
+
+    <details>
+      <summary data-i18n="activities.treadSummary">Esteira</summary>
+      <div data-i18n-html="activities.treadHow"><p><strong>Como fazer:</strong> 2 minutos de caminhada rápida ou corrida leve na esteira, com a câmera a ver o seu rosto. Depois pare, desça e fique parado 60 segundos.</p></div>
+      <div data-i18n-html="activities.treadShow"><p><strong>O que mostrar no vídeo:</strong> o pulso a subir na esteira, o pico ao parar e a queda nos 60 segundos — para comparar com o remo e a bike.</p></div>
+      <div data-i18n-html="activities.treadScript"><p><strong>Roteiro (55–60 s):</strong> “A esteira é o teste mais conhecido de todos, mas será que a recuperação é a melhor? Dois minutos aqui, câmera no meu rosto lendo o pulso. Pico. Agora 60 segundos parado. Essa foi a minha queda. Comenta: qual aparelho você quer ver no próximo?”</p></div>
+    </details>
+
+    <details>
+      <summary data-i18n="activities.bikeSummary">Bike indoor</summary>
+      <div data-i18n-html="activities.bikeHow"><p><strong>Como fazer:</strong> 2 minutos de bike indoor em ritmo forte, mas controlado, com a câmera a ver o seu rosto. Depois pare de pedalar e fique parado 60 segundos.</p></div>
+      <div data-i18n-html="activities.bikeShow"><p><strong>O que mostrar no vídeo:</strong> o pulso a subir na bike, o pico ao parar e a queda nos 60 segundos — a bike costuma ser mais leve para as articulações, e o teste mostra se a recuperação acompanha.</p></div>
+      <div data-i18n-html="activities.bikeScript"><p><strong>Roteiro (55–60 s):</strong> “A bike é mais leve para o joelho, mas será que o coração recupera igual? Dois minutos pedalando, câmera lendo meu pulso. Pico. Agora 60 segundos parado. Essa foi a queda na bike. Salva e me diz: remo, esteira ou bike?”</p></div>
+    </details>
+
+    <p class="hint" data-i18n="activities.tip">Dica de gravação: filme o aparelho e a tela do app ao mesmo tempo, para o público ver o pulso subindo e caindo. Os números são só informação — a interpretação é com o seu cardiologista.</p>
+  </section>
+</main>
+
+<footer>
+  <p data-i18n="footer">Recuperação em 1 minuto — desafio DEV Presage SmartSpectra SDK, Round Two. Apenas informação/educação.</p>
+</footer>
+
+<script src="dist/renderer.bundle.js"></script>
+</body>
+</html>

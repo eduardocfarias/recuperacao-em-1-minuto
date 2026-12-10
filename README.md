@@ -1,0 +1,105 @@
+# Recuperação em 1 minuto
+
+App de desktop (Electron) para o **DEV Presage SmartSpectra SDK Challenge — Round Two**.
+
+A webcam lê o seu pulso durante um treino moderado a forte (por exemplo, 2 minutos de remo, esteira ou bike indoor) e continua a medir durante 60 segundos depois de parar. No fim, a app mostra a queda da frequência cardíaca no 1.º minuto, ao lado da referência educativa do episódio Memento Mori sobre recuperação cardíaca.
+
+> **Apenas informação/educação.** Isto não é um diagnóstico nem aconselhamento médico. Interprete o resultado com o seu cardiologista e nunca altere nem pare medicação por conta própria.
+
+## O que faz
+
+1. **Consentimento** — explica o uso da câmara, o processamento local, a ausência de gravação/armazenamento e a ausência de diagnóstico. A câmara só liga depois de aceitar. Aqui escolhe-se também o **perfil** (sedentário / cardiopata / atleta), guardado apenas neste computador: muda só o texto e a sugestão de ritmo do exercício — nunca thresholds nem conselhos médicos personalizados.
+2. **Exercício** — pulso ao vivo (número grande), HRV (RMSSD), gráfico da curva e temporizador, durante o treino moderado a forte.
+3. **Recuperação** — contagem decrescente de 60 segundos, com o pulso a continuar a ser medido.
+4. **Resultado** — pulso máximo, pulso aos 60 s e queda no 1.º minuto **em bpm e em % do pulso máximo** (queda ÷ pico × 100, apenas a descrição aritmética do que foi medido, não uma pontuação de saúde), com a referência do estudo (queda ≤ 12 bpm associada ao dobro do risco de morte) e o aviso de segurança. Inclui ainda a secção opcional **"Meu contexto"**: notas em texto livre e referência a um ficheiro local (relatório do médico), guardados apenas neste computador. A app não lê o conteúdo do ficheiro, não analisa nada, não verifica medicamentos, não mede placas e não diagnostica — qualquer dúvida sobre medicamentos ou placas é com o cardiologista.
+5. **Subir vídeo gravado** — alternativa ao modo ao vivo, para quem treina sem computador por perto (ver secção abaixo).
+
+## Subir vídeo gravado
+
+Grave o treino no celular (remo, esteira ou bike indoor) e analise-o depois no PC:
+
+1. **Grave:** filme o seu rosto durante o esforço moderado a forte e continue a filmar por 1 minuto parado, de frente para a câmera, depois de parar. O vídeo precisa de ter pelo menos 60 segundos a partir do momento em que parou.
+2. **Aceite o consentimento** no ecrã inicial e escolha **"Aceito — subir vídeo gravado"**.
+3. **Escolha o vídeo** (mp4, mov ou webm) e veja a pré-visualização.
+4. **Marque o corte:** arraste o cursor até ao momento exato em que saiu do treino forte e ficou parado de frente para a câmera — ou toque em "Marcar aqui o fim do treino" enquanto o vídeo está a tocar nesse momento.
+5. **Analise:** toque em "Analisar os 60 s a partir do corte". O app reproduz o vídeo a partir do corte e mede o pulso com o mesmo SDK da câmera ao vivo, mostrando o mesmo resultado (pico, pulso aos 60 s, queda em bpm e em %).
+
+**Como funciona por dentro:** o SDK SmartSpectra (renderer) aceita qualquer `MediaStream` através de `useMediaStream()` — os docs citam `<canvas>.captureStream()` como exemplo; aqui o vídeo gravado alimenta o SDK através de `<video>.captureStream()`. O SDK do processo principal também tem `useFile()`, mas o renderer não pode importar essa entrada (koffi/FFI), por isso o caminho é o `captureStream()`.
+
+**Limite honesto:** o SDK precisa de alguns segundos para estabilizar depois do corte, por isso o pico mostrado é o maior pulso medido nos 60 segundos — pode ficar um pouco abaixo do pico real no instante em que a pessoa parou. Se o SDK não conseguir medir o pulso no vídeo (rosto fora de enquadramento, luz fraca), o app avisa e não inventa um resultado. O vídeo fica só neste computador (URL local temporário) e não é enviado para lado nenhum.
+
+**Só com liberação médica:** todo exercício aqui precisa de validação de um profissional médico — ver o aviso no ecrã de exercício e no FAQ.
+
+## Requisitos
+
+- Node.js 20 LTS (ou superior)
+- Uma chave de API SmartSpectra (ver abaixo) — **não é precisa para testar em modo SIMULAÇÃO**
+- Webcam (só para o modo real)
+
+## Instalação
+
+```bash
+npm install
+```
+
+Isto descarrega o SDK `@smartspectra/node-sdk` e os runtimes nativos (algumas centenas de MB, é normal).
+
+## Obter a chave da API
+
+1. Crie conta em <https://physiology.presagetech.com>
+2. Código do desafio (2 meses grátis de SmartSpectra Premium, resgatar até **2027-01-04**): `PRESAGEDEV26`
+3. Copie o ficheiro de exemplo e preencha a chave:
+
+```bash
+cp .env.example .env
+# editar .env: SMARTSPECTRA_API_KEY=...
+```
+
+A chave vive no `.env`, é lida pelo processo principal e **nunca** é embutida no código nem enviada para o repositório (`.gitignore` cobre o `.env`).
+
+## Correr
+
+```bash
+npm start        # igual a npm run dev
+```
+
+- **Com chave no `.env`:** modo real, com a câmara.
+- **Sem chave, ou com `DEMO_MODE=1` no `.env`:** modo **SIMULAÇÃO** — uma curva de pulso plausível (sobe no exercício, cai na recuperação) para testar o fluxo completo e gravar o vídeo de demonstração. A interface mostra sempre o selo `SIMULAÇÃO`.
+
+Não há botão de alternância na interface: o modo é decidido pelo `.env`, para a demonstração ser inequívoca. Para gravar o vídeo de demonstração, deixe `DEMO_MODE=1`.
+
+## Teste de fumo (sem janela, sem chave, sem câmara)
+
+```bash
+npm run smoke
+```
+
+Verifica a curva simulada, a sintaxe dos ficheiros, os scripts e a geração do bundle do renderer.
+
+## Consentimento e tratamento de dados (para a submissão DEV)
+
+- **O que é recolhido:** imagens da webcam (modo ao vivo) ou do vídeo gravado que o utilizador escolhe subir (modo upload), processadas localmente pelo SDK SmartSpectra para extrair pulso e HRV. Nada é gravado, enviado ou guardado. O vídeo subido fica apenas neste computador como URL local temporária e é descartado ao sair do ecrã.
+- **Perfil e "Meu contexto":** o perfil escolhido e as notas do utilizador ficam apenas no armazenamento local deste computador. Do ficheiro local associado guarda-se apenas o nome (e o tamanho, para referência); o conteúdo nunca é lido, analisado ou enviado.
+- **Consentimento:** a câmara só é pedida depois de o utilizador aceitar explicitamente no ecrã de consentimento. Pode parar a qualquer momento; ao fechar a app, todos os valores desaparecem.
+- **Finalidade:** apenas mostrar a recuperação da frequência cardíaca como informação educativa.
+- **O que NÃO faz:** não diagnostica, não trata, não decide sobre saúde, não monitoriza ninguém sem consentimento.
+- **Segurança:** o resultado deve ser interpretado com um cardiologista; nunca alterar nem parar medicação por conta própria.
+
+## Prazo do desafio
+
+Submissões até **27 de dezembro de 2026, 23h59 PST** (28 de dezembro, 04h59 BRT). Vencedores anunciados a 14 de janeiro de 2027.
+
+## Estrutura
+
+```
+main.js                 processo principal (janela, IPC, chave do .env)
+preload.js              ponte do SDK + ponte própria (contextBridge)
+index.html / styles.css interface em pt-BR
+src/renderer.js         lógica do fluxo e do SDK
+src/demo-pulse.js       simulador de pulso (modo SIMULAÇÃO)
+scripts/smoke-test.js   teste de fumo headless
+```
+
+## Licença
+
+MIT

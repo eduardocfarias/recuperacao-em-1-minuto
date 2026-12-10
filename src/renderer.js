@@ -1,0 +1,562 @@
+// Recuperação em 1 minuto — renderer (empacotado com esbuild para dist/renderer.bundle.js)
+// Fluxo: consentimento → treino moderado a forte → recuperação 60 s → resultado.
+// Modo real: SmartSpectra SDK lê o pulso pela webcam.
+// Modo SIMULAÇÃO: curva de pulso simulada (src/demo-pulse.js), sem chave nem câmara.
+const { makeDemoPulse } = require('./demo-pulse');
+const { PROFILES, dropPercent } = require('./profiles');
+const { t, applyLang, initLang } = require('./i18n');
+
+// Perfil e notas ficam SÓ neste computador (localStorage). Nada é enviado.
+// O perfil muda apenas o texto e a sugestão de ritmo — nunca thresholds
+// nem conselhos médicos personalizados.
+const LS_PROFILE = 'recuperacao:perfil';
+const LS_NOTES = 'recuperacao:contexto:notas';
+const LS_FILE = 'recuperacao:contexto:ficheiro';
+
+const $ = (id) => document.getElementById(id);
+const els = {
+  consent: $('screen-consent'),
+  exercise: $('screen-exercise'),
+  recovery: $('screen-recovery'),
+  result: $('screen-result'),
+  upload: $('screen-upload'),
+  badge: $('mode-badge'),
+  pulse: $('pulse-value'),
+  hrv: $('hrv-value'),
+  status: $('status-line'),
+  video: $('camera-preview'),
+  chart: $('pulse-chart'),
+  exTimer: $('exercise-timer'),
+  recTimer: $('recovery-timer'),
+  recBar: $('recovery-bar'),
+  resPeak: $('result-peak'),
+  resEnd: $('result-end'),
+  resDrop: $('result-drop'),
+  resRef: $('result-reference'),
+};
+
+let config = { demoMode: true, hasApiKey: false, apiKey: '' };
+let profile = 'sedentario';
+let sdk = null;
+let demo = null;
+let samples = []; // { t, pulse } — t em segundos desde o início do exercício
+let phase = 'consent';
+let phaseStart = 0;
+let peakPulse = 0;
+let intervalId = null;
+let recoveryEndPulse = null;
+
+function show(screen) {
+  for (const s of [els.consent, els.exercise, els.recovery, els.result, els.upload]) s.classList.add('hidden');
+  screen.classList.remove('hidden');
+}
+
+function setStatus(text) {
+  els.status.textContent = text;
+}
+
+function drawChart() {
+  const ctx = els.chart.getContext('2d');
+  const w = els.chart.width;
+  const h = els.chart.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = '#e5e7eb';
+  ctx.beginPath();
+  for (const y of [50, 100, 150]) {
+    const py = h - ((y - 40) / 160) * h;
+    ctx.moveTo(0, py);
+    ctx.lineTo(w, py);
+  }
+  ctx.stroke();
+  if (samples.length < 2) return;
+  const tMax = Math.max(120, samples[samples.length - 1].t);
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  samples.forEach((s, i) => {
+    const x = (s.t / tMax) * w;
+    const y = h - ((s.pulse - 40) / 160) * h;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+}
+
+function recordSample(pulse) {
+  const t = (Date.now() - phaseStart) / 1000;
+  samples.push({ t, pulse });
+  if (pulse > peakPulse) peakPulse = pulse;
+  els.pulse.textContent = pulse;
+  const p2 = document.getElementById('pulse-value-2');
+  if (p2) p2.textContent = pulse;
+  drawChart();
+}
+
+function tickDemo() {
+  const { pulse, hrvRmssd } = demo.tick();
+  els.hrv.textContent = hrvRmssd;
+  recordSample(pulse);
+}
+
+// ---- Modo real: SmartSpectra SDK -------------------------------------------
+async function startRealSdk() {
+  // Tudo a partir de entradas seguras para o renderer: o entry point
+  // '@smartspectra/node-sdk' (main) puxa koffi/FFI e NÃO pode ser empacotado
+  // para o browser. O renderer re-exporta as constantes e as mensagens
+  // vivem no subpath próprio, feito para bundlers (ver js/constants.js e
+  // js/messages/index.js do pacote instalado).
+  const { SmartSpectraSDK, breathingMetrics, cardioMetrics } = await import('@smartspectra/node-sdk/renderer');
+  const { decodeMetrics } = await import('@smartspectra/node-sdk/messages');
+  sdk = new SmartSpectraSDK({
+    apiKey: config.apiKey,
+    requestedMetrics: [...breathingMetrics, ...cardioMetrics],
+  });
+  sdk.on('streamAvailable', (stream) => {
+    els.video.srcObject = stream;
+  });
+  sdk.on('metrics', (buf) => {
+    const m = decodeMetrics(buf);
+    const pulse = m.cardio && m.cardio.pulseRate && m.cardio.pulseRate.length
+      ? m.cardio.pulseRate[m.cardio.pulseRate.length - 1].value
+      : null;
+    const hrv = m.cardio && m.cardio.hrv && m.cardio.hrv.length
+      ? m.cardio.hrv[m.cardio.hrv.length - 1].rmssd
+      : null;
+    if (pulse) recordSample(Math.round(pulse));
+    if (hrv) els.hrv.textContent = Math.round(hrv);
+  });
+  sdk.on('validationStatus', (_code, _ts, hint) => {
+    if (hint) setStatus(hint);
+  });
+  sdk.on('error', (_code, message) => {
+    setStatus(t('sdkError') + message);
+  });
+  await sdk.start();
+}
+
+async function startMeasurement() {
+  samples = [];
+  peakPulse = 0;
+  recoveryEndPulse = null;
+  if (config.demoMode) {
+    demo = makeDemoPulse();
+    setStatus(t('statusDemo'));
+    intervalId = setInterval(tickDemo, 1000);
+  } else {
+    await startRealSdk();
+    setStatus(t('statusReal'));
+  }
+}
+
+async function stopMeasurement() {
+  if (intervalId) { clearInterval(intervalId); intervalId = null; }
+  if (sdk) {
+    try { await sdk.stop(); } catch (e) { /* já parado */ }
+    try { sdk.destroy(); } catch (e) { /* ignorar */ }
+    sdk = null;
+  }
+}
+
+// ---- Fases ------------------------------------------------------------------
+function fmtClock(totalSeconds) {
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function startExercise() {
+  phase = 'exercise';
+  phaseStart = Date.now();
+  const advice = document.getElementById('exercise-advice');
+  if (advice) advice.textContent = t('advice.' + profile);
+  show(els.exercise);
+  const exInterval = setInterval(() => {
+    els.exTimer.textContent = fmtClock(Math.floor((Date.now() - phaseStart) / 1000));
+  }, 500);
+  els.exercise.dataset.interval = exInterval;
+}
+
+async function startRecovery() {
+  clearInterval(Number(els.exercise.dataset.interval));
+  if (demo) demo.startRecovery();
+  phase = 'recovery';
+  phaseStart = Date.now();
+  show(els.recovery);
+  setStatus(phase === 'recovery' && config.demoMode
+    ? t('statusSimRecovery')
+    : t('statusRecovery'));
+  let remaining = 60;
+  els.recTimer.textContent = '01:00';
+  els.recBar.style.width = '0%';
+  const recInterval = setInterval(() => {
+    remaining -= 1;
+    els.recTimer.textContent = fmtClock(Math.max(0, remaining));
+    els.recBar.style.width = ((60 - remaining) / 60 * 100) + '%';
+    if (remaining <= 0) {
+      clearInterval(recInterval);
+      finishRecovery();
+    }
+  }, 1000);
+}
+
+// Preenche o ecrã de resultado a partir de um pico e de um pulso final.
+// Partilhado pelo modo ao vivo e pelo upload de vídeo gravado.
+function fillResult(peak, last) {
+  const drop = peak - last;
+  els.resPeak.textContent = peak + ' bpm';
+  els.resEnd.textContent = last + ' bpm';
+  els.resDrop.textContent = (drop >= 0 ? '−' : '+') + Math.abs(drop) + ' bpm';
+  // Percentagem: apenas a descrição aritmética do que foi medido
+  // (queda ÷ pulso máximo × 100) — não é uma pontuação de saúde.
+  const pct = dropPercent(peak, last);
+  const pctEl = document.getElementById('result-drop-pct');
+  if (pctEl) pctEl.textContent = (pct >= 0 ? '−' : '+') + Math.abs(pct).toFixed(1).replace('.', ',') + '%';
+  els.resRef.textContent = drop <= 12
+    ? t('result.refLow')
+    : t('result.refHigh');
+  return drop;
+}
+
+async function finishRecovery() {
+  await stopMeasurement();
+  phase = 'result';
+  const last = samples.length ? samples[samples.length - 1].pulse : peakPulse;
+  recoveryEndPulse = last;
+  fillResult(peakPulse, last);
+  show(els.result);
+}
+
+// ---- Upload de vídeo gravado -------------------------------------------------
+// A pessoa grava o treino no celular (sem computador por perto) e depois sobe
+// o vídeo aqui. O SDK SmartSpectra (renderer) aceita qualquer MediaStream
+// através de useMediaStream() — os docs citam <canvas>.captureStream() como
+// exemplo; aqui usamos <video>.captureStream() do vídeo gravado. O SDK do
+// processo principal também tem useFile(), mas o renderer não pode importar
+// a entrada principal (koffi/FFI), por isso o caminho é o captureStream().
+// Limite honesto: o SDK precisa de alguns segundos para estabilizar depois
+// do corte; o pico é o maior pulso medido na janela de 60 s, e pode ficar
+// um pouco abaixo do pico real no instante em que a pessoa parou.
+let uploadVideo = null;      // elemento <video> de pré-visualização
+let uploadCut = 0;           // segundos: momento em que saiu do treino
+let uploadDuration = 0;      // segundos: duração total do vídeo
+let uploadSamples = [];      // { t, pulse } — t em segundos desde o corte
+let uploadSdk = null;
+let uploadInterval = null;
+let uploadDemo = null;
+let uploadObjectUrl = null;
+
+function fmtClockUpload(totalSeconds) {
+  return fmtClock(Math.max(0, Math.floor(totalSeconds)));
+}
+
+function setUploadCut(seconds) {
+  uploadCut = Math.max(0, Math.min(uploadDuration || 0, seconds));
+  const range = $('upload-cut-range');
+  if (range) range.value = String(uploadCut);
+  const label = $('upload-cut-time');
+  if (label) label.textContent = fmtClockUpload(uploadCut);
+  if (uploadVideo && Number.isFinite(uploadVideo.duration)) {
+    uploadVideo.currentTime = uploadCut;
+  }
+}
+
+function stopUploadAnalysis() {
+  if (uploadInterval) { clearInterval(uploadInterval); uploadInterval = null; }
+  if (uploadSdk) {
+    try { uploadSdk.stop(); } catch (e) { /* já parado */ }
+    try { uploadSdk.destroy(); } catch (e) { /* ignorar */ }
+    uploadSdk = null;
+  }
+  if (uploadVideo) uploadVideo.pause();
+}
+
+function finishUpload() {
+  stopUploadAnalysis();
+  const bar = $('upload-bar');
+  if (bar) bar.style.width = '100%';
+  if (uploadSamples.length < 5) {
+    // Sem sinal suficiente: não inventar um resultado.
+    setStatus(t('upload.errNoSignal'));
+    phase = 'upload';
+    return;
+  }
+  const peak = Math.max.apply(null, uploadSamples.map((s) => s.pulse));
+  const last = uploadSamples[uploadSamples.length - 1].pulse;
+  // Reutiliza o gráfico e o ecrã de resultado do modo ao vivo.
+  samples = uploadSamples.map((s) => ({ t: s.t, pulse: s.pulse }));
+  peakPulse = peak;
+  recoveryEndPulse = last;
+  drawChart();
+  fillResult(peak, last);
+  phase = 'result';
+  show(els.result);
+}
+
+async function analyzeUpload() {
+  if (!uploadVideo || !uploadDuration) return;
+  if (uploadCut + 60 > uploadDuration + 0.5) {
+    setStatus(t('upload.errShort'));
+    return;
+  }
+  uploadSamples = [];
+  phase = 'upload-analyzing';
+  setStatus(t('upload.statusAnalyzing'));
+  const pulseEl = $('upload-pulse-value');
+  const bar = $('upload-bar');
+  if (pulseEl) pulseEl.textContent = '—';
+  if (bar) bar.style.width = '0%';
+
+  if (config.demoMode) {
+    // SIMULAÇÃO: curva plausível — sobe até ao pico e cai na recuperação.
+    uploadDemo = makeDemoPulse();
+    for (let i = 0; i < 45; i++) uploadDemo.tick();
+    uploadDemo.startRecovery();
+    uploadVideo.currentTime = uploadCut;
+    try { await uploadVideo.play(); } catch (e) { /* reprodução bloqueada — segue na mesma */ }
+    uploadInterval = setInterval(() => {
+      const rel = uploadVideo.currentTime - uploadCut;
+      if (rel >= 60 || uploadVideo.ended) { finishUpload(); return; }
+      const { pulse } = uploadDemo.tick();
+      uploadSamples.push({ t: rel, pulse });
+      if (pulseEl) pulseEl.textContent = pulse;
+      if (bar) bar.style.width = Math.min(100, (rel / 60) * 100) + '%';
+    }, 1000);
+    return;
+  }
+
+  // MODO REAL: o vídeo gravado alimenta o SDK como um MediaStream.
+  const { SmartSpectraSDK, breathingMetrics, cardioMetrics } = await import('@smartspectra/node-sdk/renderer');
+  const { decodeMetrics } = await import('@smartspectra/node-sdk/messages');
+  uploadSdk = new SmartSpectraSDK({
+    apiKey: config.apiKey,
+    requestedMetrics: [...breathingMetrics, ...cardioMetrics],
+  });
+  uploadSdk.on('metrics', (buf) => {
+    const m = decodeMetrics(buf);
+    const pulse = m.cardio && m.cardio.pulseRate && m.cardio.pulseRate.length
+      ? m.cardio.pulseRate[m.cardio.pulseRate.length - 1].value
+      : null;
+    if (!pulse) return;
+    const rel = uploadVideo.currentTime - uploadCut;
+    if (rel < 0) return;
+    uploadSamples.push({ t: rel, pulse: Math.round(pulse) });
+    if (pulseEl) pulseEl.textContent = Math.round(pulse);
+  });
+  uploadSdk.on('validationStatus', (_code, _ts, hint) => {
+    if (hint) setStatus(hint);
+  });
+  uploadSdk.on('error', (_code, message) => {
+    setStatus(t('sdkError') + message);
+  });
+  const stream = uploadVideo.captureStream();
+  uploadSdk.useMediaStream(stream);
+  await uploadSdk.start();
+  uploadVideo.currentTime = uploadCut;
+  try { await uploadVideo.play(); } catch (e) { /* reprodução bloqueada — segue na mesma */ }
+  uploadInterval = setInterval(() => {
+    const rel = uploadVideo.currentTime - uploadCut;
+    if (bar) bar.style.width = Math.min(100, Math.max(0, rel / 60) * 100) + '%';
+    if (rel >= 60 || uploadVideo.ended) finishUpload();
+  }, 500);
+}
+
+function resetUpload() {
+  stopUploadAnalysis();
+  if (uploadObjectUrl) {
+    try { URL.revokeObjectURL(uploadObjectUrl); } catch (e) { /* ignorar */ }
+    uploadObjectUrl = null;
+  }
+  if (uploadVideo) {
+    uploadVideo.removeAttribute('src');
+    uploadVideo.load();
+  }
+  uploadCut = 0;
+  uploadDuration = 0;
+  uploadSamples = [];
+  uploadDemo = null;
+  const range = $('upload-cut-range');
+  if (range) { range.max = '0'; range.value = '0'; range.disabled = true; }
+  const dur = $('upload-duration');
+  if (dur) dur.textContent = '00:00';
+  const cut = $('upload-cut-time');
+  if (cut) cut.textContent = '00:00';
+  const pulseEl = $('upload-pulse-value');
+  if (pulseEl) pulseEl.textContent = '—';
+  const bar = $('upload-bar');
+  if (bar) bar.style.width = '0%';
+  const mark = $('btn-upload-mark');
+  if (mark) mark.disabled = true;
+  const analyze = $('btn-upload-analyze');
+  if (analyze) analyze.disabled = true;
+  const file = $('upload-file');
+  if (file) file.value = '';
+}
+
+function resetAll() {
+  phase = 'consent';
+  samples = [];
+  peakPulse = 0;
+  els.pulse.textContent = '—';
+  els.hrv.textContent = '—';
+  els.video.srcObject = null;
+  resetUpload();
+  drawChart();
+  show(els.consent);
+}
+
+// ---- Arranque ----------------------------------------------------------------
+window.addEventListener('DOMContentLoaded', async () => {
+  config = await window.recuperacao.getConfig();
+
+  // Idioma: restaurar o guardado localmente (padrão: português) e aplicar
+  // a todas as strings estáticas da página, sem recarregar.
+  initLang();
+
+  function refreshDynamicStrings() {
+    if (config.demoMode) {
+      els.badge.textContent = t('badgeDemo');
+      els.badge.classList.add('demo');
+      els.badge.classList.remove('real');
+    } else {
+      els.badge.textContent = t('badgeReal');
+      els.badge.classList.add('real');
+      els.badge.classList.remove('demo');
+    }
+    if (phase === 'consent') setStatus(t('welcome'));
+    else if (phase === 'exercise') setStatus(config.demoMode ? t('statusDemo') : t('statusReal'));
+    else if (phase === 'recovery') setStatus(config.demoMode ? t('statusSimRecovery') : t('statusRecovery'));
+    else if (phase === 'upload') setStatus(t('upload.statusIdle'));
+    const advice = document.getElementById('exercise-advice');
+    if (advice && advice.textContent) advice.textContent = t('advice.' + profile);
+    if (phase === 'result' && els.resRef.textContent) {
+      const drop = peakPulse - (recoveryEndPulse !== null ? recoveryEndPulse : peakPulse);
+      els.resRef.textContent = drop <= 12 ? t('result.refLow') : t('result.refHigh');
+    }
+    try {
+      const savedFile = window.localStorage.getItem(LS_FILE);
+      const fileInfoEl = document.getElementById('context-file-info');
+      if (savedFile && fileInfoEl) fileInfoEl.textContent = t('fileAssoc') + savedFile;
+    } catch (e) { /* ignorar */ }
+  }
+  refreshDynamicStrings();
+
+  // Seletor de idioma (bandeiras no header): troca imediata, sem recarregar.
+  document.querySelectorAll('.lang-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyLang(btn.getAttribute('data-lang'));
+      refreshDynamicStrings();
+    });
+  });
+
+  // Perfil: restaurar o guardado localmente e guardar cada mudança.
+  try {
+    const saved = window.localStorage.getItem(LS_PROFILE);
+    if (saved && PROFILES[saved]) profile = saved;
+  } catch (e) { /* armazenamento indisponível — segue com o padrão */ }
+  document.querySelectorAll('input[name="profile"]').forEach((radio) => {
+    radio.checked = radio.value === profile;
+    radio.addEventListener('change', () => {
+      profile = radio.value;
+      try { window.localStorage.setItem(LS_PROFILE, profile); } catch (e) { /* ignorar */ }
+    });
+  });
+
+  // "Meu contexto": notas em texto livre + referência ao ficheiro local.
+  // Guarda-se SÓ o nome do ficheiro. O conteúdo nunca é lido, analisado
+  // ou enviado — a app não verifica medicamentos nem mede placas.
+  const notesEl = document.getElementById('context-notes');
+  const fileEl = document.getElementById('context-file');
+  const fileInfoEl = document.getElementById('context-file-info');
+  try {
+    const savedNotes = window.localStorage.getItem(LS_NOTES);
+    if (savedNotes && notesEl) notesEl.value = savedNotes;
+    const savedFile = window.localStorage.getItem(LS_FILE);
+    if (savedFile && fileInfoEl) fileInfoEl.textContent = t('fileAssoc') + savedFile;
+  } catch (e) { /* ignorar */ }
+  if (notesEl) {
+    notesEl.addEventListener('input', () => {
+      try { window.localStorage.setItem(LS_NOTES, notesEl.value); } catch (e) { /* ignorar */ }
+    });
+  }
+  if (fileEl) {
+    fileEl.addEventListener('change', () => {
+      const f = fileEl.files && fileEl.files[0];
+      if (!f) return;
+      // Apenas o nome (e o tamanho, para referência). O ficheiro NÃO é lido.
+      const ref = f.name + ' (' + Math.round(f.size / 1024) + ' KB)';
+      try { window.localStorage.setItem(LS_FILE, ref); } catch (e) { /* ignorar */ }
+      if (fileInfoEl) fileInfoEl.textContent = t('fileAssoc') + ref;
+    });
+  }
+
+  $('btn-consent').addEventListener('click', async () => {
+    if (!$('consent-check').checked) {
+      setStatus(t('statusConsentRequired'));
+      return;
+    }
+    await startMeasurement();
+    startExercise();
+  });
+
+  // Subir vídeo gravado: mesmo consentimento, sem ligar a câmara.
+  $('btn-consent-upload').addEventListener('click', () => {
+    if (!$('consent-check').checked) {
+      setStatus(t('statusConsentRequired'));
+      return;
+    }
+    phase = 'upload';
+    show(els.upload);
+    setStatus(t('upload.statusIdle'));
+  });
+
+  // ---- Upload de vídeo gravado: ficheiro, corte e análise ------------------
+  uploadVideo = $('upload-preview');
+  const uploadFileEl = $('upload-file');
+  if (uploadFileEl) {
+    uploadFileEl.addEventListener('change', () => {
+      const f = uploadFileEl.files && uploadFileEl.files[0];
+      if (!f) return;
+      stopUploadAnalysis();
+      if (uploadObjectUrl) {
+        try { URL.revokeObjectURL(uploadObjectUrl); } catch (e) { /* ignorar */ }
+      }
+      uploadObjectUrl = URL.createObjectURL(f);
+      uploadVideo.src = uploadObjectUrl;
+      uploadVideo.load();
+      uploadVideo.onloadedmetadata = () => {
+        uploadDuration = uploadVideo.duration || 0;
+        const range = $('upload-cut-range');
+        if (range) {
+          range.max = String(uploadDuration);
+          range.step = '0.1';
+          range.value = '0';
+          range.disabled = false;
+        }
+        const dur = $('upload-duration');
+        if (dur) dur.textContent = fmtClockUpload(uploadDuration);
+        const mark = $('btn-upload-mark');
+        if (mark) mark.disabled = false;
+        const analyze = $('btn-upload-analyze');
+        if (analyze) analyze.disabled = false;
+        setUploadCut(0);
+        setStatus(t('upload.statusIdle'));
+      };
+    });
+  }
+  const uploadRange = $('upload-cut-range');
+  if (uploadRange) {
+    uploadRange.addEventListener('input', () => {
+      setUploadCut(parseFloat(uploadRange.value) || 0);
+    });
+  }
+  $('btn-upload-mark').addEventListener('click', () => {
+    if (!uploadVideo || !Number.isFinite(uploadVideo.currentTime)) return;
+    setUploadCut(uploadVideo.currentTime);
+  });
+  $('btn-upload-analyze').addEventListener('click', () => analyzeUpload());
+  $('btn-upload-back').addEventListener('click', resetAll);
+
+  $('btn-stop-exercise').addEventListener('click', () => startRecovery());
+  $('btn-restart').addEventListener('click', resetAll);
+  drawChart();
+});

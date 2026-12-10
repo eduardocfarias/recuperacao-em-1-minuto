@@ -31,7 +31,7 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
 ## 2026-12-10 — Nova seção "Sobre o desenvolvedor" no menu
 - **Menu e tela (`#screen-about`):** adicionado item `Sobre o desenvolvedor` no menu expansível (`nav.about`), com a história real do Eduardo Correa Farias (`@eduardocfarias`) extraída de `Parametros_Clinicos_Eduardo_V2`:
   - Angioplastia em agosto/2021 (3 stents: ADA 95% e ACx 90%).
-  - Evolução e dossiê de março/2026 (VO₂ máx 54,75 ml/kg/min / 15,64 METs, queda de −24 bpm no 1.º min, FEVE 58%, LDL 39 mg/dL, HbA1c 5,5%, 66 kg).
+  - Evolução e dossiê de março/2026 (VO₂ máx 54,75 ml/kg/min / 15,64 METs, queda de −24 bpm no 1.º min, FEVE 58%, LDL 39 mg/dL, HbA1c 5,5%, 63 kg, 1,65 m).
   - Reversão de cardiopata para maratonista e preparação atual para os 10 km abaixo de 60 minutos com teto tático de 160 bpm e limite de 40 km/sem.
 - **Idiomas:** traduções completas adicionadas em `pt`, `en`, `es` e `zh` em `src/i18n.js`.
 - **Mídia pessoal (`midia/`):** adicionados o vídeo da Maratona do Rio 2022 (`midia/VID-20220619-WA0046.mp4`) e a foto da chegada no Uphill da Serra dos Órgãos com 780 m de altimetria (`midia/imagem1.jpg`) com legendas nos 4 idiomas.

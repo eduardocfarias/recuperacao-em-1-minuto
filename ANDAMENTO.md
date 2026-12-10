@@ -31,5 +31,6 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
 ## 2026-12-10 — Tela inicial compacta em 2 colunas (sem scroll)
 - **Layout:** `#screen-consent` reorganizado em grade de 2 colunas (`.consent-grid`): à esquerda ficam perfil, aceite e botões de ação; à direita ficam o resumo de privacidade/não-diagnóstico e o acordeão expansível `Mais detalhes (perfil, desafio e FAQ)`.
 - **Altura:** banner superior limitado a `88px` (`object-fit: cover`) e espaçamentos ajustados para caber na janela padrão (`1100×800`) sem rolagem vertical.
+- **Texto de consentimento:** atualizado nos 4 idiomas (`pt`, `en`, `es`, `zh`) para incluir explicitamente o envio de vídeo gravado (upload) além da webcam ao vivo (`consent.intro`, `consent.liLocal`, `consent.liConsent`, `consent.check`).
 - **Arquivos:** `index.html`, `styles.css`, `src/i18n.js`, `dist/renderer.bundle.js`.
 - **Testes:** `npm run build:renderer` e `npm run smoke` passaram após as edições.

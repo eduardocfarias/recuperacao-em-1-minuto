@@ -11,6 +11,11 @@
 <header>
   <img class="brand-banner" src="assets/hr60-banner.png" alt="HR60 — Heart Rate Recovery. One Minute. One Heart. One Metric.">
   <div class="header-tools">
+    <button id="btn-nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-drawer">
+      <span class="nav-toggle-icon" aria-hidden="true">☰</span>
+      <span data-i18n="nav.menu">Menu</span>
+    </button>
+    <span id="nav-current-label" class="nav-current-pill" data-i18n="nav.flow">Teste de Recuperação</span>
     <label class="lang-selector" for="lang-select">
       <span class="lang-selector-label" aria-hidden="true">🌐</span>
       <select id="lang-select" class="lang-select" aria-label="Idioma / Language / Idioma / 语言">
@@ -23,6 +28,40 @@
     <span id="mode-badge" class="badge demo">SIMULAÇÃO</span>
   </div>
 </header>
+<div id="nav-backdrop" class="nav-backdrop hidden" aria-hidden="true"></div>
+<aside id="nav-drawer" class="nav-drawer hidden" aria-label="Navegação">
+  <div class="nav-drawer-header">
+    <strong data-i18n="nav.title">Navegação</strong>
+    <button id="btn-nav-close" class="nav-close" type="button" aria-label="Fechar menu">✕</button>
+  </div>
+  <nav class="nav-list">
+    <div class="nav-group-label" data-i18n="nav.groupMeasure">Medição</div>
+    <button type="button" class="nav-item active" data-nav="flow">
+      <span class="nav-item-icon" aria-hidden="true">🩺</span>
+      <span data-i18n="nav.flow">Teste de Recuperação</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="upload">
+      <span class="nav-item-icon" aria-hidden="true">🎬</span>
+      <span data-i18n="nav.upload">Subir vídeo gravado</span>
+    </button>
+    <div class="nav-group-label" data-i18n="nav.groupExplore">Guias &amp; Ciência</div>
+    <button type="button" class="nav-item" data-nav="activities">
+      <span class="nav-item-icon" aria-hidden="true">🏋️</span>
+      <span data-i18n="nav.activities">Exemplos de atividades</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="faq">
+      <span class="nav-item-icon" aria-hidden="true">❓</span>
+      <span data-i18n="nav.faq">Perguntas frequentes</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="roadmap">
+      <span class="nav-item-icon" aria-hidden="true">🗺️</span>
+      <span data-i18n="nav.roadmap">Próximos passos</span>
+    </button>
+  </nav>
+  <div class="nav-drawer-footer">
+    <p data-i18n="nav.privacyNote">Processamento 100% local. Nenhum dado é gravado ou enviado.</p>
+  </div>
+</aside>
 <p id="status-line" class="status" data-i18n="welcome">Bem-vindo.</p>
 
 <main>
@@ -67,22 +106,38 @@
 
   <!-- 2. EXERCÍCIO -->
   <section id="screen-exercise" class="screen hidden">
-    <h2 data-i18n="exercise.title">Exercício — teste de esforço</h2>
-    <p class="warning" data-i18n-html="exercise.warning"><strong>Só faça este teste se um profissional médico já liberou exercício para você.</strong> Todo exercício aqui precisa de validação médica. Se você tem histórico cardíaco, dor no peito, falta de ar fora do normal ou palpitações, não faça o teste — fale com o seu médico primeiro.</p>
-    <p data-i18n="exercise.intro">Faça um treino moderado a forte, que suba o pulso de verdade — por exemplo, 2 minutos de remo, esteira ou bike indoor. Busque a percepção de esforço entre 5 e 7 (de 0 a 10) ou o pulso entre 77% e 95% do máximo estimado (220 menos a sua idade). Quando parar, carregue no botão abaixo.</p>
-    <div class="notice" data-i18n-html="exercise.warmup"><strong>Aquecimento — faça antes do esforço forte:</strong> 3 a 5 minutos leves, com percepção de esforço de 2 a 3 (de 0 a 10) — você ainda consegue conversar normalmente. Nunca comece direto no esforço forte sem aquecer, ainda mais se você tem histórico cardíaco. Zona 2 não serve para este teste: é leve demais e não sobe o pulso o suficiente para a recuperação valer.</div>
-    <h3 data-i18n="exercise.howTitle">Como saber se o esforço está certo?</h3>
-    <p data-i18n-html="exercise.rpe"><strong>Escala de percepção de esforço (0 a 10):</strong> 0 é repouso, 3 é moderado (respira mais rápido, ainda fala frases), 5 é forte (fala só frases curtas), 7 é muito forte (mal consegue falar), 10 é o máximo. Para este teste, busque entre 5 e 7.</p>
-    <p data-i18n-html="exercise.hrScale"><strong>Escala de batimentos (estimativa):</strong> o pulso máximo estimado é 220 menos a sua idade — é só uma estimativa, varia de pessoa para pessoa. Esforço moderado fica entre 64% e 76% desse valor; vigoroso, entre 77% e 95%. Exemplo: aos 50 anos, o máximo estimado é 170 bpm; moderado fica entre 109 e 129 bpm, e vigoroso entre 131 e 162 bpm. Se você não sabe o seu limite, use a escala de percepção de esforço e a orientação do seu médico.</p>
-    <p id="exercise-advice" class="advice"></p>
-    <div class="pulse-box">
-      <div class="pulse-number"><span id="pulse-value">—</span><small>bpm</small></div>
-      <div class="hrv">HRV (RMSSD): <span id="hrv-value">—</span> ms</div>
+    <div class="screen-head">
+      <h2 data-i18n="exercise.title">Exercício — teste de esforço</h2>
     </div>
-    <video id="camera-preview" autoplay muted playsinline></video>
-    <canvas id="pulse-chart" width="900" height="220"></canvas>
-    <p class="timer"><span data-i18n="exercise.timerLabel">Tempo de exercício:</span> <strong id="exercise-timer">00:00</strong></p>
-    <button id="btn-stop-exercise" class="primary" data-i18n="exercise.btnStop">Parei — iniciar recuperação de 60 s</button>
+    <p class="warning" data-i18n-html="exercise.warning"><strong>Só faça este teste se um profissional médico já liberou exercício para você.</strong> Todo exercício aqui precisa de validação médica. Se você tem histórico cardíaco, dor no peito, falta de ar fora do normal ou palpitações, não faça o teste — fale com o seu médico primeiro.</p>
+    <p id="exercise-advice" class="advice"></p>
+
+    <div class="live-dashboard">
+      <div class="live-cam-col">
+        <div class="pulse-box">
+          <div class="pulse-number"><span id="pulse-value">—</span><small>bpm</small></div>
+          <div class="hrv">HRV (RMSSD): <span id="hrv-value">—</span> ms</div>
+        </div>
+        <video id="camera-preview" autoplay muted playsinline></video>
+      </div>
+      <div class="live-chart-col">
+        <canvas id="pulse-chart" width="900" height="220"></canvas>
+        <div class="live-controls">
+          <p class="timer"><span data-i18n="exercise.timerLabel">Tempo de exercício:</span> <strong id="exercise-timer">00:00</strong></p>
+          <button id="btn-stop-exercise" class="primary" data-i18n="exercise.btnStop">Parei — iniciar recuperação de 60 s</button>
+        </div>
+      </div>
+    </div>
+
+    <details class="info-accordion">
+      <summary data-i18n="exercise.howTitle">Como saber se o esforço está certo?</summary>
+      <div class="accordion-body">
+        <p data-i18n="exercise.intro">Faça um treino moderado a forte, que suba o pulso de verdade — por exemplo, 2 minutos de remo, esteira ou bike indoor. Busque a percepção de esforço entre 5 e 7 (de 0 a 10) ou o pulso entre 77% e 95% do máximo estimado (220 menos a sua idade). Quando parar, carregue no botão abaixo.</p>
+        <div class="notice" data-i18n-html="exercise.warmup"><strong>Aquecimento — faça antes do esforço forte:</strong> 3 a 5 minutos leves, com percepção de esforço de 2 a 3 (de 0 a 10) — você ainda consegue conversar normalmente. Nunca comece direto no esforço forte sem aquecer, ainda mais se você tem histórico cardíaco. Zona 2 não serve para este teste: é leve demais e não sobe o pulso o suficiente para a recuperação valer.</div>
+        <p data-i18n-html="exercise.rpe"><strong>Escala de percepção de esforço (0 a 10):</strong> 0 é repouso, 3 é moderado (respira mais rápido, ainda fala frases), 5 é forte (fala só frases curtas), 7 é muito forte (mal consegue falar), 10 é o máximo. Para este teste, busque entre 5 e 7.</p>
+        <p data-i18n-html="exercise.hrScale"><strong>Escala de batimentos (estimativa):</strong> o pulso máximo estimado é 220 menos a sua idade — é só uma estimativa, varia de pessoa para pessoa. Esforço moderado fica entre 64% e 76% desse valor; vigoroso, entre 77% e 95%. Exemplo: aos 50 anos, o máximo estimado é 170 bpm; moderado fica entre 109 e 129 bpm, e vigoroso entre 131 e 162 bpm. Se você não sabe o seu limite, use a escala de percepção de esforço e a orientação do seu médico.</p>
+      </div>
+    </details>
   </section>
 
   <!-- 2b. SUBIR VÍDEO GRAVADO -->
@@ -90,13 +145,18 @@
     <h2 data-i18n="upload.title">Subir vídeo gravado</h2>
     <p class="warning" data-i18n-html="upload.warning"><strong>Só faça este teste se um profissional médico já liberou exercício para você.</strong> Todo exercício aqui precisa de validação médica. Se você tem histórico cardíaco, dor no peito, falta de ar fora do normal ou palpitações, não faça o teste — fale com o seu médico primeiro.</p>
     <p data-i18n="upload.how">Grave o treino no celular (remo, esteira ou bike indoor) e depois suba o vídeo aqui. Não precisa de computador na academia.</p>
-    <ol>
+    <ol class="upload-steps">
       <li data-i18n-html="upload.step1"><strong>1. Grave o treino:</strong> filme o seu rosto durante o esforço moderado a forte e continue a filmar por 1 minuto parado, de frente para a câmera, depois de parar.</li>
       <li data-i18n-html="upload.step2"><strong>2. Marque o corte:</strong> arraste o cursor ou toque em "Marcar" no momento exato em que você saiu do treino e ficou parado.</li>
       <li data-i18n-html="upload.step3"><strong>3. Analise:</strong> o app mede o pulso a partir do corte: o pico no fim do treino e a queda durante os 60 segundos parado.</li>
     </ol>
-    <div class="notice" data-i18n-html="upload.warmup"><strong>Aquecimento antes do treino:</strong> faça 3 a 5 minutos leves (percepção de esforço 2 a 3 de 0 a 10, consegue conversar normal) antes do esforço forte. Nunca comece direto no esforço forte sem aquecer. Zona 2 não serve para este teste — é leve demais e não sobe o pulso o suficiente.</div>
-    <div class="notice" data-i18n-html="upload.before"><strong>Antes de subir o vídeo — leia com atenção:</strong><ul><li>O vídeo precisa ter pelo menos 60 segundos depois do ponto em que você saiu do treino forte e ficou parado na frente da câmera.</li><li>O rosto precisa estar enquadrado, com luz boa na frente. Se estiver fora do enquadramento ou com luz fraca, o app avisa e não inventa resultado.</li><li>O SDK leva alguns segundos para estabilizar depois do corte, por isso o pico medido pode ficar um pouco abaixo do pico real no instante da parada.</li><li>Grave um treino moderado a forte e fique parado 60 segundos na frente da câmera. Só faça com liberação médica.</li><li>O vídeo fica só neste computador e é descartado ao sair desta tela. O resultado é só informação, não diagnóstico.</li></ul></div>
+    <details class="info-accordion">
+      <summary data-i18n="upload.checklistTitle">Cuidados antes de gravar e subir</summary>
+      <div class="accordion-body">
+        <div class="notice" data-i18n-html="upload.warmup"><strong>Aquecimento antes do treino:</strong> faça 3 a 5 minutos leves (percepção de esforço 2 a 3 de 0 a 10, consegue conversar normal) antes do esforço forte. Nunca comece direto no esforço forte sem aquecer. Zona 2 não serve para este teste — é leve demais e não sobe o pulso o suficiente.</div>
+        <div class="notice" data-i18n-html="upload.before"><strong>Antes de subir o vídeo — leia com atenção:</strong><ul><li>O vídeo precisa ter pelo menos 60 segundos depois do ponto em que você saiu do treino forte e ficou parado na frente da câmera.</li><li>O rosto precisa estar enquadrado, com luz boa na frente. Se estiver fora do enquadramento ou com luz fraca, o app avisa e não inventa resultado.</li><li>O SDK leva alguns segundos para estabilizar depois do corte, por isso o pico medido pode ficar um pouco abaixo do pico real no instante da parada.</li><li>Grave um treino moderado a forte e fique parado 60 segundos na frente da câmera. Só faça com liberação médica.</li><li>O vídeo fica só neste computador e é descartado ao sair desta tela. O resultado é só informação, não diagnóstico.</li></ul></div>
+      </div>
+    </details>
     <label class="upload-label" for="upload-file" data-i18n="upload.fileLabel">Escolher vídeo (mp4, mov ou webm)</label>
     <input type="file" id="upload-file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm">
     <video id="upload-preview" controls muted playsinline preload="metadata"></video>
@@ -154,8 +214,11 @@
   </section>
 
   <!-- 5. PERGUNTAS FREQUENTES -->
-  <section id="screen-faq" class="screen">
-    <h2 data-i18n="faq.title">Perguntas frequentes</h2>
+  <section id="screen-faq" class="screen hidden">
+    <div class="screen-head">
+      <h2 data-i18n="faq.title">Perguntas frequentes</h2>
+      <button type="button" class="secondary btn-back-flow" data-i18n="nav.backToTest">← Voltar ao teste</button>
+    </div>
 
     <details>
       <summary data-i18n="faq.q1">Como é que a câmera mede o meu pulso?</summary>
@@ -194,8 +257,11 @@
   </section>
 
   <!-- 6. PRÓXIMOS PASSOS (VERSÃO FUTURA) -->
-  <section id="screen-roadmap" class="screen">
-    <h2 data-i18n="roadmap.title">Próximos passos — versão futura</h2>
+  <section id="screen-roadmap" class="screen hidden">
+    <div class="screen-head">
+      <h2 data-i18n="roadmap.title">Próximos passos — versão futura</h2>
+      <button type="button" class="secondary btn-back-flow" data-i18n="nav.backToTest">← Voltar ao teste</button>
+    </div>
     <p class="hint" data-i18n="roadmap.hint">Estas funções ainda não existem. São o plano para depois do desafio, quando a versão da webcam estiver pronta e testada.</p>
     <ol>
       <li data-i18n-html="roadmap.item1"><strong>Importar o treino do relógio.</strong> Trazer o ficheiro exportado pelo relógio (Garmin, Coros ou Amazfit/Zepp) e comparar o pulso do relógio com o pulso medido pela câmera, lado a lado, na mesma tela.</li>
@@ -209,8 +275,11 @@
   </section>
 
   <!-- 7. EXEMPLOS DE ATIVIDADES -->
-  <section id="screen-activities" class="screen">
-    <h2 data-i18n="activities.title">Exemplos de atividades</h2>
+  <section id="screen-activities" class="screen hidden">
+    <div class="screen-head">
+      <h2 data-i18n="activities.title">Exemplos de atividades</h2>
+      <button type="button" class="secondary btn-back-flow" data-i18n="nav.backToTest">← Voltar ao teste</button>
+    </div>
     <p class="hint" data-i18n="activities.hint">O mesmo teste em 3 aparelhos: esforço com a câmera a medir o pulso ao vivo, depois 60 segundos parado para medir a recuperação. Só faça se o seu médico já liberou exercício leve a moderado. Pare imediatamente se sentir dor no peito, falta de ar fora do normal ou palpitações, e procure o seu médico.</p>
     <p class="hint" data-i18n-html="activities.warmup"><strong>Aquecimento:</strong> antes do esforço forte, faça 3 a 5 minutos leves no mesmo aparelho (percepção de esforço 2 a 3 de 0 a 10, consegue conversar normal). Nunca comece direto no esforço forte sem aquecer. Zona 2 não serve para este teste — é leve demais para subir o pulso o suficiente.</p>
 

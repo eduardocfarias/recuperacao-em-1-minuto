@@ -74,34 +74,50 @@
 
   <!-- 1. CONSENTIMENTO -->
   <section id="screen-consent" class="screen">
-    <h2 data-i18n="consent.title">Antes de começar</h2>
-    <p class="hero-sub" data-i18n="consent.subtitle">Descubra quanto o seu pulso recupera em 1 minuto — pela câmera, sem relógio nem cinta.</p>
-    <p data-i18n="consent.intro">Esta app mede o seu pulso através da webcam, com o SDK SmartSpectra da Presage, durante um treino moderado a forte e durante 60 segundos depois de parar.</p>
+    <div class="consent-grid">
+      <div class="consent-main">
+        <h2 data-i18n="consent.title">Antes de começar</h2>
+        <p class="hero-sub" data-i18n="consent.subtitle">Descubra quanto o seu pulso recupera em 1 minuto — pela câmera, sem relógio nem cinta.</p>
 
-    <h3 data-i18n="consent.who">Quem é você?</h3>
-    <p class="hint" data-i18n="consent.whoHint">O perfil muda apenas o texto e a sugestão de ritmo do exercício. Não muda nenhum valor de referência nem dá conselho médico personalizado.</p>
-    <div class="profile-options" role="radiogroup" aria-label="Perfil">
-      <label class="profile-card"><input type="radio" name="profile" value="sedentario"> <span class="profile-icon">🚶</span> <span data-i18n="profile.sedentario">Sedentário</span></label>
-      <label class="profile-card"><input type="radio" name="profile" value="cardiopata"> <span class="profile-icon">❤️</span> <span data-i18n="profile.cardiopata">Cardiopata</span></label>
-      <label class="profile-card"><input type="radio" name="profile" value="atleta"> <span class="profile-icon">🏃</span> <span data-i18n="profile.atleta">Atleta</span></label>
+        <div class="profile-block">
+          <h3 class="compact-h3" data-i18n="consent.who">Quem é você?</h3>
+          <div class="profile-options" role="radiogroup" aria-label="Perfil">
+            <label class="profile-card"><input type="radio" name="profile" value="sedentario"> <span class="profile-icon">🚶</span> <span data-i18n="profile.sedentario">Sedentário</span></label>
+            <label class="profile-card"><input type="radio" name="profile" value="cardiopata"> <span class="profile-icon">❤️</span> <span data-i18n="profile.cardiopata">Cardiopata</span></label>
+            <label class="profile-card"><input type="radio" name="profile" value="atleta"> <span class="profile-icon">🏃</span> <span data-i18n="profile.atleta">Atleta</span></label>
+          </div>
+        </div>
+
+        <label class="consent-check">
+          <input type="checkbox" id="consent-check">
+          <span data-i18n="consent.check">Li e aceito: a câmara pode ser usada apenas nesta sessão, os meus dados não são guardados, e compreendo que o resultado não é um diagnóstico.</span>
+        </label>
+
+        <div class="cta-row">
+          <button id="btn-consent" class="primary" data-i18n="consent.btn">Aceito — começar</button>
+          <button id="btn-consent-upload" class="secondary" data-i18n="consent.btnUpload">Aceito — subir vídeo gravado</button>
+        </div>
+      </div>
+
+      <div class="consent-side">
+        <p class="consent-intro-compact" data-i18n="consent.intro">Esta app mede o seu pulso através da webcam, com o SDK SmartSpectra da Presage, durante um treino moderado a forte e durante 60 segundos depois de parar.</p>
+        <ul class="benefit-cards compact-benefits">
+          <li data-i18n-html="consent.liLocal"><strong>Processamento local:</strong> as imagens da câmara são processadas no seu computador. Nada é gravado nem guardado.</li>
+          <li data-i18n-html="consent.liStorage"><strong>Sem armazenamento:</strong> os valores de pulso existem apenas durante a sessão. Ao fechar a app, desaparecem.</li>
+          <li data-i18n-html="consent.liConsent"><strong>Consentimento:</strong> a câmara só liga depois de aceitar aqui. Pode parar a qualquer momento.</li>
+          <li data-i18n-html="consent.liNoDiag"><strong>Não é diagnóstico:</strong> o resultado é apenas informação/educação. Não é aconselhamento médico nem substitui o seu cardiologista. Nunca altere nem pare medicação por conta própria.</li>
+        </ul>
+        <details class="info-accordion compact-accordion">
+          <summary data-i18n="consent.moreInfo">Mais detalhes (perfil, desafio e FAQ)</summary>
+          <div class="accordion-body">
+            <p class="hint" data-i18n="consent.whoHint">O perfil muda apenas o texto e a sugestão de ritmo do exercício. Não muda nenhum valor de referência nem dá conselho médico personalizado.</p>
+            <p class="hint" data-i18n="consent.savedHint">Guardado apenas neste computador. Pode mudar quando quiser.</p>
+            <p class="hint" data-i18n-html="consent.challengeHint"><strong>Regras do desafio:</strong> sem diagnóstico, sem decisão médica — apenas informação de bem-estar. Consentimento explícito e dados apenas locais.</p>
+            <p class="hint" data-i18n-html="consent.faqLink">Dúvidas sobre a ciência por trás da câmera? Veja as <a href="#screen-faq">perguntas frequentes</a> no fim desta página.</p>
+          </div>
+        </details>
+      </div>
     </div>
-    <p class="hint" data-i18n="consent.savedHint">Guardado apenas neste computador. Pode mudar quando quiser.</p>
-    <ul class="benefit-cards">
-      <li data-i18n-html="consent.liLocal"><strong>Processamento local:</strong> as imagens da câmara são processadas no seu computador. Nada é gravado nem guardado.</li>
-      <li data-i18n-html="consent.liStorage"><strong>Sem armazenamento:</strong> os valores de pulso existem apenas durante a sessão. Ao fechar a app, desaparecem.</li>
-      <li data-i18n-html="consent.liConsent"><strong>Consentimento:</strong> a câmara só liga depois de aceitar aqui. Pode parar a qualquer momento.</li>
-      <li data-i18n-html="consent.liNoDiag"><strong>Não é diagnóstico:</strong> o resultado é apenas informação/educação. Não é aconselhamento médico nem substitui o seu cardiologista. Nunca altere nem pare medicação por conta própria.</li>
-    </ul>
-    <p class="hint" data-i18n-html="consent.challengeHint"><strong>Regras do desafio:</strong> sem diagnóstico, sem decisão médica — apenas informação de bem-estar. Consentimento explícito e dados apenas locais.</p>
-    <label class="consent-check">
-      <input type="checkbox" id="consent-check">
-      <span data-i18n="consent.check">Li e aceito: a câmara pode ser usada apenas nesta sessão, os meus dados não são guardados, e compreendo que o resultado não é um diagnóstico.</span>
-    </label>
-    <div class="cta-row">
-      <button id="btn-consent" class="primary" data-i18n="consent.btn">Aceito — começar</button>
-      <button id="btn-consent-upload" class="secondary" data-i18n="consent.btnUpload">Aceito — subir vídeo gravado</button>
-    </div>
-    <p class="hint" data-i18n-html="consent.faqLink">Dúvidas sobre a ciência por trás da câmera? Veja as <a href="#screen-faq">perguntas frequentes</a> no fim desta página.</p>
   </section>
 
   <!-- 2. EXERCÍCIO -->

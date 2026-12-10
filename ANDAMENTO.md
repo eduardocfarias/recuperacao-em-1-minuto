@@ -27,3 +27,9 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
 1. Testar a câmera real no PC do Eduardo (`DEMO_MODE=0` no `.env`, `npm start`) e validar pulso/HRV reais com `@smartspectra/node-sdk`.
 2. Gravar os vídeos de demonstração (GoPro + celular nos 60 s de recuperação + upload no app com OBS para remo, esteira e bike).
 3. Revisar e publicar o post no DEV (`DEV-POST-DRAFT.md`, tag `#presagechallenge`) até 27/12/2026 23:59 PST (28/12 04:59 BRT).
+
+## 2026-12-10 — Tela inicial compacta em 2 colunas (sem scroll)
+- **Layout:** `#screen-consent` reorganizado em grade de 2 colunas (`.consent-grid`): à esquerda ficam perfil, aceite e botões de ação; à direita ficam o resumo de privacidade/não-diagnóstico e o acordeão expansível `Mais detalhes (perfil, desafio e FAQ)`.
+- **Altura:** banner superior limitado a `88px` (`object-fit: cover`) e espaçamentos ajustados para caber na janela padrão (`1100×800`) sem rolagem vertical.
+- **Arquivos:** `index.html`, `styles.css`, `src/i18n.js`, `dist/renderer.bundle.js`.
+- **Testes:** `npm run build:renderer` e `npm run smoke` passaram após as edições.

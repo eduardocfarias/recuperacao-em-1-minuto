@@ -23,6 +23,7 @@ const els = {
   faq: $('screen-faq'),
   roadmap: $('screen-roadmap'),
   activities: $('screen-activities'),
+  about: $('screen-about'),
   badge: $('mode-badge'),
   pulse: $('pulse-value'),
   hrv: $('hrv-value'),
@@ -60,10 +61,11 @@ const NAV_KEY_FOR_SCREEN = {
   'screen-activities': 'activities',
   'screen-faq': 'faq',
   'screen-roadmap': 'roadmap',
+  'screen-about': 'about',
 };
 
 function show(screen) {
-  const all = [els.consent, els.exercise, els.recovery, els.result, els.upload, els.faq, els.roadmap, els.activities];
+  const all = [els.consent, els.exercise, els.recovery, els.result, els.upload, els.faq, els.roadmap, els.activities, els.about];
   for (const s of all) {
     if (s) s.classList.add('hidden');
   }
@@ -550,6 +552,8 @@ window.addEventListener('DOMContentLoaded', () => {
         show(els.faq);
       } else if (target === 'roadmap') {
         show(els.roadmap);
+      } else if (target === 'about') {
+        show(els.about);
       }
     });
   });

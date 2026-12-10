@@ -57,6 +57,10 @@
       <span class="nav-item-icon" aria-hidden="true">🗺️</span>
       <span data-i18n="nav.roadmap">Próximos passos</span>
     </button>
+    <button type="button" class="nav-item" data-nav="about">
+      <span class="nav-item-icon" aria-hidden="true">🏃</span>
+      <span data-i18n="nav.about">Sobre o desenvolvedor</span>
+    </button>
   </nav>
   <div class="nav-drawer-footer">
     <p data-i18n="nav.privacyNote">Processamento 100% local. Nenhum dado é gravado ou enviado.</p>
@@ -321,6 +325,56 @@
     </details>
 
     <p class="hint" data-i18n="activities.tip">Dica de gravação: filme o aparelho e a tela do app ao mesmo tempo, para o público ver o pulso subindo e caindo. Os números são só informação — a interpretação é com o seu cardiologista.</p>
+  </section>
+
+  <!-- 8. SOBRE O DESENVOLVEDOR -->
+  <section id="screen-about" class="screen hidden">
+    <div class="screen-head">
+      <h2 data-i18n="about.title">Sobre o desenvolvedor</h2>
+      <button type="button" class="secondary btn-back-flow" data-i18n="nav.backToTest">← Voltar ao teste</button>
+    </div>
+    <p class="hero-sub" data-i18n="about.subtitle">Eduardo Correa Farias (@eduardocfarias) — de cardiopata com 3 stents a atleta maratonista e defensor da Medicina 3.0.</p>
+
+    <div class="about-kpis">
+      <div><span data-i18n="about.kpiVo2Label">VO₂ máximo (TE 03/2026)</span><strong>54,75</strong><small>ml/kg/min · 15,64 METs</small></div>
+      <div><span data-i18n="about.kpiHrrLabel">Queda no 1.º minuto</span><strong>−24 bpm</strong><small>174 → 150 bpm</small></div>
+      <div><span data-i18n="about.kpiFeveLabel">Fração de ejeção (Eco)</span><strong>58%</strong><small data-i18n="about.kpiFeveSub">função VE preservada</small></div>
+      <div><span data-i18n="about.kpiLdlLabel">LDL (03/2026)</span><strong>39 mg/dL</strong><small>HbA1c 5,5% · 66 kg</small></div>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-card">
+        <h3 data-i18n="about.card1Title">1. O ponto de virada (Agosto/2021)</h3>
+        <p data-i18n="about.card1Text">Em agosto de 2021, aos 46 anos, Eduardo passou por angioplastia com 3 stents farmacológicos após obstruções graves: 95% na artéria descendente anterior (ADA, 2 stents) e 90% na circunflexa (ACx, 1 stent).</p>
+      </div>
+      <div class="about-card">
+        <h3 data-i18n="about.card2Title">2. Estudo, método e Medicina 3.0</h3>
+        <p data-i18n="about.card2Text">Com acompanhamento cardiológico rigoroso, controle metabólico e treinamento estruturado por zonas de frequência cardíaca (teto tático de segurança de 160 bpm e limite semanal de 40 km), transformou a reabilitação em estudo contínuo sobre longevidade.</p>
+      </div>
+      <div class="about-card">
+        <h3 data-i18n="about.card3Title">3. De cardiopata a maratonista</h3>
+        <p data-i18n="about.card3Text">A evolução clínica permitiu completar maratonas e alcançar condicionamento cardiovascular classificado como Excelente (AHA). Em 2026, reduziu o peso de ~73 kg para 66 kg e treina com foco em eficiência aeróbica para os 10 km abaixo de 60 minutos.</p>
+      </div>
+      <div class="about-card">
+        <h3 data-i18n="about.card4Title">4. Por que nasceu o HR60</h3>
+        <p data-i18n="about.card4Text">Ver a própria recuperação cardíaca (−24 bpm no 1.º minuto no teste ergométrico, sem isquemia) inspirou este app: permitir que qualquer pessoa — sedentária, cardiopata ou atleta — acompanhe esse sinal com uma câmera comum e leve dados reais ao seu médico.</p>
+      </div>
+    </div>
+
+    <details class="info-accordion">
+      <summary data-i18n="about.detailsTitle">Dossiê clínico resumido e parâmetros de segurança (2026)</summary>
+      <div class="accordion-body" data-i18n-html="about.detailsBody">
+        <ul>
+          <li><strong>Ecocardiograma (27/03/2026):</strong> FEVE 58%, função sistólica e diastólica preservadas, adaptações benignas de "coração de atleta" e acinesia inferobasal estabilizada.</li>
+          <li><strong>Eco Doppler de Carótidas (27/03/2026):</strong> placas antigas paralisadas (~15% na carótida esquerda), com fluxos normais.</li>
+          <li><strong>Metabólico (09/03/2026):</strong> LDL 39 mg/dL, HDL 42, triglicérides 104, HbA1c 5,5%, hemoglobina 16,1 g/dL.</li>
+          <li><strong>Teste Ergométrico (27/03/2026):</strong> protocolo rampa, FC máxima 174 bpm (103% da prevista), ausência de isquemia no pico, recuperação de −24 bpm no 1.º minuto.</li>
+          <li><strong>Regras de treino:</strong> Z2 (122–138 bpm), teto tático de 160 bpm, volume máximo de 40 km/semana e descarga automática se houver sobrecarga.</li>
+        </ul>
+      </div>
+    </details>
+
+    <p class="warning" data-i18n-html="about.warning"><strong>Aviso importante:</strong> esta é a trajetória pessoal do desenvolvedor, acompanhada por equipe médica e exames periódicos. Não é recomendação nem protocolo médico. Nunca inicie exercícios ou altere medicações sem liberação do seu cardiologista.</p>
   </section>
 </main>
 

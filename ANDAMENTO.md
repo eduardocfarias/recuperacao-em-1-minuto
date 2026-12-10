@@ -28,6 +28,15 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
 2. Gravar os vídeos de demonstração (GoPro + celular nos 60 s de recuperação + upload no app com OBS para remo, esteira e bike).
 3. Revisar e publicar o post no DEV (`DEV-POST-DRAFT.md`, tag `#presagechallenge`) até 27/12/2026 23:59 PST (28/12 04:59 BRT).
 
+## 2026-12-10 — Nova seção "Sobre o desenvolvedor" no menu
+- **Menu e tela (`#screen-about`):** adicionado item `Sobre o desenvolvedor` no menu expansível (`nav.about`), com a história real do Eduardo Correa Farias (`@eduardocfarias`) extraída de `Parametros_Clinicos_Eduardo_V2`:
+  - Angioplastia em agosto/2021 (3 stents: ADA 95% e ACx 90%).
+  - Evolução e dossiê de março/2026 (VO₂ máx 54,75 ml/kg/min / 15,64 METs, queda de −24 bpm no 1.º min, FEVE 58%, LDL 39 mg/dL, HbA1c 5,5%, 66 kg).
+  - Reversão de cardiopata para maratonista e preparação atual para os 10 km abaixo de 60 minutos com teto tático de 160 bpm e limite de 40 km/sem.
+- **Idiomas:** traduções completas adicionadas em `pt`, `en`, `es` e `zh` em `src/i18n.js`.
+- **Arquivos:** `index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`, `dist/renderer.bundle.js`.
+- **Testes:** `npm run build:renderer` e `npm run smoke` passaram após as edições.
+
 ## 2026-12-10 — Tela inicial compacta em 2 colunas (sem scroll)
 - **Layout:** `#screen-consent` reorganizado em grade de 2 colunas (`.consent-grid`): à esquerda ficam perfil, aceite e botões de ação; à direita ficam o resumo de privacidade/não-diagnóstico e o acordeão expansível `Mais detalhes (perfil, desafio e FAQ)`.
 - **Altura:** banner superior limitado a `88px` (`object-fit: cover`) e espaçamentos ajustados para caber na janela padrão (`1100×800`) sem rolagem vertical.

@@ -47,8 +47,21 @@ let intervalId = null;
 let recoveryEndPulse = null;
 
 function show(screen) {
-  for (const s of [els.consent, els.exercise, els.recovery, els.result, els.upload]) s.classList.add('hidden');
-  screen.classList.remove('hidden');
+  for (const s of [els.consent, els.exercise, els.recovery, els.result, els.upload]) {
+    if (s) s.classList.add('hidden');
+  }
+  if (screen) screen.classList.remove('hidden');
+  updateSteps();
+}
+
+// Indicador de passos (1 Consentimento → 2 Treino → 3 Recuperação → 4 Resultado).
+const STEP_FOR_PHASE = { consent: 0, exercise: 1, upload: 1, 'upload-analyzing': 1, recovery: 2, result: 3 };
+function updateSteps() {
+  const idx = STEP_FOR_PHASE[phase] !== undefined ? STEP_FOR_PHASE[phase] : 0;
+  document.querySelectorAll('.steps li').forEach((li, i) => {
+    li.classList.toggle('active', i === idx);
+    li.classList.toggle('done', i < idx);
+  });
 }
 
 function setStatus(text) {
@@ -405,12 +418,26 @@ function resetAll() {
 }
 
 // ---- Arranque ----------------------------------------------------------------
-window.addEventListener('DOMContentLoaded', async () => {
-  config = await window.recuperacao.getConfig();
+// REGRA DE OURO DO BOOT: nenhum botão espera pela configuração. Todos os
+// listeners são ligados PRIMEIRO; a config chega depois, com timeout e
+// fallback para SIMULAÇÃO. Se o preload/IPC falhar no Windows
+// (window.recuperacao indefinido), a app continua em simulação e mostra o
+// erro na linha de status — nunca fica presa em "a carregar…".
+function getConfigSafe() {
+  const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 5000));
+  let req;
+  try {
+    req = (window.recuperacao && typeof window.recuperacao.getConfig === 'function')
+      ? window.recuperacao.getConfig()
+      : Promise.reject(new Error('IPC indisponível'));
+  } catch (e) {
+    req = Promise.reject(e);
+  }
+  return Promise.race([req, timeout]);
+}
 
-  // Idioma: restaurar o guardado localmente (padrão: português) e aplicar
-  // a todas as strings estáticas da página, sem recarregar.
-  initLang();
+window.addEventListener('DOMContentLoaded', () => {
+  const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
 
   function refreshDynamicStrings() {
     if (config.demoMode) {
@@ -438,9 +465,14 @@ window.addEventListener('DOMContentLoaded', async () => {
       if (savedFile && fileInfoEl) fileInfoEl.textContent = t('fileAssoc') + savedFile;
     } catch (e) { /* ignorar */ }
   }
-  refreshDynamicStrings();
 
-  // Seletor de idioma (bandeiras no header): troca imediata, sem recarregar.
+  // 1. Idioma primeiro, sem depender da config. O selo já sai de
+  // "a carregar…" aqui, com o fallback de simulação.
+  initLang();
+  refreshDynamicStrings();
+  updateSteps();
+
+  // 2. TODOS os listeners, antes de qualquer await.
   document.querySelectorAll('.lang-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       applyLang(btn.getAttribute('data-lang'));
@@ -482,24 +514,32 @@ window.addEventListener('DOMContentLoaded', async () => {
     fileEl.addEventListener('change', () => {
       const f = fileEl.files && fileEl.files[0];
       if (!f) return;
-      // Apenas o nome (e o tamanho, para referência). O ficheiro NÃO é lido.
       const ref = f.name + ' (' + Math.round(f.size / 1024) + ' KB)';
       try { window.localStorage.setItem(LS_FILE, ref); } catch (e) { /* ignorar */ }
       if (fileInfoEl) fileInfoEl.textContent = t('fileAssoc') + ref;
     });
   }
 
-  $('btn-consent').addEventListener('click', async () => {
+  on('btn-consent', 'click', async () => {
     if (!$('consent-check').checked) {
       setStatus(t('statusConsentRequired'));
       return;
     }
-    await startMeasurement();
+    try {
+      await startMeasurement();
+    } catch (e) {
+      // Se o SDK real falhar (sem câmara, chave inválida...), não travar:
+      // cair para SIMULAÇÃO e continuar o fluxo, avisando na status line.
+      config.demoMode = true;
+      refreshDynamicStrings();
+      setStatus(t('sdkError') + (e && e.message ? e.message : ''));
+      await startMeasurement();
+    }
     startExercise();
   });
 
   // Subir vídeo gravado: mesmo consentimento, sem ligar a câmara.
-  $('btn-consent-upload').addEventListener('click', () => {
+  on('btn-consent-upload', 'click', () => {
     if (!$('consent-check').checked) {
       setStatus(t('statusConsentRequired'));
       return;
@@ -549,14 +589,28 @@ window.addEventListener('DOMContentLoaded', async () => {
       setUploadCut(parseFloat(uploadRange.value) || 0);
     });
   }
-  $('btn-upload-mark').addEventListener('click', () => {
+  on('btn-upload-mark', 'click', () => {
     if (!uploadVideo || !Number.isFinite(uploadVideo.currentTime)) return;
     setUploadCut(uploadVideo.currentTime);
   });
-  $('btn-upload-analyze').addEventListener('click', () => analyzeUpload());
-  $('btn-upload-back').addEventListener('click', resetAll);
+  on('btn-upload-analyze', 'click', () => {
+    Promise.resolve()
+      .then(() => analyzeUpload())
+      .catch((e) => setStatus(t('sdkError') + (e && e.message ? e.message : '')));
+  });
+  on('btn-upload-back', 'click', resetAll);
 
-  $('btn-stop-exercise').addEventListener('click', () => startRecovery());
-  $('btn-restart').addEventListener('click', resetAll);
+  on('btn-stop-exercise', 'click', () => startRecovery());
+  on('btn-restart', 'click', resetAll);
+
+  // 3. Config em segundo plano, com timeout (5 s) e fallback para simulação.
+  getConfigSafe().then((cfg) => {
+    if (cfg && typeof cfg.demoMode === 'boolean') config = cfg;
+    refreshDynamicStrings();
+  }).catch(() => {
+    config = { demoMode: true, hasApiKey: false, apiKey: '' };
+    refreshDynamicStrings();
+    setStatus(t('configError'));
+  });
   drawChart();
 });

@@ -85,6 +85,15 @@ Verifica a curva simulada, a sintaxe dos ficheiros, os scripts e a geração do 
 - **O que NÃO faz:** não diagnostica, não trata, não decide sobre saúde, não monitoriza ninguém sem consentimento.
 - **Segurança:** o resultado deve ser interpretado com um cardiologista; nunca alterar nem parar medicação por conta própria.
 
+## Próximos passos (após o desafio)
+
+1. **Importar o treino do relógio** (Garmin, Coros, Amazfit/Zepp) e comparar o pulso do relógio com o da câmara.
+2. **Ligar o relógio ao vivo**, com autorização do utilizador, uma ligação por marca.
+3. **Comparar câmara e relógio** lado a lado.
+4. **Histórico e evolução** das medições.
+5. **Resumo para o cardiologista** (Medicina 3.0).
+6. **Versão na web** — o app a correr no navegador, sem instalar nada, hospedado gratuitamente (GitHub Pages, Netlify ou Vercel), adaptado ao SDK de navegador da Presage, com a chave da API protegida por um servidor, nunca exposta no navegador. Isto é depois do desafio — a versão de computador continua a ser a principal para a submissão.
+
 ## Prazo do desafio
 
 Submissões até **27 de dezembro de 2026, 23h59 PST** (28 de dezembro, 04h59 BRT). Vencedores anunciados a 14 de janeiro de 2027.

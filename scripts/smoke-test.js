@@ -97,6 +97,16 @@ try {
   check('bundle do renderer gerado', false, e.message);
 }
 
+// 5. Boot à prova de falha (regressão do bug do Windows, 2026-12-10):
+// com o IPC indisponível (preload do SDK falhou), o selo tem de sair de
+// "a carregar…" e os botões têm de funcionar em SIMULAÇÃO.
+try {
+  execSync('node scripts/boot-test.js', { cwd: root, stdio: 'pipe' });
+  check('boot sem IPC: selo + botões funcionam', true);
+} catch (e) {
+  check('boot sem IPC: selo + botões funcionam', false, e.message);
+}
+
 if (failures > 0) {
   console.error(failures + ' verificação(ões) falharam.');
   process.exit(1);

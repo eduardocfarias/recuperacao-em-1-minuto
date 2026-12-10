@@ -20,6 +20,9 @@ const els = {
   recovery: $('screen-recovery'),
   result: $('screen-result'),
   upload: $('screen-upload'),
+  faq: $('screen-faq'),
+  roadmap: $('screen-roadmap'),
+  activities: $('screen-activities'),
   badge: $('mode-badge'),
   pulse: $('pulse-value'),
   hrv: $('hrv-value'),
@@ -46,11 +49,40 @@ let peakPulse = 0;
 let intervalId = null;
 let recoveryEndPulse = null;
 
+let lastFlowScreen = 'consent';
+const FLOW_SCREENS = new Set(['consent', 'exercise', 'recovery', 'result', 'upload']);
+const NAV_KEY_FOR_SCREEN = {
+  'screen-consent': 'flow',
+  'screen-exercise': 'flow',
+  'screen-recovery': 'flow',
+  'screen-result': 'flow',
+  'screen-upload': 'upload',
+  'screen-activities': 'activities',
+  'screen-faq': 'faq',
+  'screen-roadmap': 'roadmap',
+};
+
 function show(screen) {
-  for (const s of [els.consent, els.exercise, els.recovery, els.result, els.upload]) {
+  const all = [els.consent, els.exercise, els.recovery, els.result, els.upload, els.faq, els.roadmap, els.activities];
+  for (const s of all) {
     if (s) s.classList.add('hidden');
   }
   if (screen) screen.classList.remove('hidden');
+
+  const sid = screen && screen.id ? screen.id : 'screen-consent';
+  const shortName = sid.replace('screen-', '');
+  if (FLOW_SCREENS.has(shortName)) lastFlowScreen = shortName;
+
+  const isInfoScreen = !FLOW_SCREENS.has(shortName);
+  document.querySelectorAll('.steps').forEach((el) => el.classList.toggle('hidden', isInfoScreen));
+
+  const navKey = NAV_KEY_FOR_SCREEN[sid] || 'flow';
+  document.querySelectorAll('.nav-item').forEach((btn) => {
+    btn.classList.toggle('active', btn.getAttribute('data-nav') === navKey);
+  });
+  const pill = $('nav-current-label');
+  if (pill) pill.textContent = t('nav.' + navKey);
+
   updateSteps();
 }
 
@@ -473,6 +505,67 @@ window.addEventListener('DOMContentLoaded', () => {
   updateSteps();
 
   // 2. TODOS os listeners, antes de qualquer await.
+  const navDrawer = $('nav-drawer');
+  const navBackdrop = $('nav-backdrop');
+  const navToggle = $('btn-nav-toggle');
+  function openNav() {
+    if (navDrawer) navDrawer.classList.remove('hidden');
+    if (navBackdrop) navBackdrop.classList.remove('hidden');
+    if (navToggle) navToggle.setAttribute('aria-expanded', 'true');
+  }
+  function closeNav() {
+    if (navDrawer) navDrawer.classList.add('hidden');
+    if (navBackdrop) navBackdrop.classList.add('hidden');
+    if (navToggle) navToggle.setAttribute('aria-expanded', 'false');
+  }
+  on('btn-nav-toggle', 'click', () => {
+    if (navDrawer && !navDrawer.classList.contains('hidden')) closeNav();
+    else openNav();
+  });
+  on('btn-nav-close', 'click', closeNav);
+  on('nav-backdrop', 'click', closeNav);
+  if (typeof document.addEventListener === 'function') {
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeNav();
+    });
+  }
+  document.querySelectorAll('.nav-item').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-nav');
+      closeNav();
+      if (target === 'flow') {
+        show(els[lastFlowScreen] || els.consent);
+      } else if (target === 'upload') {
+        if (phase === 'consent' && $('consent-check') && !$('consent-check').checked) {
+          show(els.consent);
+          setStatus(t('statusConsentRequired'));
+          return;
+        }
+        if (phase === 'consent') phase = 'upload';
+        show(els.upload);
+        setStatus(t('upload.statusIdle'));
+      } else if (target === 'activities') {
+        show(els.activities);
+      } else if (target === 'faq') {
+        show(els.faq);
+      } else if (target === 'roadmap') {
+        show(els.roadmap);
+      }
+    });
+  });
+  document.querySelectorAll('.btn-back-flow').forEach((btn) => {
+    btn.addEventListener('click', () => show(els[lastFlowScreen] || els.consent));
+  });
+  if (els.consent) {
+    els.consent.addEventListener('click', (e) => {
+      const a = e.target && e.target.closest ? e.target.closest('a[href="#screen-faq"]') : null;
+      if (a) {
+        e.preventDefault();
+        show(els.faq);
+      }
+    });
+  }
+
   // Seletor de idioma (caixa de seleção com bandeiras no header):
   // troca imediata, sem recarregar.
   const langSelect = document.getElementById('lang-select');

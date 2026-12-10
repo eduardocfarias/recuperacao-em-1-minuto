@@ -558,11 +558,8 @@ function applyLang(lang) {
   document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
     el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
   });
-  document.querySelectorAll('.lang-btn').forEach((btn) => {
-    const active = btn.getAttribute('data-lang') === lang;
-    btn.classList.toggle('active', active);
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-  });
+  const langSelect = document.getElementById('lang-select');
+  if (langSelect) langSelect.value = lang;
 }
 
 function initLang() {

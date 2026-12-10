@@ -473,12 +473,15 @@ window.addEventListener('DOMContentLoaded', () => {
   updateSteps();
 
   // 2. TODOS os listeners, antes de qualquer await.
-  document.querySelectorAll('.lang-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      applyLang(btn.getAttribute('data-lang'));
+  // Seletor de idioma (caixa de seleção com bandeiras no header):
+  // troca imediata, sem recarregar.
+  const langSelect = document.getElementById('lang-select');
+  if (langSelect) {
+    langSelect.addEventListener('change', () => {
+      applyLang(langSelect.value);
       refreshDynamicStrings();
     });
-  });
+  }
 
   // Perfil: restaurar o guardado localmente e guardar cada mudança.
   try {

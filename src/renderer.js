@@ -798,7 +798,7 @@ window.addEventListener('DOMContentLoaded', () => {
   on('btn-upload-analyze', 'click', () => {
     Promise.resolve()
       .then(() => analyzeUpload())
-      .catch((e) => setStatus(t('sdkError') + (e && e.message ? e.message : '')));
+      .catch((e) => showUploadError(t('sdkError') + (e && e.message ? e.message : '')));
   });
   on('btn-upload-back', 'click', resetAll);
 

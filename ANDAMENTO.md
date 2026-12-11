@@ -33,6 +33,7 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
 - **Análise (`src/renderer.js`):** o vídeo agora é analisado desde o início do treino até 60 s após o fim do treino, permitindo que o SDK estabilize durante o esforço para capturar o pico real e depois acompanhe os 60 s de recuperação.
 - **Idiomas:** chaves `upload.startLabel`, `upload.btnMarkStart`, `upload.statusExercise`, `upload.statusRecovery` adicionadas nos 4 idiomas (`pt`, `en`, `es`, `zh`).
 - **Ajuda `?` no upload:** instruções de gravação, aviso médico, aquecimento e checklist movidos para o painel `#upload-help-panel` aberto pelo botão `?` (`#btn-upload-help`) ao lado do título, deixando o seletor de vídeo, marcadores e botão de análise logo no topo sem scroll.
+- **Preload / Modo real (`main.js` e `src/renderer.js`):** alterado `sandbox: false` no `BrowserWindow` (mantendo `contextIsolation: true`) porque `@smartspectra/node-sdk/preload` requer acesso a `node_modules` e `process.env`; erros no upload agora aparecem inline abaixo do botão Analisar (`showUploadError`).
 - **Testes:** `npm run build:renderer` e `npm run smoke` passaram após as edições.
 
 ## 2026-12-10 — Nova seção "Sobre o desenvolvedor" no menu
@@ -44,6 +45,7 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
 - **Mídia pessoal (`midia/`):** adicionados o vídeo da Maratona do Rio 2022 (`midia/VID-20220619-WA0046.mp4`), a foto da chegada no Uphill da Serra dos Órgãos com 780 m de altimetria (`midia/imagem1.jpg`) e o comparativo lado a lado **Antes (~98 kg) e Depois (63 kg)** (`midia/antes.jpg` e `midia/depois.jpg`) no cartão 3, com legendas nos 4 idiomas.
 - **Arquivos:** `index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`, `midia/`, `dist/renderer.bundle.js`.
 - **Ajuda `?` no upload:** instruções de gravação, aviso médico, aquecimento e checklist movidos para o painel `#upload-help-panel` aberto pelo botão `?` (`#btn-upload-help`) ao lado do título, deixando o seletor de vídeo, marcadores e botão de análise logo no topo sem scroll.
+- **Preload / Modo real (`main.js` e `src/renderer.js`):** alterado `sandbox: false` no `BrowserWindow` (mantendo `contextIsolation: true`) porque `@smartspectra/node-sdk/preload` requer acesso a `node_modules` e `process.env`; erros no upload agora aparecem inline abaixo do botão Analisar (`showUploadError`).
 - **Testes:** `npm run build:renderer` e `npm run smoke` passaram após as edições.
 
 ## 2026-12-10 — Tela inicial compacta em 2 colunas (sem scroll)
@@ -52,4 +54,5 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
 - **Texto de consentimento:** atualizado nos 4 idiomas (`pt`, `en`, `es`, `zh`) para incluir explicitamente o envio de vídeo gravado (upload) além da webcam ao vivo (`consent.intro`, `consent.liLocal`, `consent.liConsent`, `consent.check`).
 - **Arquivos:** `index.html`, `styles.css`, `src/i18n.js`, `dist/renderer.bundle.js`.
 - **Ajuda `?` no upload:** instruções de gravação, aviso médico, aquecimento e checklist movidos para o painel `#upload-help-panel` aberto pelo botão `?` (`#btn-upload-help`) ao lado do título, deixando o seletor de vídeo, marcadores e botão de análise logo no topo sem scroll.
+- **Preload / Modo real (`main.js` e `src/renderer.js`):** alterado `sandbox: false` no `BrowserWindow` (mantendo `contextIsolation: true`) porque `@smartspectra/node-sdk/preload` requer acesso a `node_modules` e `process.env`; erros no upload agora aparecem inline abaixo do botão Analisar (`showUploadError`).
 - **Testes:** `npm run build:renderer` e `npm run smoke` passaram após as edições.

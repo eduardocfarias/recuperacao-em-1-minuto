@@ -20,7 +20,9 @@ function createWindow() {
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
-      sandbox: true,
+      // @smartspectra/node-sdk/preload é um módulo em node_modules e lê process.env;
+      // com sandbox: true o Electron bloqueia require() de pacotes externos no preload.
+      sandbox: false,
     },
   });
 
@@ -42,6 +44,8 @@ ipcMain.handle('recuperacao:get-config', () => ({
   hasApiKey: Boolean(API_KEY),
   apiKey: DEMO_MODE ? '' : API_KEY,
 }));
+
+console.log('[recuperacao] config:', { demoMode: DEMO_MODE, hasApiKey: Boolean(API_KEY) });
 
 app.whenReady().then(createWindow);
 

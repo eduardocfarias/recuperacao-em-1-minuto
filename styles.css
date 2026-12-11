@@ -98,13 +98,20 @@ h3 { font-size: 19px; margin: 28px 0 8px; font-weight: 700; }
 .nav-item {
   display: flex; align-items: center; gap: 12px; width: 100%;
   text-align: left; background: transparent; border: 1px solid transparent;
-  border-radius: 10px; padding: 12px 14px;
-  font-family: inherit; font-size: 15px; font-weight: 600; color: #1e293b;
+  border-radius: 12px; padding: 12px 14px;
+  font-family: inherit; font-size: 15px; font-weight: 600; color: #0f172a;
   cursor: pointer; transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
 .nav-item:hover { background: #f8fafc; border-color: #e2e8f0; }
-.nav-item.active { background: #fef2f2; border-color: #fecaca; color: #b91c1c; font-weight: 700; }
-.nav-item-icon { font-size: 18px; width: 22px; text-align: center; }
+.nav-item.active { background: #fef2f2; border-color: #dc2626; color: #dc2626; font-weight: 700; }
+.nav-item-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; flex: none; color: #0f172a;
+}
+.nav-item.active .nav-item-icon { color: #dc2626; }
+.nav-item-text { flex: 1; }
+.nav-item-arrow { font-size: 18px; color: #94a3b8; line-height: 1; font-weight: 500; }
+.nav-item.active .nav-item-arrow { color: #dc2626; }
 .nav-drawer-footer {
   padding: 14px 18px; border-top: 1px solid #e2e8f0; background: #f8fafc;
 }

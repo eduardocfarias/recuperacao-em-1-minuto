@@ -65,6 +65,18 @@ The app is honest about the limits: melanin absorbs more light, so the pulse sig
 2. Live smartwatch sync, with the user's authorisation — one connection per brand.
 3. Camera-vs-watch comparison, history and trends, and a simple summary to show the cardiologist.
 
+## Development updates
+
+The project keeps evolving — newest first.
+
+### Dec 11, 2026 — Phase 2: breathing, check-in and weather context
+
+- **Breathing-rate recovery** is now measured alongside heart-rate recovery: peak breathing rate, rate at 60 s, and the drop.
+- After each test, the app asks **how you felt**: perceived exertion (0–10), feeling, and symptoms (including chest pain, unusual breathlessness, dizziness and palpitations — with a highlighted warning to seek a doctor).
+- Each result now records **temperature (°C) and humidity (%)** as context — heat makes recovery harder.
+- **HR60Play**, a companion web app for your phone: https://hr60play.web.app — follow your workout on the phone, record the 60 seconds of recovery, and export the session (.json + video) to analyse in HR60.
+- **In progress — automatic sync:** HR60Play will send the video and JSON straight to the server (`treinos/<date-time>/`), HR60 desktop will watch, download and analyse automatically, and the result preview will come back to HR60Play on the phone. Uploads only happen with your explicit consent; the desktop app still processes everything locally.
+
 ## How to run it
 
 ```bash
@@ -77,4 +89,4 @@ With a key in `.env`, real mode with the camera. Without a key, or with `DEMO_MO
 
 ---
 
-*Status: published 2026-12-11 — https://dev.to/eduardocfarias/recuperacao-em-1-minuto-heart-rate-recovery-from-any-camera-4h0g*
+*Status: published 2026-12-11 — https://dev.to/eduardocfarias/recuperacao-em-1-minuto-heart-rate-recovery-from-any-camera-4h0g — Development updates section added 2026-12-11*

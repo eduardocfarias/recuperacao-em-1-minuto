@@ -50,6 +50,13 @@ for (const lang of ['pt', 'en', 'es', 'zh']) {
   check('upload: chaves i18n em ' + lang, missing.length === 0, missing.join(','));
 }
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const htmlI18nKeys = Array.from(new Set(
+  Array.from(html.matchAll(/data-i18n(?:-html)?="([^"]+)"/g), (m) => m[1])
+));
+for (const lang of ['pt', 'en', 'es', 'zh']) {
+  const missingHtml = htmlI18nKeys.filter((k) => STRINGS[lang][k] === undefined);
+  check('i18n: todas as chaves do HTML existem em ' + lang, missingHtml.length === 0, missingHtml.join(','));
+}
 for (const id of ['screen-upload', 'upload-file', 'upload-preview', 'upload-cut-range',
   'upload-cut-time', 'upload-duration', 'btn-upload-mark', 'btn-upload-analyze',
   'btn-upload-back', 'btn-consent-upload']) {

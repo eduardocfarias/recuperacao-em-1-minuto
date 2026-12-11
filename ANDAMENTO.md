@@ -2,10 +2,11 @@
 
 Registro de atualizações entre agentes para manter o `main` sincronizado.
 
-## 2026-12-11 — Vídeos demonstrativos com HUD instrutivo na tela Exemplos de atividades
+## 2026-12-11 — Vídeos demonstrativos lado a lado (Aparelho + Celular) com HUD instrutivo
 - **Vídeos editados (`midia/remo.mp4`, `midia/Esteira.mp4`, `midia/bike.mp4`):**
+  - Sincronizados e compostos lado a lado os vídeos da vista geral do aparelho com os vídeos gravados pelo celular (`RemoCel`, `esteiraCel`, `bikeCel`), permitindo ver simultaneamente o posicionamento no aparelho e o enquadramento do rosto na câmera frontal.
   - Adicionado HUD animado (FASE 1 · Esforço moderado a forte → transição `PAREI · INÍCIO DA RECUPERAÇÃO` no segundo exato de parada → FASE 2 · Recuperação 60 s regressiva), dicas de posicionamento/iluminação e barra de progresso bifásica na base.
-  - Otimizados para `720p` H.264 `+faststart` (~11–19 MB cada) para reprodução instantânea na app e compatibilidade com o limite do GitHub.
+  - Otimizados para H.264 `+faststart` (~15–25 MB cada) para reprodução instantânea na app e compatibilidade com o limite do GitHub.
 - **Tela `#screen-activities` (`index.html`, `styles.css`, `src/i18n.js`):**
   - Removidos os roteiros textuais antigos (`Como fazer` / `O que mostrar no vídeo` / `Roteiro 55–60 s`) e substituídos pela grade visual `.activities-grid` com os 3 vídeos reais em destaque (`640×480` com rolagem vertical) e legendas atualizadas nos 4 idiomas (`pt`, `en`, `es`, `zh`).
 

@@ -1,4 +1,4 @@
-# Recuperação em 1 minuto — Heart-Rate Recovery from Any Camera
+# HR60 Heart Rate Recovery — One Minute. One Heart. One Metric.
 
 **Submission for the Presage SmartSpectra SDK Challenge — Round Two**
 **Tag:** #presagechallenge
@@ -7,7 +7,7 @@
 
 ## What I built
 
-"Recuperação em 1 minuto" (1-Minute Recovery) is a desktop app (Electron) that measures heart-rate recovery with a webcam. You do 2 minutes of moderate-to-vigorous exercise — indoor rowing, treadmill or indoor bike — then stand still for 60 seconds while the camera keeps measuring your pulse. The app shows your peak pulse, your pulse at 60 seconds, and the drop in beats per minute and as a percentage.
+"HR60" (Heart Rate Recovery) is a desktop app (Electron) that measures heart-rate recovery with a webcam. You do 2 minutes of moderate-to-vigorous exercise — indoor rowing, treadmill or indoor bike — then stand still for 60 seconds while the camera keeps measuring your pulse. The app shows your peak pulse, your pulse at 60 seconds, and the drop in beats per minute and as a percentage.
 
 It also works with a recorded video: film your workout on your phone, upload the video, trim it to the exact moment you stopped the hard effort and stood still in front of the camera for one minute, and the app measures the recovery from that point.
 
@@ -77,4 +77,4 @@ With a key in `.env`, real mode with the camera. Without a key, or with `DEMO_MO
 
 ---
 
-*Status: draft — demo video recorded, link added, ready to review before publishing.*
+*Status: published 2026-12-11 — https://dev.to/eduardocfarias/recuperacao-em-1-minuto-heart-rate-recovery-from-any-camera-4h0g*

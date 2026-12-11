@@ -83,6 +83,21 @@ The project keeps evolving — newest first.
 - The result preview (peak, 60 s pulse, drop in bpm and %, breathing) appears in HR60Play on the phone, with the status Enviado → Analisando → Pronto.
 - Uploads only happen with your explicit consent; the desktop app still processes everything locally. First end-to-end test with a real login is still pending.
 
+### HR60Play screens
+
+The five steps of the companion app, captured on Dec 11, 2026 (desktop window; on a phone the layout stacks vertically):
+
+1. Preparar — choose the activity and start the workout.
+![HR60Play — Preparar](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/bbm2w28wmohd1hb0ffn5.png)
+2. Treino — workout in progress, with GPS, movement and weather status.
+![HR60Play — Treino](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/gzz47n38upf2d81xbrta.png)
+3. 60 s — record 60 seconds of recovery with the front camera.
+![HR60Play — 60 s](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/k4yrhregebwy1e6ajlx6.png)
+4. Sentiu — how you felt: perceived exertion, symptoms, temperature and humidity.
+![HR60Play — Sentiu](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/soar09abr3kps91aqkde.png)
+5. Enviar — session ready for HR60, with the sync and result preview status.
+![HR60Play — Enviar](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/y6hlnmmip3q7z871crei.png)
+
 ## How to run it
 
 ```bash

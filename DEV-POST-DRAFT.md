@@ -77,4 +77,4 @@ With a key in `.env`, real mode with the camera. Without a key, or with `DEMO_MO
 
 ---
 
-*Status: draft — demo video to be recorded in real mode on PC before publishing.*
+*Status: draft — demo video recorded, link added, ready to review before publishing.*

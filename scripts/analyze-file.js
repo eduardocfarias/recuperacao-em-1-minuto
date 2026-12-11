@@ -2,7 +2,7 @@
 // + @smartspectra/node-sdk (useCustomInput + sendFrame) sem criar ficheiro temporário.
 // Executado via child_process.fork a partir do main.js.
 const { execFile, spawn } = require('child_process');
-const { SmartSpectraSDK, breathingMetrics, cardioMetrics, decodeMetrics, PixelFormat } = require('@smartspectra/node-sdk');
+const { SmartSpectraSDK, cardioMetrics, decodeMetrics, PixelFormat } = require('@smartspectra/node-sdk');
 
 const filePath = process.argv[2];
 const startSec = Math.max(0, Number(process.argv[3]) || 0);
@@ -25,7 +25,7 @@ function probeSize(path) {
     execFile('ffprobe', [
       '-v', 'error',
       '-select_streams', 'v:0',
-      '-show_entries', 'stream=width,height',
+      '-show_entries', 'stream=width,height:stream_side_data=rotation',
       '-of', 'json',
       path,
     ], { windowsHide: true }, (err, stdout) => {
@@ -34,7 +34,17 @@ function probeSize(path) {
         const data = JSON.parse(stdout);
         const st = data.streams && data.streams[0];
         if (!st || !st.width || !st.height) return reject(new Error('Sem stream de vídeo'));
-        resolve({ width: st.width, height: st.height });
+        let width = st.width;
+        let height = st.height;
+        const rotEntry = Array.isArray(st.side_data_list)
+          ? st.side_data_list.find((d) => typeof d.rotation === 'number')
+          : null;
+        const rot = rotEntry ? Math.abs(rotEntry.rotation) % 360 : 0;
+        if (rot === 90 || rot === 270) {
+          width = st.height;
+          height = st.width;
+        }
+        resolve({ width, height });
       } catch (e) {
         reject(e);
       }
@@ -56,49 +66,48 @@ function probeSize(path) {
     process.exit(0);
   }
 
-  const scale = Math.min(1, 640 / Math.max(dims.width, dims.height));
-  const w = Math.max(160, Math.floor((dims.width * scale) / 2) * 2);
-  const h = Math.max(160, Math.floor((dims.height * scale) / 2) * 2);
-  const stride = w * 4;
-  const frameSize = stride * h;
+  // Enquadra o vídeo dentro de 640×640 com margem inferior/lateral para que
+  // close-ups de rosto no celular não falhem a validação de peito/enquadramento.
+  const canvasW = 640;
+  const canvasH = 640;
+  const scale = Math.min(480 / dims.width, 480 / dims.height);
+  const innerW = Math.max(160, Math.floor((dims.width * scale) / 2) * 2);
+  const innerH = Math.max(160, Math.floor((dims.height * scale) / 2) * 2);
+  const padX = Math.floor((canvasW - innerW) / 2);
+  const padY = 20;
+  const stride = canvasW * 4;
+  const frameSize = stride * canvasH;
   const duration = endSec - startSec;
 
   const sdk = new SmartSpectraSDK({
     apiKey,
-    requestedMetrics: [...breathingMetrics, ...cardioMetrics],
+    requestedMetrics: cardioMetrics,
+    enableAccumulatedOutput: true,
   });
 
   const samples = [];
+  const seenTs = new Set();
   let firstTs = null;
 
-  function recordFromMetrics(buf, tsUs) {
-    let m;
-    try { m = decodeMetrics(buf); } catch (e) { return; }
-    const pts = extractPulsePoints(m);
-    if (!pts.length) return;
-    const last = pts[pts.length - 1];
-    if (!last || !Number.isFinite(last.value) || last.value <= 0) return;
-    if (firstTs === null) firstTs = tsUs || 0;
-    const tSec = Math.max(0, ((tsUs || 0) - firstTs) / 1e6);
-    const rounded = Math.round(last.value);
-    samples.push({ t: tSec, pulse: rounded });
-    emit({ type: 'pulse', t: tSec, pulse: rounded });
-  }
-
-  sdk.on('metrics', (buf, ts) => recordFromMetrics(buf, ts));
-  sdk.on('accumulatedMetrics', (buf, ts) => {
-    let m;
-    try { m = decodeMetrics(buf); } catch (e) { return; }
-    const pts = extractPulsePoints(m);
-    if (!pts.length || samples.length >= 5) return;
-    const baseTs = pts[0] && pts[0].time ? pts[0].time : (ts || 0);
+  function pushPoints(pts, fallbackTs) {
     for (const p of pts) {
       if (!p || !Number.isFinite(p.value) || p.value <= 0) continue;
-      const tSec = p.time ? Math.max(0, (p.time - baseTs) / 1e6) : samples.length;
+      const pTs = Number(p.timestamp || p.time || fallbackTs || 0);
+      if (pTs && seenTs.has(pTs)) continue;
+      if (pTs) seenTs.add(pTs);
+      if (firstTs === null) firstTs = pTs;
+      const tSec = Math.max(0, (pTs - firstTs) / 1e6);
       const rounded = Math.round(p.value);
       samples.push({ t: tSec, pulse: rounded });
       emit({ type: 'pulse', t: tSec, pulse: rounded });
     }
+  }
+
+  sdk.on('metrics', (buf, ts) => {
+    try { pushPoints(extractPulsePoints(decodeMetrics(buf)), ts); } catch (e) { /* ignorar */ }
+  });
+  sdk.on('accumulatedMetrics', (buf, ts) => {
+    try { pushPoints(extractPulsePoints(decodeMetrics(buf)), ts); } catch (e) { /* ignorar */ }
   });
   sdk.on('validationStatus', (_code, _ts, hint) => {
     if (hint) emit({ type: 'hint', hint });
@@ -114,7 +123,7 @@ function probeSize(path) {
     '-ss', String(startSec),
     '-i', filePath,
     '-t', String(duration),
-    '-vf', `scale=${w}:${h}`,
+    '-vf', `scale=${innerW}:${innerH},pad=${canvasW}:${canvasH}:${padX}:${padY}:black`,
     '-r', '30',
     '-f', 'rawvideo',
     '-pix_fmt', 'rgba',
@@ -124,7 +133,7 @@ function probeSize(path) {
   let pending = Buffer.alloc(0);
   const queue = [];
   let ffClosed = false;
-  let frameIdx = 0;
+  let frameIdx = 1;
 
   ff.stdout.on('data', (chunk) => {
     pending = Buffer.concat([pending, chunk]);
@@ -148,20 +157,20 @@ function probeSize(path) {
       const frame = queue.shift();
       if (queue.length < 20) ff.stdout.resume();
       try {
-        sdk.sendFrame(frame, w, h, stride, PixelFormat.kRGBA, frameIdx * 33333);
+        sdk.sendFrame(frame, canvasW, canvasH, stride, PixelFormat.kRGBA, frameIdx * 33333);
       } catch (e) { /* ignorar se já parou */ }
       frameIdx += 1;
       return;
     }
     if (ffClosed) {
       clearInterval(pump);
-      await new Promise((r) => setTimeout(r, 2000));
+      await new Promise((r) => setTimeout(r, 3000));
       try { await sdk.stopAsync(); } catch (e) { /* já parado */ }
       try { sdk.destroy(); } catch (e) { /* ignorar */ }
       emit({ type: 'done', samples });
       process.exit(0);
     }
-  }, 20);
+  }, 33);
 })().catch((e) => {
   emit({ type: 'error', message: e && e.message ? e.message : String(e) });
   process.exit(1);

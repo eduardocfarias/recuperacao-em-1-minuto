@@ -152,11 +152,11 @@ async function startRealSdk() {
   // para o browser. O renderer re-exporta as constantes e as mensagens
   // vivem no subpath próprio, feito para bundlers (ver js/constants.js e
   // js/messages/index.js do pacote instalado).
-  const { SmartSpectraSDK, breathingMetrics, cardioMetrics } = await import('@smartspectra/node-sdk/renderer');
+  const { SmartSpectraSDK, cardioMetrics } = await import('@smartspectra/node-sdk/renderer');
   const { decodeMetrics } = await import('@smartspectra/node-sdk/messages');
   sdk = new SmartSpectraSDK({
     apiKey: config.apiKey,
-    requestedMetrics: [...breathingMetrics, ...cardioMetrics],
+    requestedMetrics: cardioMetrics,
   });
   sdk.on('streamAvailable', (stream) => {
     els.video.srcObject = stream;
@@ -523,11 +523,11 @@ async function analyzeUpload() {
     }
   }, 33);
 
-  const { SmartSpectraSDK, breathingMetrics, cardioMetrics } = await import('@smartspectra/node-sdk/renderer');
+  const { SmartSpectraSDK, cardioMetrics } = await import('@smartspectra/node-sdk/renderer');
   const { decodeMetrics } = await import('@smartspectra/node-sdk/messages');
   uploadSdk = new SmartSpectraSDK({
     apiKey: config.apiKey,
-    requestedMetrics: [...breathingMetrics, ...cardioMetrics],
+    requestedMetrics: cardioMetrics,
   });
   let framesSent = 0;
   uploadSdk.on('frameSentThrough', (sent) => {

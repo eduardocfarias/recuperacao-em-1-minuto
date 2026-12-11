@@ -36,7 +36,12 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
 - **Preload / Modo real (`main.js` e `src/renderer.js`):** alterado `sandbox: false` no `BrowserWindow` (mantendo `contextIsolation: true`) porque `@smartspectra/node-sdk/preload` requer acesso a `node_modules` e `process.env`; erros no upload agora aparecem inline abaixo do botão Analisar (`showUploadError`).
 - **Upload em modo real (`src/renderer.js`):** substituído `<video>.captureStream()` por `<canvas>.captureStream(30)` (após `seeked` + `play()`), reduzindo o canvas para no máximo `640 px` (evita queda de FPS em vídeos 1080p/4K de celular), usando `requestAnimationFrame` + fallback `33 ms`, e parando a análise ao receber erro do SDK.
 - **Upload nativo com `ffmpeg` + `useCustomInput()/sendFrame()` (`main.js`, `preload.js`, `scripts/analyze-file.js`, `src/renderer.js`):** substituído `useFile()` (que retorna `SmartSpectra input is unavailable` no binário Windows do SDK) por `ffprobe` + `ffmpeg` decodificando o trecho `Início → Fim` para RGBA (`<= 640px`, `30 fps`) e enviando via `useCustomInput()` + `sendFrame()`, sem ficheiro temporário, com fallback automático para `canvas.captureStream(30)` se `ffmpeg` não existir.
-- **Testes:** `npm run build:renderer` e `npm run smoke` passaram após as edições.
+- **Correção validada com vídeo real (`videosTeste/VID_20261210_204906.mp4`, `69s → 132s`):**
+  - Detecção automática de rotação `90°/270°` via `ffprobe` (`stream_side_data=rotation`) para não achatar vídeos verticais de celular.
+  - Enquadramento automático dentro de `640×640` com margem inferior/lateral para evitar `ValidationCode 7 (Place more of the chest in view)` em close-ups de rosto.
+  - Uso de `cardioMetrics` apenas (sem `breathingMetrics`) + `enableAccumulatedOutput: true` e coleta de todos os pontos de `pulseRate` dedupados por timestamp.
+  - Resultado verificado em modo real: **49 amostras reais de pulso** emitidas pelo SDK SmartSpectra (pico `116 bpm`, final `65 bpm`).
+- **Testes:** `node --check scripts/analyze-file.js`, `npm run build:renderer` e `npm run smoke` passaram após as edições.
 
 ## 2026-12-10 — Nova seção "Sobre o desenvolvedor" no menu
 - **Menu e tela (`#screen-about`):** adicionado item `Sobre o desenvolvedor` no menu expansível (`nav.about`), com a história real do Eduardo Correa Farias (`@eduardocfarias`) extraída de `Parametros_Clinicos_Eduardo_V2`:
@@ -50,7 +55,12 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
 - **Preload / Modo real (`main.js` e `src/renderer.js`):** alterado `sandbox: false` no `BrowserWindow` (mantendo `contextIsolation: true`) porque `@smartspectra/node-sdk/preload` requer acesso a `node_modules` e `process.env`; erros no upload agora aparecem inline abaixo do botão Analisar (`showUploadError`).
 - **Upload em modo real (`src/renderer.js`):** substituído `<video>.captureStream()` por `<canvas>.captureStream(30)` (após `seeked` + `play()`), reduzindo o canvas para no máximo `640 px` (evita queda de FPS em vídeos 1080p/4K de celular), usando `requestAnimationFrame` + fallback `33 ms`, e parando a análise ao receber erro do SDK.
 - **Upload nativo com `ffmpeg` + `useCustomInput()/sendFrame()` (`main.js`, `preload.js`, `scripts/analyze-file.js`, `src/renderer.js`):** substituído `useFile()` (que retorna `SmartSpectra input is unavailable` no binário Windows do SDK) por `ffprobe` + `ffmpeg` decodificando o trecho `Início → Fim` para RGBA (`<= 640px`, `30 fps`) e enviando via `useCustomInput()` + `sendFrame()`, sem ficheiro temporário, com fallback automático para `canvas.captureStream(30)` se `ffmpeg` não existir.
-- **Testes:** `npm run build:renderer` e `npm run smoke` passaram após as edições.
+- **Correção validada com vídeo real (`videosTeste/VID_20261210_204906.mp4`, `69s → 132s`):**
+  - Detecção automática de rotação `90°/270°` via `ffprobe` (`stream_side_data=rotation`) para não achatar vídeos verticais de celular.
+  - Enquadramento automático dentro de `640×640` com margem inferior/lateral para evitar `ValidationCode 7 (Place more of the chest in view)` em close-ups de rosto.
+  - Uso de `cardioMetrics` apenas (sem `breathingMetrics`) + `enableAccumulatedOutput: true` e coleta de todos os pontos de `pulseRate` dedupados por timestamp.
+  - Resultado verificado em modo real: **49 amostras reais de pulso** emitidas pelo SDK SmartSpectra (pico `116 bpm`, final `65 bpm`).
+- **Testes:** `node --check scripts/analyze-file.js`, `npm run build:renderer` e `npm run smoke` passaram após as edições.
 
 ## 2026-12-10 — Tela inicial compacta em 2 colunas (sem scroll)
 - **Layout:** `#screen-consent` reorganizado em grade de 2 colunas (`.consent-grid`): à esquerda ficam perfil, aceite e botões de ação; à direita ficam o resumo de privacidade/não-diagnóstico e o acordeão expansível `Mais detalhes (perfil, desafio e FAQ)`.
@@ -61,4 +71,9 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
 - **Preload / Modo real (`main.js` e `src/renderer.js`):** alterado `sandbox: false` no `BrowserWindow` (mantendo `contextIsolation: true`) porque `@smartspectra/node-sdk/preload` requer acesso a `node_modules` e `process.env`; erros no upload agora aparecem inline abaixo do botão Analisar (`showUploadError`).
 - **Upload em modo real (`src/renderer.js`):** substituído `<video>.captureStream()` por `<canvas>.captureStream(30)` (após `seeked` + `play()`), reduzindo o canvas para no máximo `640 px` (evita queda de FPS em vídeos 1080p/4K de celular), usando `requestAnimationFrame` + fallback `33 ms`, e parando a análise ao receber erro do SDK.
 - **Upload nativo com `ffmpeg` + `useCustomInput()/sendFrame()` (`main.js`, `preload.js`, `scripts/analyze-file.js`, `src/renderer.js`):** substituído `useFile()` (que retorna `SmartSpectra input is unavailable` no binário Windows do SDK) por `ffprobe` + `ffmpeg` decodificando o trecho `Início → Fim` para RGBA (`<= 640px`, `30 fps`) e enviando via `useCustomInput()` + `sendFrame()`, sem ficheiro temporário, com fallback automático para `canvas.captureStream(30)` se `ffmpeg` não existir.
-- **Testes:** `npm run build:renderer` e `npm run smoke` passaram após as edições.
+- **Correção validada com vídeo real (`videosTeste/VID_20261210_204906.mp4`, `69s → 132s`):**
+  - Detecção automática de rotação `90°/270°` via `ffprobe` (`stream_side_data=rotation`) para não achatar vídeos verticais de celular.
+  - Enquadramento automático dentro de `640×640` com margem inferior/lateral para evitar `ValidationCode 7 (Place more of the chest in view)` em close-ups de rosto.
+  - Uso de `cardioMetrics` apenas (sem `breathingMetrics`) + `enableAccumulatedOutput: true` e coleta de todos os pontos de `pulseRate` dedupados por timestamp.
+  - Resultado verificado em modo real: **49 amostras reais de pulso** emitidas pelo SDK SmartSpectra (pico `116 bpm`, final `65 bpm`).
+- **Testes:** `node --check scripts/analyze-file.js`, `npm run build:renderer` e `npm run smoke` passaram após as edições.

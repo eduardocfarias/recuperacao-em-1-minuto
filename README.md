@@ -1,8 +1,8 @@
-# Recuperação em 1 minuto
+# HR60
 
-App de desktop (Electron) para o **DEV Presage SmartSpectra SDK Challenge — Round Two**.
+App de desktop (Electron) + companheiro móvel (**HR60Play**) para o **DEV Presage SmartSpectra SDK Challenge — Round Two**.
 
-A webcam lê o seu pulso durante um treino moderado a forte (por exemplo, 2 minutos de remo, esteira ou bike indoor) e continua a medir durante 60 segundos depois de parar. No fim, a app mostra a queda da frequência cardíaca no 1.º minuto, ao lado da referência educativa do episódio Memento Mori sobre recuperação cardíaca.
+A câmera lê o seu pulso e a sua frequência respiratória durante um treino moderado a forte (por exemplo, 2 minutos de remo, esteira ou bike indoor) e continua a medir durante 60 segundos depois de parar. No fim, a app mostra a queda da frequência cardíaca e da respiração no 1.º minuto, registra esforço percebido (RPE), sintomas e contexto de temperatura/umidade, e aceita sessões gravadas pelo celular via **HR60Play**.
 
 > **Apenas informação/educação.** Isto não é um diagnóstico nem aconselhamento médico. Interprete o resultado com o seu cardiologista e nunca altere nem pare medicação por conta própria.
 
@@ -19,8 +19,8 @@ As IAs foram as ferramentas. A ideia, a história e o teste real são humanos.
 1. **Consentimento** — explica o uso da câmara, o processamento local, a ausência de gravação/armazenamento e a ausência de diagnóstico. A câmara só liga depois de aceitar. Aqui escolhe-se também o **perfil** (sedentário / cardiopata / atleta), guardado apenas neste computador: muda só o texto e a sugestão de ritmo do exercício — nunca thresholds nem conselhos médicos personalizados.
 2. **Exercício** — pulso ao vivo (número grande), HRV (RMSSD), gráfico da curva e temporizador, durante o treino moderado a forte.
 3. **Recuperação** — contagem decrescente de 60 segundos, com o pulso a continuar a ser medido.
-4. **Resultado (HR60 Recovery Performance Card)** — pulso máximo, pulso aos 60 s e queda no 1.º minuto **em bpm e em % do pulso máximo** (queda ÷ pico × 100, apenas a descrição aritmética do que foi medido, não uma pontuação de saúde), barras comparativas, jornada de consistência (sem classificação clínica nem competição), gráfico de evolução local (`localStorage`, apenas testes reais, com botão **Limpar histórico**), referência do estudo (queda ≤ 12 bpm associada ao dobro do risco de morte) e aviso de segurança.
-5. **Subir vídeo gravado** — alternativa ao modo ao vivo, para quem treina sem computador por perto (ver secção abaixo).
+4. **Resultado (HR60 Recovery Performance Card)** — pulso máximo, pulso aos 60 s e queda no 1.º minuto **em bpm e em % do pulso máximo** (queda ÷ pico × 100, apenas a descrição aritmética do que foi medido, não uma pontuação de saúde), **recuperação da respiração** (pico, 60 s e queda quando o SDK entrega leitura confiável; senão exibe `"não medido"`, sem inventar), registro pós-teste (**esforço percebido 0–10, como você se sentiu, sintomas com aviso médico imediato para sinais de alerta, temperatura e umidade**), barras comparativas, jornada de consistência (sem classificação clínica nem competição), gráfico de evolução local (`localStorage`, apenas testes reais, com botão **Limpar histórico**), referência do estudo (queda ≤ 12 bpm associada ao dobro do risco de morte) e aviso de segurança.
+5. **Subir vídeo gravado (+ sessão `.json` do HR60Play)** — alternativa ao modo ao vivo, para quem treina sem computador por perto (ver secção abaixo).
 
 ## Subir vídeo gravado
 
@@ -32,9 +32,31 @@ Grave o treino no celular (remo, esteira ou bike indoor) e analise-o depois no P
 4. **Marque a janela de recuperação:** defina **Início da recuperação** (quando parou o esforço) e **Fim da recuperação** (pelo menos 60 s depois).
 5. **Analise:** toque em **"Analisar recuperação selecionada"**. O app extrai o trecho selecionado e mede o pulso com o SmartSpectra SDK, mostrando o resultado (pico, pulso aos 60 s, queda em bpm e em %).
 
-**Como funciona por dentro:** quando `ffmpeg` e `ffprobe` estão disponíveis no sistema, o processo principal (`scripts/analyze-file.js`) detecta automaticamente a rotação do celular (`90°`/`270°`), enquadra o vídeo em `640×640` com margem (evitando erros de enquadramento em close-ups e no remo indoor) e envia quadros RGBA em ritmo exato de **30,00 fps** via `process.hrtime.bigint()` com timestamps Unix epoch em microssegundos diretamente ao SmartSpectra SDK (`useCustomInput()` + `sendFrame()`, `cardioMetrics`), suportando `.mp4`, `.mov` (H.264/HEVC), `.webm` e `.mkv`. Em seguida, `src/recovery-rppg.js` combina o `arterialPressureTrace` e as âncoras confiáveis de `pulseRate` do SmartSpectra com extração cromática POS/CHROM (imune a flicker de iluminação e ao pulso de keyframe H.264 de 1 Hz) e rastreamento espectral simétrico consciente de sub-harmónicos (`f/2`), removendo automaticamente segundos iniciais de desaceleração e segundos finais ao tocar no celular para encerrar a gravação. Se `ffmpeg` não estiver instalado, o app usa automaticamente o fallback `<canvas>.captureStream(30)` no renderer.
+**Como funciona por dentro:** quando `ffmpeg` e `ffprobe` estão disponíveis no sistema, o processo principal (`scripts/analyze-file.js`) detecta automaticamente a rotação do celular (`90°`/`270°`), enquadra o vídeo em `640×640` com margem (evitando erros de enquadramento em close-ups e no remo indoor) e envia quadros RGBA em ritmo exato de **30,00 fps** via `process.hrtime.bigint()` com timestamps Unix epoch em microssegundos diretamente ao SmartSpectra SDK (`useCustomInput()` + `sendFrame()`, `cardioMetrics` + `breathingMetrics`), suportando `.mp4`, `.mov` (H.264/HEVC), `.webm` e `.mkv`. Em seguida, `src/recovery-rppg.js` combina o `arterialPressureTrace` e as âncoras confiáveis de `pulseRate` do SmartSpectra com extração cromática POS/CHROM (imune a flicker de iluminação e ao pulso de keyframe H.264 de 1 Hz) e rastreamento espectral simétrico consciente de sub-harmónicos (`f/2`), removendo automaticamente segundos iniciais de desaceleração e segundos finais ao tocar no celular para encerrar a gravação, enquanto `src/breathing.js` resume a recuperação respiratória apenas quando há leituras confiáveis (`stable` ou `confidence >= 45`). Se `ffmpeg` não estiver instalado, o app usa automaticamente o fallback `<canvas>.captureStream(30)` no renderer.
 
-**Limite honesto e trava de qualidade:** o SmartSpectra SDK precisa confirmar rosto válido no vídeo e o sinal precisa atingir relação sinal-ruído mínima e consistência fisiológica. Se o vídeo tiver reflexo especular intenso de suor/luz direta, flicker forte de lâmpada ou movimento excessivo, o app **recusa exibir um resultado** em vez de apresentar números errados. O vídeo fica só neste computador e não é enviado para lado nenhum.
+**Integração opcional com HR60Play (`.json`):** na mesma tela de upload, você pode anexar o arquivo `.json` exportado pelo **HR60Play** (e/ou preencher manualmente temperatura e umidade). Quando presente, o resultado exibe atividade, duração, distância GPS, velocidade média, altitude máxima, clima, RPE, sintomas e como você se sentiu; sem `.json`, o app funciona normalmente como antes.
+
+**Limite honesto e trava de qualidade:** o SmartSpectra SDK precisa confirmar rosto válido no vídeo e o sinal precisa atingir relação sinal-ruído mínima e consistência fisiológica. Se o vídeo tiver reflexo especular intenso de suor/luz direta, flicker forte de lâmpada ou movimento excessivo, o app **recusa exibir um resultado** em vez de apresentar números errados. Da mesma forma, se não houver leituras respiratórias confiáveis suficientes, a respiração exibe **`não medido`** em vez de estimar. O vídeo fica só neste computador e não é enviado para lado nenhum.
+
+## HR60Play — app web companheiro de celular (`hr60play/`)
+
+O **HR60Play** é uma SPA leve e sem instalação (em `hr60play/`) feita para rodar no navegador do celular durante o treino:
+
+1. **Durante o treino:** coleta **GPS** (`watchPosition` — distância, velocidade média e altitude máxima), confirmação de movimento por **acelerômetro/giroscópio** (`devicemotion` / `deviceorientation`) e **clima ambiente** via **Open-Meteo** (sem chave de API).
+2. **Recuperação (60 s):** guia a gravação de 62 s na câmera frontal (`MediaRecorder`) e permite também seguir sem vídeo se a pessoa preferir gravar na câmera nativa do celular.
+3. **Check-in e exportação:** coleta esforço percebido (0–10), como se sentiu, sintomas (com aviso médico imediato para sinais de alerta) e temperatura/umidade (Open-Meteo ou manual), gerando o arquivo `.json` (`app: "HR60Play"`, `version: 1`) + o vídeo para importar no HR60 desktop.
+
+Para testar localmente no PC:
+
+```bash
+npm run hr60play   # abre servidor estático em http://localhost:4173
+```
+
+**Limites honestos no navegador do celular:**
+- **Sem sensor de clima no aparelho:** celulares comuns não possuem sensor de temperatura/umidade do ar — usamos Open-Meteo via GPS ou entrada manual; sem dados, o campo fica `null` (`"não informado"`).
+- **O que não é medido no celular:** o HR60Play não mede suor, temperatura corporal nem batimento direto sem sensor próprio.
+- **HTTPS obrigatório em celulares reais:** navegadores móveis exigem contexto seguro (**HTTPS**, ex.: GitHub Pages ou túnel HTTPS) para liberar câmera (`getUserMedia`), GPS e sensores de movimento (`DeviceMotionEvent.requestPermission()` no iOS).
+- **GPS em ambiente fechado e formato de vídeo:** em treinos indoor (esteira/remo/bike), o GPS pode não ter sinal (`null`), e o `MediaRecorder` varia entre `.mp4` (Safari/iOS) e `.webm` (Chrome/Android) — ambos suportados no upload do HR60.
 
 **Só com liberação médica:** todo exercício aqui precisa de validação de um profissional médico — ver o aviso no ecrã de exercício e no FAQ.
 
@@ -88,7 +110,7 @@ Verifica a curva simulada, a sintaxe dos ficheiros, os scripts e a geração do 
 ## Consentimento e tratamento de dados (para a submissão DEV)
 
 - **O que é recolhido:** imagens da webcam (modo ao vivo) ou do vídeo gravado que o utilizador escolhe subir (modo upload), processadas localmente pelo SDK SmartSpectra para extrair pulso, traço arterial e HRV. Nenhum vídeo ou imagem é gravado, enviado ou guardado. O vídeo subido fica apenas neste computador como URL local temporária e é descartado ao sair do ecrã.
-- **Armazenamento apenas local:** o perfil escolhido (`recuperacao:perfil`) e o resumo numérico dos testes reais concluídos (`recuperacao:historico`: pico, pulso aos 60 s, queda e data, para o gráfico de evolução) ficam guardados exclusivamente no `localStorage` deste computador — nunca são enviados a servidores externos e podem ser apagados a qualquer momento pelo botão **Limpar histórico**.
+- **Armazenamento apenas local:** o perfil escolhido (`recuperacao:perfil`) e o resumo dos testes reais concluídos (`recuperacao:historico`: pico, pulso aos 60 s, queda, respiração quando medida, RPE, sintomas, texto opcional "como você se sentiu", temperatura/umidade e resumo do HR60Play, para o gráfico de evolução e lista local) ficam guardados exclusivamente no `localStorage` deste computador — nunca são enviados a servidores externos e podem ser apagados a qualquer momento pelo botão **Limpar histórico**. No **HR60Play**, a consulta opcional de clima envia apenas latitude/longitude arredondadas para `api.open-meteo.com` quando o usuário inicia o treino ou solicita atualização via GPS.
 - **Consentimento:** a câmara ou a análise de vídeo só começam depois de o utilizador aceitar explicitamente no ecrã de consentimento. Pode parar a qualquer momento.
 - **Finalidade:** apenas mostrar a recuperação da frequência cardíaca como informação educativa.
 - **O que NÃO faz:** não diagnostica, não trata, não decide sobre saúde, não monitoriza ninguém sem consentimento.
@@ -112,12 +134,16 @@ Submissões até **27 de dezembro de 2026, 23h59 PST** (28 de dezembro, 04h59 BR
 ```
 main.js                 processo principal (janela, IPC, chave do .env)
 preload.js              ponte do SDK + ponte própria (contextBridge)
-index.html / styles.css interface em pt-BR
-src/renderer.js         lógica do fluxo, UI e integração ao vivo do SDK
+index.html / styles.css interface em pt/en/es/zh do HR60
+src/renderer.js         lógica do fluxo, check-in, respiração e integração do SDK
 src/recovery-rppg.js    fusão espectral SmartSpectra + POS/CHROM (JS puro)
-src/demo-pulse.js       simulador de pulso (modo SIMULAÇÃO)
+src/breathing.js        validação e resumo da frequência respiratória (sem estimar)
+src/session-json.js     parser/validador de sessões .json do HR60Play
+src/demo-pulse.js       simulador de pulso e respiração (modo SIMULAÇÃO)
+hr60play/               app web companheiro para celular (HTML/CSS/JS + manifest)
 scripts/analyze-file.js pipeline nativo ffmpeg + SmartSpectra useCustomInput()
-scripts/smoke-test.js   teste de fumo headless
+scripts/serve-hr60play.js servidor estático local para testar o HR60Play
+scripts/smoke-test.js   teste de fumo headless (HR60 + HR60Play)
 ```
 
 ## Licença

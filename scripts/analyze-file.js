@@ -4,8 +4,9 @@
 // (src/recovery-rppg.js) sem criar ficheiro temporário.
 // Executado via child_process.fork a partir do main.js.
 const { execFile, spawn } = require('child_process');
-const { SmartSpectraSDK, cardioMetrics, decodeMetrics, PixelFormat } = require('@smartspectra/node-sdk');
+const { SmartSpectraSDK, cardioMetrics, breathingMetrics, decodeMetrics, PixelFormat } = require('@smartspectra/node-sdk');
 const { extractFrameStats, fuseRecoveryPulse } = require('../src/recovery-rppg');
+const { isReliableBreathingPoint, summarizeBreathing, round1 } = require('../src/breathing');
 
 const filePath = process.argv[2];
 const startSec = Math.max(0, Number(process.argv[3]) || 0);
@@ -93,15 +94,17 @@ function probeSize(path) {
 
   const sdk = new SmartSpectraSDK({
     apiKey,
-    requestedMetrics: cardioMetrics,
+    requestedMetrics: [...cardioMetrics, ...breathingMetrics],
     enableAccumulatedOutput: true,
     enableTelemetry: false,
   });
 
   const ssReliableSamples = [];
   const ssTracePts = [];
+  const ssBreathingSamples = [];
   const seenPulseTs = new Set();
   const seenTraceTs = new Set();
+  const seenBreathingTs = new Set();
   let baseEpochUs = null;
   let okValidations = 0;
   let totalValidations = 0;
@@ -144,6 +147,22 @@ function probeSize(path) {
         if (tSec >= -1) {
           ssTracePts.push({ t: Math.max(0, tSec), v: tp.value });
         }
+      }
+    }
+
+    if (m.breathing && Array.isArray(m.breathing.rate)) {
+      for (const r of m.breathing.rate) {
+        if (!isReliableBreathingPoint(r)) continue;
+        const rTs = Number(r.timestamp || r.time || fallbackTs || 0);
+        if (rTs && seenBreathingTs.has(rTs)) continue;
+        if (rTs) seenBreathingTs.add(rTs);
+        const tSec = baseEpochUs !== null && rTs > 0
+          ? Math.max(0, (rTs - Number(baseEpochUs)) / 1e6)
+          : 0;
+        const rate = round1(r.value);
+        const conf = typeof r.confidence === 'number' ? r.confidence : 0;
+        ssBreathingSamples.push({ t: tSec, rate, confidence: conf });
+        emit({ type: 'breathing', t: tSec, rate, reliable: true });
       }
     }
   }
@@ -311,9 +330,12 @@ function probeSize(path) {
     process.exit(0);
   }
 
+  const breathing = summarizeBreathing(ssBreathingSamples, { mode: 'upload' });
+
   emit({
     type: 'done',
     samples: fused.samples,
+    breathing,
     diagnostics: {
       reason: 'ok',
       meanRidgeConf: fused.meanRidgeConf,
@@ -323,6 +345,7 @@ function probeSize(path) {
       okRatio: Number(okRatio.toFixed(3)),
       tracePts: ssTracePts.length,
       ssReliable: ssReliableSamples.length,
+      breathingPts: ssBreathingSamples.length,
     },
   });
   process.exit(0);

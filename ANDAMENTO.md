@@ -1,6 +1,36 @@
-# Andamento — Recuperação em 1 minuto (HR60)
+# Andamento — HR60 & HR60Play
 
 Registro de atualizações entre agentes para manter o `main` sincronizado.
+
+## 2026-12-11 — Fase 2: Ideias 2, 8 e 9 no HR60 + app companheiro HR60Play
+### Parte A — Melhorias no HR60 Desktop
+- **Ideia 2 — Recuperação da respiração (`src/breathing.js`, `scripts/analyze-file.js`, `main.js`, `src/demo-pulse.js`, `src/renderer.js`, `index.html`, `styles.css`, `src/i18n.js`):**
+  - Habilitado `breathingMetrics` junto com `cardioMetrics` no modo ao vivo (`src/renderer.js`), no analisador nativo (`scripts/analyze-file.js`) e no fallback `<canvas>`.
+  - Validação honesta em `src/breathing.js` (`stable === true` ou `confidence >= 45`, mínimo de 2 amostras e janela >= 10 s); sem leitura confiável suficiente, o resultado exibe `"não medido"` (nos 4 idiomas) em vez de estimar.
+  - Exibição de respiração ao vivo durante exercício/recuperação e bloco dedicado (`pico`, `60 s`, `queda`) no `#screen-result` em `pt`, `en`, `es` e `zh`.
+- **Ideias 8 e 9 — Check-in pós-teste, alerta médico e clima (`index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`, `src/session-json.js`):**
+  - Adicionados na tela de resultado (e temperatura/umidade também opcionais no upload): escala de esforço percebido (**RPE 0–10**), campo curto `"Como você se sentiu"`, checklist de sintomas (`cansaço`, `falta de ar incomum`, `tontura`, `dor no peito`, `palpitação`, `nenhum`) e temperatura (`°C`) / umidade (`%`) com contexto educativo (`"o calor piora a recuperação"`).
+  - Seleção de sintoma de alerta (`dor_no_peito`, `falta_de_ar`, `tontura` ou `palpitacao`) exibe imediatamente `#symptom-redflag-alert` reforçando procurar avaliação médica e **não repetir o teste sem liberação médica**.
+  - Todos os registros são salvos apenas localmente no `localStorage` (`recuperacao:historico`, nunca enviados a servidores) e exibidos em `#history-log-list`.
+  - Mantido o nome oficial **HR60** no título da janela (`main.js`, `index.html`), traduções (`src/i18n.js`) e `README.md`, mantendo o seletor `BR`, `US`, `ES`, `CN` (sem alterar `DEV-POST-DRAFT.md` nem `.env`).
+
+### Parte B — HR60Play (`hr60play/`) e integração `.json`
+- **Novo app web mobile sem instalação (`hr60play/index.html`, `hr60play/styles.css`, `hr60play/app.js`, `hr60play/manifest.webmanifest`):**
+  - 5 etapas móveis em 4 idiomas (`pt`, `en`, `es`, `zh` com seletor `BR`, `US`, `ES`, `CN`): preparação/consentimento médico → treino ao vivo com **GPS** (Haversine `distanceKm`, `avgSpeedKmh`, `maxAltitudeM`), confirmação de **acelerômetro/giroscópio** e **Open-Meteo** sem chave → gravação guiada de **62 s** na câmera frontal (`MediaRecorder`, com opção honesta de seguir sem vídeo caso grave na câmera nativa) → check-in pós-teste (RPE, sensação, sintomas com alerta vermelho, clima com entrada manual) → exportação do `.json` (`app: "HR60Play"`, `version: 1`) + vídeo via download e Web Share API.
+  - Novo script `npm run hr60play` (`scripts/serve-hr60play.js`) para servir localmente durante testes.
+- **Integração no HR60 (`src/session-json.js`, `index.html`, `src/renderer.js`):**
+  - Aceita arquivo `.json` opcional na tela `#screen-upload`, valida esquema `HR60Play` v1 sem fabricar campos ausentes (`null`), pré-preenche clima/RPE/sensação/sintomas e exibe `#hr60play-summary-card` no `#screen-result`. Sem `.json`, tudo funciona exatamente como antes.
+
+### Limites honestos documentados (`ANDAMENTO.md` e `README.md`)
+- O celular **não** possui sensor de temperatura/umidade do ar (usa Open-Meteo por GPS ou entrada manual; sem dados grava `null` / `"não informado"`), nem mede suor, temperatura corporal ou pulso direto sem sensor.
+- Em celulares reais, câmera (`getUserMedia`), GPS e sensores (`DeviceMotionEvent.requestPermission()` no iOS) exigem **HTTPS** (ex.: GitHub Pages ou túnel HTTPS). Em treinos indoor sem sinal GPS, distância/velocidade/altitude ficam `null`. O formato gravado pelo navegador varia entre `.mp4` (Safari) e `.webm` (Chrome).
+
+### Testes executados após as edições
+- **`npm run build:renderer` + `npm run smoke`:** passaram **todos os checks** (respiração, simulador, parser JSON HR60Play, sintomas de alerta, sintaxe de todos os módulos JS/HR60Play, completude de todas as chaves i18n em `pt`/`en`/`es`/`zh` tanto no HR60 quanto no HR60Play, e `scripts/boot-test.js`).
+- **Validação ao vivo com SmartSpectra SDK (`scripts/analyze-file.js videosTeste/exemplo-recuperacao-63s.mp4 0 62`):**
+  - **Pulso:** `136 → 115 bpm` (`meanRidgeConf = 0,243`, `maxLateRise = 0`, `okRatio = 0,889`, `tracePts = 1824`, `ssReliable = 41`) — zero regressão.
+  - **Respiração:** `22,5 → 23,5 resp/min` (`drop = −1`, `sampleCount = 24`, `spanSec = 29`) sem falhas de enquadramento.
+  - **Nota:** teste interativo do `hr60play/` em aparelho celular físico por HTTPS fica pronto para o Eduardo validar em campo (câmera/GPS/Web Share variam conforme navegador do aparelho).
 
 ## 2026-12-11 — Tela de upload "Clássico Moderno" com vídeo e progresso ao vivo
 - **Layout (`index.html`, `styles.css`, `src/i18n.js`):** aplicada a moldura `.consent-hero.upload-hero` com a arte lateral `assets/hero-runner.jpg`, subtítulo `upload.subtitle` nos 4 idiomas, caixa de pulso em destaque rosado (`#fef2f2`) com coração pulsante (`@keyframes pulseBeat`) e controles deslizantes em vermelho (`#dc2626`).

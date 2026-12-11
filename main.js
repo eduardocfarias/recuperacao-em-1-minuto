@@ -1,4 +1,4 @@
-// Recuperação em 1 minuto — processo principal (Electron)
+// HR60 — processo principal (Electron)
 // Lê a chave da API do .env (nunca embutida no código nem no bundle do renderer)
 // e entrega-a ao renderer apenas em memória, via IPC, depois do consentimento.
 // Sem chave (ou com DEMO_MODE=1) a app corre em modo SIMULAÇÃO.
@@ -18,7 +18,7 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1100,
     height: 800,
-    title: 'Recuperação em 1 minuto',
+    title: 'HR60',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -86,12 +86,17 @@ ipcMain.handle('recuperacao:analyze-video-file', async (_ev, opts) => {
         settled = true;
         cleanup();
         resolve({ fallback: true, reason: msg.reason });
-      } else if (msg.type === 'pulse' || msg.type === 'progress' || msg.type === 'hint' || msg.type === 'error') {
+      } else if (msg.type === 'pulse' || msg.type === 'breathing' || msg.type === 'progress' || msg.type === 'hint' || msg.type === 'error') {
         sendProgress(msg);
       } else if (msg.type === 'done' && !settled) {
         settled = true;
         cleanup();
-        resolve({ ok: true, samples: msg.samples || [], diagnostics: msg.diagnostics || null });
+        resolve({
+          ok: true,
+          samples: msg.samples || [],
+          breathing: msg.breathing || null,
+          diagnostics: msg.diagnostics || null,
+        });
       }
     });
     child.on('exit', (code) => {

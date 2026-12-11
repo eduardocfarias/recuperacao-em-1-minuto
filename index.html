@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' blob:; worker-src 'self' blob:;">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Recuperação em 1 minuto</title>
+<title>HR60</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -164,6 +164,7 @@
         <div class="pulse-box">
           <div class="pulse-number"><span id="pulse-value">—</span><small>bpm</small></div>
           <div class="hrv">HRV (RMSSD): <span id="hrv-value">—</span> ms</div>
+          <div class="hrv"><span data-i18n="exercise.breathingLabel">Respiração:</span> <span id="breathing-value">—</span> <span data-i18n="unit.brMin">resp/min</span></div>
         </div>
         <video id="camera-preview" autoplay muted playsinline></video>
       </div>
@@ -214,6 +215,7 @@
       <div class="notice" data-i18n-html="upload.warmup"><strong>Aquecimento antes do treino:</strong> faça 3 a 5 minutos leves (percepção de esforço 2 a 3 de 0 a 10, consegue conversar normal) antes do esforço forte. Nunca comece direto no esforço forte sem aquecer. Zona 2 não serve para este teste — é leve demais e não sobe o pulso o suficiente.</div>
       <div class="notice" data-i18n-html="upload.before"><strong>Antes de subir o vídeo — leia com atenção:</strong><ul><li>O vídeo precisa ter pelo menos 60 segundos depois do ponto em que você saiu do treino forte e ficou parado na frente da câmera.</li><li>O rosto precisa estar enquadrado, com luz boa na frente. Se estiver fora do enquadramento ou com luz fraca, o app avisa e não inventa resultado.</li><li>O SDK leva alguns segundos para estabilizar depois do corte, por isso o pico medido pode ficar um pouco abaixo do pico real no instante da parada.</li><li>Grave um treino moderado a forte e fique parado 60 segundos na frente da câmera. Só faça com liberação médica.</li><li>O vídeo fica só neste computador e é descartado ao sair desta tela. O resultado é só informação, não diagnóstico.</li></ul></div>
       <p class="hint" data-i18n-html="upload.note"><strong>Como funciona:</strong> o app lê o pulso do vídeo gravado com o mesmo SDK da câmera ao vivo. O SDK precisa de alguns segundos para estabilizar depois do corte, por isso o pico mostrado é o maior pulso medido nos 60 segundos — pode ficar um pouco abaixo do pico real no instante em que parou. O vídeo fica só neste computador e não é enviado para lado nenhum.</p>
+      <p class="hint" data-i18n-html="upload.hr60playNote"><strong>Usou o HR60Play no celular?</strong> Você também pode anexar o arquivo <code>.json</code> da sessão junto com o vídeo para mostrar atividade, distância, clima, esforço percebido e sintomas no resultado.</p>
     </div>
 
     <div class="upload-file-row">
@@ -224,6 +226,20 @@
         <input type="file" id="upload-file" class="sr-only-input" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm">
       </div>
     </div>
+    <div class="upload-context-strip">
+      <div class="upload-json-picker">
+        <label class="upload-label" for="upload-session-json" data-i18n="upload.jsonLabel">Sessão HR60Play (.json, opcional)</label>
+        <button type="button" id="btn-upload-json-pick" class="secondary btn-mini" data-i18n="upload.pickJsonBtn">Anexar .json</button>
+        <span id="upload-json-name" class="upload-file-name" data-i18n="upload.noJson">Nenhuma sessão anexada</span>
+        <button type="button" id="btn-upload-json-clear" class="nav-close hidden" aria-label="Remover sessão">✕</button>
+        <input type="file" id="upload-session-json" class="sr-only-input" accept="application/json,.json">
+      </div>
+      <div class="upload-mini-weather">
+        <label><span data-i18n="upload.tempLabel">Temp (°C)</span><input type="number" id="upload-temp" min="-20" max="60" step="0.5" placeholder="—"></label>
+        <label><span data-i18n="upload.humidityLabel">Umid (%)</span><input type="number" id="upload-humidity" min="0" max="100" step="1" placeholder="—"></label>
+      </div>
+    </div>
+    <div id="upload-json-badge" class="upload-json-badge hidden"></div>
     <div class="upload-preview-row">
       <video id="upload-preview" controls muted playsinline preload="metadata"></video>
       <div class="upload-right-col">
@@ -271,6 +287,7 @@
     <p data-i18n="recovery.text">Fique parado, a respirar normalmente. O pulso continua a ser medido.</p>
     <div class="pulse-box">
       <div class="pulse-number"><span id="pulse-value-2">—</span><small>bpm</small></div>
+      <div class="hrv"><span data-i18n="exercise.breathingLabel">Respiração:</span> <span id="breathing-value-2">—</span> <span data-i18n="unit.brMin">resp/min</span></div>
     </div>
     <div class="big-timer" id="recovery-timer">01:00</div>
     <div class="bar"><div id="recovery-bar"></div></div>
@@ -313,6 +330,18 @@
         <div><span data-i18n="perf.testsLabel">Testes registrados</span><strong id="perf-total-tests">0</strong></div>
       </div>
 
+      <div class="breathing-block" id="result-breathing-block">
+        <div class="breathing-head">
+          <h3 data-i18n="breathing.title">Recuperação da respiração (60 s)</h3>
+        </div>
+        <div class="breathing-grid">
+          <div><span data-i18n="breathing.peak">Respiração no pico</span><strong id="result-br-peak">—</strong></div>
+          <div><span data-i18n="breathing.end">Respiração aos 60 s</span><strong id="result-br-end">—</strong></div>
+          <div><span data-i18n="breathing.drop">Queda em 1 minuto</span><strong id="result-br-drop">—</strong></div>
+        </div>
+        <p id="result-br-note" class="hint hidden" data-i18n="breathing.notMeasuredHint">O SDK não recebeu leitura respiratória confiável suficiente neste vídeo (não estimamos valores). Mostrar parte superior do tronco melhora a captura.</p>
+      </div>
+
       <div class="journey-box">
         <div class="journey-head">
           <strong data-i18n="perf.journeyTitle">Sua jornada de consistência</strong>
@@ -337,6 +366,87 @@
       </details>
     </div>
 
+    <div id="hr60play-summary-card" class="session-card hidden">
+      <div class="session-head">
+        <h3 data-i18n="session.title">Dados do treino importados (HR60Play)</h3>
+      </div>
+      <div class="session-grid">
+        <div><span data-i18n="session.activity">Atividade</span><strong id="session-activity">—</strong></div>
+        <div><span data-i18n="session.duration">Duração</span><strong id="session-duration">—</strong></div>
+        <div><span data-i18n="session.distance">Distância</span><strong id="session-distance">—</strong></div>
+        <div><span data-i18n="session.speed">Velocidade média</span><strong id="session-speed">—</strong></div>
+        <div><span data-i18n="session.altitude">Altitude máxima</span><strong id="session-altitude">—</strong></div>
+      </div>
+    </div>
+
+    <div class="checkin-card" id="result-checkin-card">
+      <div class="checkin-head">
+        <div>
+          <h3 data-i18n="checkin.title">Como você se sentiu e ambiente</h3>
+          <p class="hint" data-i18n="checkin.subtitle">Guardado apenas neste computador (localStorage). Nunca é enviado para nenhum servidor.</p>
+        </div>
+        <span id="checkin-weather-source" class="activity-badge hidden"></span>
+      </div>
+
+      <div class="weather-row">
+        <div class="weather-inputs">
+          <label><span data-i18n="checkin.tempLabel">Temperatura (°C)</span><input type="number" id="checkin-temp" min="-20" max="60" step="0.5" placeholder="—"></label>
+          <label><span data-i18n="checkin.humidityLabel">Umidade (%)</span><input type="number" id="checkin-humidity" min="0" max="100" step="1" placeholder="—"></label>
+        </div>
+        <div class="weather-summary-box">
+          <span data-i18n="checkin.weatherLabel">Ambiente registrado</span>
+          <strong id="result-weather-summary">—</strong>
+        </div>
+      </div>
+      <p class="hint weather-context-hint" data-i18n="checkin.weatherHint">Contexto: o calor piora a recuperação cardíaca após o esforço em muitas pessoas. Este dado é apenas contexto ambiental, sem afirmar relação causal individual.</p>
+
+      <div class="checkin-rpe-block">
+        <div class="checkin-rpe-head">
+          <span data-i18n="checkin.rpeLabel">Esforço percebido (0–10)</span>
+          <strong id="checkin-rpe-value">—</strong>
+        </div>
+        <div id="checkin-rpe-scale" class="rpe-scale" role="group" aria-label="Esforço percebido 0 a 10">
+          <button type="button" class="rpe-btn" data-rpe="0">0</button>
+          <button type="button" class="rpe-btn" data-rpe="1">1</button>
+          <button type="button" class="rpe-btn" data-rpe="2">2</button>
+          <button type="button" class="rpe-btn" data-rpe="3">3</button>
+          <button type="button" class="rpe-btn" data-rpe="4">4</button>
+          <button type="button" class="rpe-btn" data-rpe="5">5</button>
+          <button type="button" class="rpe-btn" data-rpe="6">6</button>
+          <button type="button" class="rpe-btn" data-rpe="7">7</button>
+          <button type="button" class="rpe-btn" data-rpe="8">8</button>
+          <button type="button" class="rpe-btn" data-rpe="9">9</button>
+          <button type="button" class="rpe-btn" data-rpe="10">10</button>
+        </div>
+      </div>
+
+      <div class="checkin-feeling-block">
+        <label for="checkin-feeling" data-i18n="checkin.feelingLabel">Como você se sentiu após o teste</label>
+        <input type="text" id="checkin-feeling" maxlength="200" data-i18n-placeholder="checkin.feelingPlaceholder" placeholder="Ex.: respiração ofegante no início, depois recuperei bem.">
+      </div>
+
+      <div class="checkin-symptoms-block">
+        <span class="checkin-field-label" data-i18n="checkin.symptomsLabel">Sintomas após o teste</span>
+        <div id="checkin-symptoms" class="symptom-grid">
+          <label class="symptom-chip"><input type="checkbox" name="symptom" value="cansaco"> <span data-i18n="symptom.cansaco">Cansaço</span></label>
+          <label class="symptom-chip redflag"><input type="checkbox" name="symptom" value="falta_de_ar"> <span data-i18n="symptom.falta_de_ar">Falta de ar incomum</span></label>
+          <label class="symptom-chip redflag"><input type="checkbox" name="symptom" value="tontura"> <span data-i18n="symptom.tontura">Tontura</span></label>
+          <label class="symptom-chip redflag"><input type="checkbox" name="symptom" value="dor_no_peito"> <span data-i18n="symptom.dor_no_peito">Dor no peito</span></label>
+          <label class="symptom-chip redflag"><input type="checkbox" name="symptom" value="palpitacao"> <span data-i18n="symptom.palpitacao">Palpitação</span></label>
+          <label class="symptom-chip"><input type="checkbox" name="symptom" value="nenhum"> <span data-i18n="symptom.nenhum">Nenhum</span></label>
+        </div>
+      </div>
+
+      <div id="symptom-redflag-alert" class="redflag-alert hidden" role="alert" data-i18n-html="checkin.redflagAlert">
+        <strong>Atenção médica importante:</strong> você marcou um sintoma de alerta (dor no peito, falta de ar incomum, tontura ou palpitação). Procure avaliação médica e <strong>não repita este teste</strong> sem liberação do seu médico.
+      </div>
+
+      <div class="checkin-actions">
+        <button type="button" id="btn-save-checkin" class="secondary btn-back-flow" data-i18n="checkin.btnSave">Salvar registro localmente</button>
+        <span id="checkin-saved-msg" class="saved-ok hidden"></span>
+      </div>
+    </div>
+
     <div class="evolution-card">
       <div class="evolution-head">
         <div>
@@ -350,6 +460,12 @@
         <div><span data-i18n="perf.firstTest">Primeira avaliação</span><strong id="perf-first">—</strong></div>
         <div><span data-i18n="perf.latestTest">Última avaliação</span><strong id="perf-latest">—</strong></div>
       </div>
+      <details class="info-accordion compact-accordion" id="history-log-details">
+        <summary data-i18n="perf.historyLogTitle">Últimos registros detalhados (local)</summary>
+        <div class="accordion-body">
+          <ul id="history-log-list" class="history-log-list"></ul>
+        </div>
+      </details>
       <p class="hint" data-i18n="perf.evoNote">Guardado apenas neste computador. Para comparar corretamente, mantenha condições semelhantes de esforço, postura e medição.</p>
     </div>
 
@@ -536,7 +652,7 @@
 </main>
 
 <footer>
-  <p data-i18n="footer">Recuperação em 1 minuto — desafio DEV Presage SmartSpectra SDK, Round Two. Apenas informação/educação.</p>
+  <p data-i18n="footer">HR60 — desafio DEV Presage SmartSpectra SDK, Round Two. Apenas informação/educação.</p>
 </footer>
 
 <script src="dist/renderer.bundle.js"></script>

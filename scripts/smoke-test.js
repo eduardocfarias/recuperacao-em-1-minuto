@@ -9,6 +9,8 @@ const path = require('path');
 const { makeDemoPulse } = require('../src/demo-pulse');
 const { PROFILES, dropPercent } = require('../src/profiles');
 const { fuseRecoveryPulse } = require('../src/recovery-rppg');
+const { isReliableBreathingPoint, summarizeBreathing } = require('../src/breathing');
+const { parseSessionJson, buildSessionJson, hasRedFlagSymptoms } = require('../src/session-json');
 
 const root = path.join(__dirname, '..');
 let failures = 0;
@@ -51,7 +53,7 @@ for (const lang of ['pt', 'en', 'es', 'zh']) {
 }
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const htmlI18nKeys = Array.from(new Set(
-  Array.from(html.matchAll(/data-i18n(?:-html)?="([^"]+)"/g), (m) => m[1])
+  Array.from(html.matchAll(/data-i18n(?:-html|-placeholder)?="([^"]+)"/g), (m) => m[1])
 ));
 for (const lang of ['pt', 'en', 'es', 'zh']) {
   const missingHtml = htmlI18nKeys.filter((k) => STRINGS[lang][k] === undefined);
@@ -59,24 +61,104 @@ for (const lang of ['pt', 'en', 'es', 'zh']) {
 }
 for (const id of ['screen-upload', 'upload-file', 'upload-preview', 'upload-cut-range',
   'upload-cut-time', 'upload-duration', 'btn-upload-mark', 'btn-upload-analyze',
-  'btn-upload-back', 'btn-consent-upload']) {
-  check('upload: HTML tem #' + id, html.includes('id="' + id + '"'));
+  'btn-upload-back', 'btn-consent-upload', 'upload-session-json', 'result-br-peak',
+  'result-br-end', 'result-br-drop', 'hr60play-summary-card', 'checkin-rpe-scale',
+  'checkin-feeling', 'checkin-symptoms', 'symptom-redflag-alert', 'checkin-temp',
+  'checkin-humidity', 'btn-save-checkin']) {
+  check('HTML tem #' + id, html.includes('id="' + id + '"'));
 }
+check('seletor de idioma HR60 mantém BR/US/ES/CN',
+  /<option value="pt">BR<\/option>/.test(html) &&
+  /<option value="en">US<\/option>/.test(html) &&
+  /<option value="es">ES<\/option>/.test(html) &&
+  /<option value="zh">CN<\/option>/.test(html));
 check('upload: CSP permite blob: para o vídeo', /media-src[^>]*blob:/.test(html));
 check('upload: renderer tem analyzeUpload', fs.readFileSync(path.join(root, 'src/renderer.js'), 'utf8').includes('captureStream()'));
 
-// 1. Curva simulada: sobe no exercício e cai na recuperação.
+// 1. Curva simulada: sobe no exercício e cai na recuperação (pulso e respiração).
 const demo = makeDemoPulse();
 let last = 0;
-for (let i = 0; i < 45; i++) last = demo.tick().pulse;
+let lastBr = 0;
+for (let i = 0; i < 45; i++) {
+  const tk = demo.tick();
+  last = tk.pulse;
+  lastBr = tk.breathingRate;
+}
 const peak = demo.getPeak();
 check('pulso simulado sobe no exercício', peak > 120 && last > 110, 'pico=' + peak + ', último=' + last);
+check('respiração simulada sobe no exercício', lastBr > 20, lastBr + ' resp/min');
 demo.startRecovery();
 let end = last;
-for (let i = 0; i < 60; i++) end = demo.tick().pulse;
+let endBr = lastBr;
+for (let i = 0; i < 60; i++) {
+  const tk = demo.tick();
+  end = tk.pulse;
+  endBr = tk.breathingRate;
+}
 const drop = peak - end;
 check('pulso simulado cai na recuperação', end < last && drop > 5, 'queda=' + drop + ' bpm em 60 s');
 check('queda simulada é plausível (10–45 bpm)', drop >= 10 && drop <= 45, 'queda=' + drop);
+check('respiração simulada cai na recuperação', endBr < lastBr, endBr + ' < ' + lastBr);
+
+// 1f. Respiração (Ideia 2): resumo honesto e rejeição quando faltam dados confiáveis.
+check('respiração: aceita ponto estável / conf >= 45 e rejeita conf baixa',
+  isReliableBreathingPoint({ value: 20.5, confidence: 82, stable: true }) &&
+  isReliableBreathingPoint({ value: 18, confidence: 50, stable: false }) &&
+  !isReliableBreathingPoint({ value: 21.4, confidence: 0, stable: false }) &&
+  !isReliableBreathingPoint({ value: 100, confidence: 90, stable: true }));
+check('respiração: devolve null quando < 2 amostras ou janela < 10 s',
+  summarizeBreathing([{ t: 0, rate: 20 }]) === null &&
+  summarizeBreathing([{ t: 0, rate: 20 }, { t: 5, rate: 18 }]) === null);
+const brUpload = summarizeBreathing([
+  { t: 2, rate: 24.0 },
+  { t: 15, rate: 22.0 },
+  { t: 45, rate: 17.5 },
+  { t: 58, rate: 16.0 },
+  { t: 60, rate: 16.0 },
+], { mode: 'upload' });
+check('respiração (upload): calcula pico, 60 s e queda corretamente',
+  brUpload && brUpload.peak === 24 && brUpload.end === 16 && brUpload.drop === 8,
+  brUpload ? brUpload.peak + '→' + brUpload.end + ' (−' + brUpload.drop + ')' : 'null');
+const brLive = summarizeBreathing([
+  { t: 80, rate: 26.0, phase: 'exercise' },
+  { t: 95, rate: 24.0, phase: 'recovery' },
+  { t: 135, rate: 17.0, phase: 'recovery' },
+  { t: 145, rate: 17.0, phase: 'recovery' },
+  { t: 150, rate: 16.0, phase: 'recovery' },
+], { mode: 'live' });
+check('respiração (ao vivo): usa pico do esforço e mediana do fim da recuperação',
+  brLive && brLive.peak === 26 && brLive.end === 17 && brLive.drop === 9,
+  brLive ? brLive.peak + '→' + brLive.end : 'null');
+
+// 1g. JSON de sessão HR60Play (Parte B) + alertas de sintomas (Ideia 8).
+const validSampleJson = JSON.stringify({
+  app: 'HR60Play',
+  version: 1,
+  activity: 'esteira',
+  startedAt: '2026-12-20T10:00:00-03:00',
+  endedAt: '2026-12-20T10:05:00-03:00',
+  gps: { distanceKm: 1.25, avgSpeedKmh: 15.0, maxAltitudeM: 42 },
+  weather: { temperatureC: 28, humidityPct: 65, source: 'open-meteo' },
+  rpe: 6,
+  feeling: 'esforço controlado',
+  symptoms: ['cansaço'],
+  videoFile: 'rec.mp4',
+});
+const parsedOk = parseSessionJson(validSampleJson);
+check('HR60Play JSON válido faz parse e calcula duração 300 s',
+  parsedOk.ok && parsedOk.session.durationSec === 300 && parsedOk.session.symptoms[0] === 'cansaco' &&
+  parsedOk.session.gps.distanceKm === 1.25 && parsedOk.session.weather.source === 'open-meteo');
+const sparseBuilt = buildSessionJson({ activity: 'remo' });
+const parsedSparse = parseSessionJson(sparseBuilt);
+check('HR60Play JSON ausente mantém null sem fabricar dados',
+  parsedSparse.ok && parsedSparse.session.gps.distanceKm === null &&
+  parsedSparse.session.weather.temperatureC === null && parsedSparse.session.rpe === null);
+check('HR60Play JSON rejeita sintaxe ou app inválido',
+  !parseSessionJson('{bad').ok && !parseSessionJson({ app: 'OutroApp', version: 1 }).ok);
+check('Sintomas de alerta médico acionam aviso',
+  hasRedFlagSymptoms(['dor no peito']) && hasRedFlagSymptoms(['tontura']) &&
+  hasRedFlagSymptoms(['falta_de_ar']) && hasRedFlagSymptoms(['palpitacao']) &&
+  !hasRedFlagSymptoms(['cansaco']) && !hasRedFlagSymptoms(['nenhum']));
 
 // 1e. Fusão espectral rPPG (honestidade: pulso constante fica plano, queda real é rastreada).
 function synthRgb(bpmFn, durSec = 60, fps = 30) {
@@ -103,8 +185,8 @@ check('rPPG fusão: rampa 162→117 bpm rastreia queda real mesmo com artefato 1
   ramp162.ok && rFirst >= 153 && rLast <= 125 && (rFirst - rLast) >= 30,
   rFirst + '→' + rLast + ' bpm');
 
-// 2. Syntax check dos ficheiros Node.
-for (const f of ['main.js', 'preload.js', 'src/demo-pulse.js', 'src/profiles.js', 'src/recovery-rppg.js', 'scripts/analyze-file.js']) {
+// 2. Syntax check dos ficheiros Node e HR60Play.
+for (const f of ['main.js', 'preload.js', 'src/demo-pulse.js', 'src/profiles.js', 'src/recovery-rppg.js', 'src/breathing.js', 'src/session-json.js', 'scripts/analyze-file.js', 'scripts/serve-hr60play.js', 'hr60play/app.js']) {
   try {
     execSync('node --check ' + path.join(root, f), { stdio: 'pipe' });
     check('syntax OK: ' + f, true);
@@ -112,6 +194,22 @@ for (const f of ['main.js', 'preload.js', 'src/demo-pulse.js', 'src/profiles.js'
     check('syntax OK: ' + f, false, e.message);
   }
 }
+
+// 2b. HR60Play: todas as chaves HTML existem nos 4 idiomas e seletor mantém BR/US/ES/CN.
+const hpHtml = fs.readFileSync(path.join(root, 'hr60play', 'index.html'), 'utf8');
+const { STRINGS: HP_STRINGS } = require('../hr60play/app.js');
+const hpHtmlKeys = Array.from(new Set(
+  Array.from(hpHtml.matchAll(/data-i18n(?:-html|-placeholder)?="([^"]+)"/g), (m) => m[1])
+));
+for (const lang of ['pt', 'en', 'es', 'zh']) {
+  const missingHp = hpHtmlKeys.filter((k) => HP_STRINGS[lang][k] === undefined);
+  check('HR60Play i18n: chaves HTML em ' + lang, missingHp.length === 0, missingHp.join(','));
+}
+check('HR60Play mantém seletor BR/US/ES/CN',
+  /<option value="pt">BR<\/option>/.test(hpHtml) &&
+  /<option value="en">US<\/option>/.test(hpHtml) &&
+  /<option value="es">ES<\/option>/.test(hpHtml) &&
+  /<option value="zh">CN<\/option>/.test(hpHtml));
 
 // 3. package.json: scripts e dependências.
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));

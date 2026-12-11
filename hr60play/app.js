@@ -1,0 +1,1071 @@
+// HR60Play — app web companheiro para celular (zero instalação, funciona direto no navegador).
+// Capta GPS, movimento (acelerômetro/giroscópio), vídeo de 60 s da câmera frontal e clima via Open-Meteo.
+// Campos ausentes são gravados como null — nunca fabricados.
+
+(function () {
+  const RED_FLAGS = new Set(['dor_no_peito', 'falta_de_ar', 'tontura', 'palpitacao']);
+  const VALID_SYMPTOMS = ['cansaco', 'falta_de_ar', 'tontura', 'dor_no_peito', 'palpitacao', 'nenhum'];
+  const REC_TARGET_SEC = 62;
+
+  const STRINGS = {
+    pt: {
+      'hp.companion': 'Companheiro móvel HR60',
+      'setup.title': 'Preparar sessão',
+      'setup.subtitle': 'Acompanhe seu treino no celular, grave os 60 segundos de recuperação e exporte o pacote (.json + vídeo) para analisar no HR60.',
+      'setup.medicalWarning': '<strong>Só faça com liberação médica:</strong> nunca inicie esforço moderado a forte sem autorização do seu médico. Se sentir dor no peito, falta de ar incomum, tontura ou palpitação, pare imediatamente. Nunca altere medicações por conta própria.',
+      'setup.honestLimits': '<strong>O que o celular mede de verdade:</strong> GPS (distância, velocidade e altitude quando há sinal), acelerômetro/giroscópio (movimento), câmera frontal (vídeo de 60 s) e clima pela internet via Open-Meteo (o celular não tem sensor de temperatura/umidade do ar). <strong>Não mede:</strong> suor, temperatura corporal nem batimento direto sem sensor.',
+      'setup.chooseActivity': 'Escolha a atividade',
+      'setup.consentCheck': 'Compreendo que isto é apenas informação/educação (não é diagnóstico), que os dados ficam no meu aparelho e que tenho liberação médica para treinar.',
+      'setup.consentError': 'Confirme a caixa de consentimento acima para iniciar.',
+      'setup.btnStart': 'Começar treino',
+      'activity.remo': 'Remo indoor',
+      'activity.esteira': 'Esteira',
+      'activity.bike': 'Bike indoor',
+      'activity.outra': 'Outra',
+      'workout.title': 'Treino em andamento',
+      'workout.hint': 'Após 3–5 min de aquecimento leve, faça ~2 min de esforço moderado a forte (esforço 5–7 de 10). Quando parar, toque em "Parei" para gravar os 60 s de recuperação.',
+      'workout.distance': 'Distância (GPS)',
+      'workout.speed': 'Velocidade média',
+      'workout.altitude': 'Altitude máxima',
+      'workout.btnStop': 'Parei — ir para recuperação (60 s)',
+      'workout.btnCancel': 'Cancelar sessão',
+      'status.gpsWaiting': 'GPS: aguardando sinal…',
+      'status.gpsActive': 'GPS ativo (±{acc} m)',
+      'status.gpsUnavailable': 'GPS indisponível (ficará como não informado)',
+      'status.motionWaiting': 'Movimento: aguardando sensor…',
+      'status.motionDetected': 'Movimento detectado ({n} leituras)',
+      'status.motionUnavailable': 'Acelerômetro/giroscópio indisponível neste navegador',
+      'status.weatherWaiting': 'Clima: aguardando GPS…',
+      'status.weatherFetching': 'Clima: consultando Open-Meteo…',
+      'status.weatherOk': 'Clima (Open-Meteo): {temp} °C · {hum}%',
+      'status.weatherUnavailable': 'Clima indisponível agora (pode preencher manualmente no final)',
+      'recovery.title': 'Recuperação — gravar 60 s',
+      'recovery.instruction': 'Fique parado, olhando para a câmera frontal, com luz difusa no rosto (evite luz forte atrás de você). Gravamos 62 s para garantir 60 s completos no HR60.',
+      'recovery.recBadge': '● GRAVANDO',
+      'recovery.btnRecord': 'Iniciar gravação (60 s)',
+      'recovery.btnFinish': 'Encerrar gravação e continuar',
+      'recovery.btnSkip': 'Continuar sem vídeo (gravei na câmera nativa)',
+      'recovery.camError': 'Não foi possível acessar a câmera frontal aqui (em celulares, exige HTTPS e permissão de câmera). Você pode continuar e anexar o vídeo gravado na câmera nativa depois no HR60.',
+      'checkin.title': 'Como você se sentiu e clima',
+      'checkin.subtitle': 'Campos vazios ficam como "não informado" (null) no arquivo .json — nunca inventamos valores.',
+      'checkin.rpeLabel': 'Esforço percebido (0–10)',
+      'checkin.feelingLabel': 'Como você se sentiu?',
+      'checkin.feelingPlaceholder': 'Ex.: esforço forte na subida, recuperei bem parado.',
+      'checkin.symptomsLabel': 'Sintomas',
+      'checkin.redflagAlert': '<strong>Atenção médica importante:</strong> você marcou dor no peito, falta de ar incomum, tontura ou palpitação. Procure avaliação médica e <strong>não repita o teste</strong> sem liberação médica.',
+      'checkin.weatherTitle': 'Temperatura e umidade do ambiente',
+      'checkin.btnWeather': 'Buscar via GPS',
+      'checkin.tempLabel': 'Temperatura (°C)',
+      'checkin.humidityLabel': 'Umidade (%)',
+      'checkin.weatherHint': 'O celular não possui sensor de clima. Buscamos via Open-Meteo pelo GPS ou você pode digitar manualmente. O calor pode dificultar a recuperação.',
+      'checkin.btnGenerate': 'Gerar arquivos da sessão',
+      'symptom.cansaco': 'Cansaço',
+      'symptom.falta_de_ar': 'Falta de ar incomum',
+      'symptom.tontura': 'Tontura',
+      'symptom.dor_no_peito': 'Dor no peito',
+      'symptom.palpitacao': 'Palpitação',
+      'symptom.nenhum': 'Nenhum',
+      'export.title': 'Sessão pronta para o HR60',
+      'export.subtitle': 'Envie estes dois arquivos para o computador e abra o HR60 em "Subir vídeo gravado".',
+      'export.btnJson': 'Baixar sessão (.json)',
+      'export.btnVideo': 'Baixar vídeo (60 s)',
+      'export.btnShare': 'Compartilhar arquivos',
+      'export.btnCopy': 'Copiar JSON',
+      'export.btnNew': 'Nova sessão',
+      'export.viewJson': 'Ver JSON da sessão',
+      'export.notInformed': 'não informado',
+      'export.copied': 'JSON copiado para a área de transferência.',
+      'export.downloaded': 'Arquivo baixado.',
+      'sum.activity': 'Atividade',
+      'sum.duration': 'Duração',
+      'sum.distance': 'Distância GPS',
+      'sum.speed': 'Velocidade média',
+      'sum.altitude': 'Altitude máxima',
+      'sum.weather': 'Clima',
+      'sum.rpe': 'Esforço (0–10)',
+      'sum.symptoms': 'Sintomas',
+      'sum.video': 'Vídeo',
+      'footer': 'HR60Play — apenas informação/educação, não é diagnóstico. A interpretação é com seu cardiologista.',
+    },
+    en: {
+      'hp.companion': 'HR60 Mobile Companion',
+      'setup.title': 'Prepare session',
+      'setup.subtitle': 'Track your workout on your phone, record the 60-second recovery video, and export the bundle (.json + video) to analyze in HR60.',
+      'setup.medicalWarning': '<strong>Only with medical clearance:</strong> never start moderate-to-vigorous exercise without your doctor\'s approval. If you feel chest pain, unusual shortness of breath, dizziness, or palpitations, stop immediately. Never change medications on your own.',
+      'setup.honestLimits': '<strong>What your phone actually measures:</strong> GPS (distance, speed, and altitude when signal is available), accelerometer/gyroscope (motion), front camera (60 s video), and ambient weather via Open-Meteo (phones have no air temp/humidity sensor). <strong>Does NOT measure:</strong> sweat, body temperature, or heart rate directly without a sensor.',
+      'setup.chooseActivity': 'Choose activity',
+      'setup.consentCheck': 'I understand this is information/education only (not a diagnosis), data stays on my device, and I have medical clearance to exercise.',
+      'setup.consentError': 'Please confirm the consent checkbox above to begin.',
+      'setup.btnStart': 'Start workout',
+      'activity.remo': 'Indoor rower',
+      'activity.esteira': 'Treadmill',
+      'activity.bike': 'Indoor bike',
+      'activity.outra': 'Other',
+      'workout.title': 'Workout in progress',
+      'workout.hint': 'After a 3–5 min light warm-up, do ~2 min of moderate-to-vigorous effort (5–7 out of 10). When you stop, tap "Stopped" to record the 60 s recovery.',
+      'workout.distance': 'Distance (GPS)',
+      'workout.speed': 'Average speed',
+      'workout.altitude': 'Max altitude',
+      'workout.btnStop': 'Stopped — go to recovery (60 s)',
+      'workout.btnCancel': 'Cancel session',
+      'status.gpsWaiting': 'GPS: waiting for signal…',
+      'status.gpsActive': 'GPS active (±{acc} m)',
+      'status.gpsUnavailable': 'GPS unavailable (stored as not reported)',
+      'status.motionWaiting': 'Motion: waiting for sensor…',
+      'status.motionDetected': 'Motion detected ({n} readings)',
+      'status.motionUnavailable': 'Accelerometer/gyroscope unavailable in this browser',
+      'status.weatherWaiting': 'Weather: waiting for GPS…',
+      'status.weatherFetching': 'Weather: querying Open-Meteo…',
+      'status.weatherOk': 'Weather (Open-Meteo): {temp} °C · {hum}%',
+      'status.weatherUnavailable': 'Weather unavailable right now (you can enter manually at the end)',
+      'recovery.title': 'Recovery — record 60 s',
+      'recovery.instruction': 'Stand or sit still facing the front camera, with soft front lighting (avoid bright backlight). We record 62 s so HR60 always receives a full 60 s window.',
+      'recovery.recBadge': '● RECORDING',
+      'recovery.btnRecord': 'Start recording (60 s)',
+      'recovery.btnFinish': 'Finish recording & continue',
+      'recovery.btnSkip': 'Continue without video (used native camera)',
+      'recovery.camError': 'Could not access the front camera here (on phones, HTTPS and camera permission are required). You can continue and attach a natively recorded video later in HR60.',
+      'checkin.title': 'How you felt & weather',
+      'checkin.subtitle': 'Blank fields stay "not reported" (null) in the .json file — we never invent values.',
+      'checkin.rpeLabel': 'Perceived exertion (0–10)',
+      'checkin.feelingLabel': 'How did you feel?',
+      'checkin.feelingPlaceholder': 'E.g., strong effort on the climb, recovered smoothly while standing still.',
+      'checkin.symptomsLabel': 'Symptoms',
+      'checkin.redflagAlert': '<strong>Important medical warning:</strong> you selected chest pain, unusual shortness of breath, dizziness, or palpitations. Seek medical evaluation and <strong>do not repeat the test</strong> without medical clearance.',
+      'checkin.weatherTitle': 'Ambient temperature and humidity',
+      'checkin.btnWeather': 'Fetch via GPS',
+      'checkin.tempLabel': 'Temperature (°C)',
+      'checkin.humidityLabel': 'Humidity (%)',
+      'checkin.weatherHint': 'Phones have no ambient weather sensor. We fetch via Open-Meteo from GPS or you can type manually. Heat can impair recovery.',
+      'checkin.btnGenerate': 'Generate session files',
+      'symptom.cansaco': 'Fatigue',
+      'symptom.falta_de_ar': 'Unusual shortness of breath',
+      'symptom.tontura': 'Dizziness',
+      'symptom.dor_no_peito': 'Chest pain',
+      'symptom.palpitacao': 'Palpitations',
+      'symptom.nenhum': 'None',
+      'export.title': 'Session ready for HR60',
+      'export.subtitle': 'Transfer these two files to your computer and open HR60 under "Upload recorded video".',
+      'export.btnJson': 'Download session (.json)',
+      'export.btnVideo': 'Download video (60 s)',
+      'export.btnShare': 'Share files',
+      'export.btnCopy': 'Copy JSON',
+      'export.btnNew': 'New session',
+      'export.viewJson': 'View session JSON',
+      'export.notInformed': 'not reported',
+      'export.copied': 'JSON copied to clipboard.',
+      'export.downloaded': 'File downloaded.',
+      'sum.activity': 'Activity',
+      'sum.duration': 'Duration',
+      'sum.distance': 'GPS Distance',
+      'sum.speed': 'Avg Speed',
+      'sum.altitude': 'Max Altitude',
+      'sum.weather': 'Weather',
+      'sum.rpe': 'Exertion (0–10)',
+      'sum.symptoms': 'Symptoms',
+      'sum.video': 'Video',
+      'footer': 'HR60Play — information/education only, not a diagnosis. Interpret results with your cardiologist.',
+    },
+    es: {
+      'hp.companion': 'Compañero móvil HR60',
+      'setup.title': 'Preparar sesión',
+      'setup.subtitle': 'Sigue tu entrenamiento en el móvil, graba los 60 segundos de recuperación y exporta el paquete (.json + vídeo) para analizar en HR60.',
+      'setup.medicalWarning': '<strong>Solo con autorización médica:</strong> nunca inicies esfuerzo moderado a intenso sin permiso de tu médico. Si sientes dolor en el pecho, falta de aire inusual, mareo o palpitaciones, detente de inmediato. Nunca cambies medicación por tu cuenta.',
+      'setup.honestLimits': '<strong>Qué mide realmente el móvil:</strong> GPS (distancia, velocidad y altitud cuando hay señal), acelerómetro/giroscopio (movimiento), cámara frontal (vídeo de 60 s) y clima por internet vía Open-Meteo (el móvil no tiene sensor de temperatura/humedad del aire). <strong>No mide:</strong> sudor, temperatura corporal ni pulso directo sin sensor.',
+      'setup.chooseActivity': 'Elige la actividad',
+      'setup.consentCheck': 'Entiendo que esto es solo información/educación (no es diagnóstico), que los datos permanecen en mi dispositivo y que tengo autorización médica.',
+      'setup.consentError': 'Confirma la casilla de consentimiento arriba para comenzar.',
+      'setup.btnStart': 'Comenzar entrenamiento',
+      'activity.remo': 'Remo indoor',
+      'activity.esteira': 'Cinta',
+      'activity.bike': 'Bici estática',
+      'activity.outra': 'Otra',
+      'workout.title': 'Entrenamiento en curso',
+      'workout.hint': 'Tras 3–5 min de calentamiento suave, haz ~2 min de esfuerzo moderado a intenso (5–7 sobre 10). Al parar, pulsa "Paré" para grabar los 60 s de recuperación.',
+      'workout.distance': 'Distancia (GPS)',
+      'workout.speed': 'Velocidad media',
+      'workout.altitude': 'Altitud máxima',
+      'workout.btnStop': 'Paré — ir a recuperación (60 s)',
+      'workout.btnCancel': 'Cancelar sesión',
+      'status.gpsWaiting': 'GPS: esperando señal…',
+      'status.gpsActive': 'GPS activo (±{acc} m)',
+      'status.gpsUnavailable': 'GPS no disponible (se guardará como no informado)',
+      'status.motionWaiting': 'Movimiento: esperando sensor…',
+      'status.motionDetected': 'Movimiento detectado ({n} lecturas)',
+      'status.motionUnavailable': 'Acelerómetro/giroscopio no disponible en este navegador',
+      'status.weatherWaiting': 'Clima: esperando GPS…',
+      'status.weatherFetching': 'Clima: consultando Open-Meteo…',
+      'status.weatherOk': 'Clima (Open-Meteo): {temp} °C · {hum}%',
+      'status.weatherUnavailable': 'Clima no disponible ahora (puedes ingresarlo al final)',
+      'recovery.title': 'Recuperación — grabar 60 s',
+      'recovery.instruction': 'Quédate quieto mirando a la cámara frontal, con luz suave de frente (evita luz fuerte detrás). Grabamos 62 s para asegurar 60 s completos en HR60.',
+      'recovery.recBadge': '● GRABANDO',
+      'recovery.btnRecord': 'Iniciar grabación (60 s)',
+      'recovery.btnFinish': 'Finalizar grabación y continuar',
+      'recovery.btnSkip': 'Continuar sin vídeo (grabé con la cámara nativa)',
+      'recovery.camError': 'No se pudo acceder a la cámara frontal aquí (en móviles requiere HTTPS y permiso). Puedes continuar y adjuntar después el vídeo grabado con tu cámara.',
+      'checkin.title': 'Cómo te sentiste y clima',
+      'checkin.subtitle': 'Los campos vacíos quedan como "no informado" (null) en el .json — nunca inventamos valores.',
+      'checkin.rpeLabel': 'Esfuerzo percibido (0–10)',
+      'checkin.feelingLabel': '¿Cómo te sentiste?',
+      'checkin.feelingPlaceholder': 'Ej.: esfuerzo fuerte al final, luego recuperé bien quieto.',
+      'checkin.symptomsLabel': 'Síntomas',
+      'checkin.redflagAlert': '<strong>Atención médica importante:</strong> marcaste dolor en el pecho, falta de aire inusual, mareo o palpitaciones. Busca evaluación médica y <strong>no repitas la prueba</strong> sin permiso médico.',
+      'checkin.weatherTitle': 'Temperatura y humedad del ambiente',
+      'checkin.btnWeather': 'Buscar vía GPS',
+      'checkin.tempLabel': 'Temperatura (°C)',
+      'checkin.humidityLabel': 'Humedad (%)',
+      'checkin.weatherHint': 'El móvil no tiene sensor climático. Consultamos Open-Meteo vía GPS o puedes escribirlo manualmente. El calor puede dificultar la recuperación.',
+      'checkin.btnGenerate': 'Generar archivos de la sesión',
+      'symptom.cansaco': 'Cansancio',
+      'symptom.falta_de_ar': 'Falta de aire inusual',
+      'symptom.tontura': 'Mareo',
+      'symptom.dor_no_peito': 'Dolor en el pecho',
+      'symptom.palpitacao': 'Palpitaciones',
+      'symptom.nenhum': 'Ninguno',
+      'export.title': 'Sesión lista para HR60',
+      'export.subtitle': 'Envía estos dos archivos al ordenador y abre HR60 en "Subir vídeo grabado".',
+      'export.btnJson': 'Descargar sesión (.json)',
+      'export.btnVideo': 'Descargar vídeo (60 s)',
+      'export.btnShare': 'Compartir archivos',
+      'export.btnCopy': 'Copiar JSON',
+      'export.btnNew': 'Nueva sesión',
+      'export.viewJson': 'Ver JSON de la sesión',
+      'export.notInformed': 'no informado',
+      'export.copied': 'JSON copiado al portapapeles.',
+      'export.downloaded': 'Archivo descargado.',
+      'sum.activity': 'Actividad',
+      'sum.duration': 'Duración',
+      'sum.distance': 'Distancia GPS',
+      'sum.speed': 'Velocidad media',
+      'sum.altitude': 'Altitud máxima',
+      'sum.weather': 'Clima',
+      'sum.rpe': 'Esfuerzo (0–10)',
+      'sum.symptoms': 'Síntomas',
+      'sum.video': 'Vídeo',
+      'footer': 'HR60Play — solo información/educación, no es diagnóstico. Interprétalo con tu cardiólogo.',
+    },
+    zh: {
+      'hp.companion': 'HR60 手机伴侣',
+      'setup.title': '准备训练',
+      'setup.subtitle': '用手机记录训练并拍摄 60 秒恢复视频，然后导出数据包（.json + 视频）在 HR60 中分析。',
+      'setup.medicalWarning': '<strong>仅在获得医生许可后进行：</strong>未经医生同意切勿开始中高强度运动。若出现胸痛、异常呼吸困难、头晕或心悸请立即停止。切勿自行更改药物。',
+      'setup.honestLimits': '<strong>手机实际可测：</strong>GPS（有信号时的距离、速度和海拔）、加速度计/陀螺仪（运动状态）、前置摄像头（60秒视频）以及通过 Open-Meteo 获取环境天气（手机没有空气温湿度传感器）。<strong>无法测量：</strong>出汗量、体温或无专用传感器时的直接心率。',
+      'setup.chooseActivity': '选择运动项目',
+      'setup.consentCheck': '我理解本工具仅供参考与科普（非医疗诊断），数据仅保存在本地设备，且我已获得医生运动许可。',
+      'setup.consentError': '请先勾选上方同意框再开始。',
+      'setup.btnStart': '开始训练',
+      'activity.remo': '室内划船机',
+      'activity.esteira': '跑步机',
+      'activity.bike': '室内单车',
+      'activity.outra': '其他',
+      'workout.title': '训练进行中',
+      'workout.hint': '轻度热身 3–5 分钟后，进行约 2 分钟中高强度运动（用力程度 5–7 分，满分 10）。停止后点击“我已停止”录制 60 秒恢复视频。',
+      'workout.distance': '距离 (GPS)',
+      'workout.speed': '平均速度',
+      'workout.altitude': '最高海拔',
+      'workout.btnStop': '我已停止 — 进入 60 秒恢复',
+      'workout.btnCancel': '取消本次记录',
+      'status.gpsWaiting': 'GPS：等待信号…',
+      'status.gpsActive': 'GPS 已连接（±{acc} 米）',
+      'status.gpsUnavailable': 'GPS 不可用（将记为未提供）',
+      'status.motionWaiting': '运动传感器：等待读数…',
+      'status.motionDetected': '已检测到运动（{n} 次读数）',
+      'status.motionUnavailable': '此浏览器无法读取加速度计/陀螺仪',
+      'status.weatherWaiting': '天气：等待 GPS…',
+      'status.weatherFetching': '天气：正在请求 Open-Meteo…',
+      'status.weatherOk': '天气（Open-Meteo）：{temp} °C · {hum}%',
+      'status.weatherUnavailable': '暂无法获取天气（可在结束时手动填写）',
+      'recovery.title': '恢复阶段 — 录制 60 秒',
+      'recovery.instruction': '静止面对前置摄像头，保持面部柔和正面光线（避免逆光）。我们将录制 62 秒，以确保 HR60 获得完整 60 秒窗口。',
+      'recovery.recBadge': '● 录制中',
+      'recovery.btnRecord': '开始录制（60 秒）',
+      'recovery.btnFinish': '结束录制并继续',
+      'recovery.btnSkip': '无视频继续（使用系统相机拍摄）',
+      'recovery.camError': '此处无法打开前置摄像头（手机端需 HTTPS 及相机权限）。您可继续流程，稍后在 HR60 中附加系统相机拍摄的视频。',
+      'checkin.title': '主观感受与环境天气',
+      'checkin.subtitle': '留空字段在 .json 中将保持为 null（未提供），我们从不编造数据。',
+      'checkin.rpeLabel': '主观用力程度（0–10）',
+      'checkin.feelingLabel': '您感觉如何？',
+      'checkin.feelingPlaceholder': '例如：最后阶段比较吃力，静止后恢复平稳。',
+      'checkin.symptomsLabel': '症状',
+      'checkin.redflagAlert': '<strong>重要医疗警示：</strong>您勾选了胸痛、异常呼吸困难、头晕或心悸。请尽快就医评估，<strong>未经医生许可切勿重复测试</strong>。',
+      'checkin.weatherTitle': '环境温度与湿度',
+      'checkin.btnWeather': '通过 GPS 获取',
+      'checkin.tempLabel': '温度 (°C)',
+      'checkin.humidityLabel': '湿度 (%)',
+      'checkin.weatherHint': '手机没有空气温湿度传感器，我们通过 GPS 向 Open-Meteo 查询或由您手动输入。高温可能影响心率恢复。',
+      'checkin.btnGenerate': '生成会话文件',
+      'symptom.cansaco': '疲劳',
+      'symptom.falta_de_ar': '异常呼吸困难',
+      'symptom.tontura': '头晕',
+      'symptom.dor_no_peito': '胸痛',
+      'symptom.palpitacao': '心悸',
+      'symptom.nenhum': '无',
+      'export.title': '会话已就绪，可导入 HR60',
+      'export.subtitle': '将这两个文件传至电脑，并在 HR60 中打开“上传录制视频”。',
+      'export.btnJson': '下载会话 (.json)',
+      'export.btnVideo': '下载视频 (60 秒)',
+      'export.btnShare': '分享文件',
+      'export.btnCopy': '复制 JSON',
+      'export.btnNew': '开始新会话',
+      'export.viewJson': '查看会话 JSON',
+      'export.notInformed': '未提供',
+      'export.copied': '已复制 JSON 到剪贴板。',
+      'export.downloaded': '文件已下载。',
+      'sum.activity': '运动项目',
+      'sum.duration': '时长',
+      'sum.distance': 'GPS 距离',
+      'sum.speed': '平均速度',
+      'sum.altitude': '最高海拔',
+      'sum.weather': '天气',
+      'sum.rpe': '主观用力 (0–10)',
+      'sum.symptoms': '症状',
+      'sum.video': '视频',
+      'footer': 'HR60Play — 仅供参考和科普，不作诊断依据。请与您的心脏科医生共同解读。',
+    },
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { STRINGS };
+  }
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return;
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const STEPS = ['setup', 'workout', 'recovery', 'checkin', 'export'];
+  let lang = 'pt';
+
+  function t(key) {
+    const dict = STRINGS[lang] || STRINGS.pt;
+    return dict[key] !== undefined ? dict[key] : (STRINGS.pt[key] || key);
+  }
+
+  function applyLang(nextLang) {
+    if (!STRINGS[nextLang]) nextLang = 'pt';
+    lang = nextLang;
+    try { window.localStorage.setItem('hr60play:lang', lang); } catch (_) {}
+    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : (lang === 'zh' ? 'zh-CN' : lang);
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+      el.innerHTML = t(el.getAttribute('data-i18n-html'));
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+    });
+    const sel = $('hp-lang-select');
+    if (sel) sel.value = lang;
+    refreshStatusText();
+    if (currentStep === 'export' && generatedSession) renderExportSummary();
+  }
+
+  function formatLocalIso(date) {
+    const d = date instanceof Date ? date : new Date(date);
+    const pad = (n) => String(Math.abs(Math.trunc(n))).padStart(2, '0');
+    const offMin = -d.getTimezoneOffset();
+    const sign = offMin >= 0 ? '+' : '-';
+    const hh = pad(Math.floor(Math.abs(offMin) / 60));
+    const mm = pad(Math.abs(offMin) % 60);
+    return (
+      d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+      'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) +
+      sign + hh + ':' + mm
+    );
+  }
+
+  function fmtClock(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  function haversineMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * (Math.sin(dLon / 2) ** 2);
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  // Estado da sessão atual
+  let currentStep = 'setup';
+  let sessionActivity = 'remo';
+  let startedAtDate = null;
+  let endedAtDate = null;
+  let workoutTimerId = null;
+
+  // Sensores
+  let gpsWatchId = null;
+  let gpsState = 'waiting'; // 'waiting' | 'active' | 'unavailable'
+  let gpsLastAcc = null;
+  let gpsFixes = 0;
+  let lastPoint = null;
+  let totalDistanceM = 0;
+  let maxAltitudeM = null;
+  let firstCoords = null;
+
+  let motionHandler = null;
+  let orientHandler = null;
+  let motionState = 'waiting'; // 'waiting' | 'detected' | 'unavailable'
+  let motionSamples = 0;
+
+  let weatherState = 'waiting'; // 'waiting' | 'fetching' | 'ok' | 'unavailable'
+  let weatherTempC = null;
+  let weatherHumidityPct = null;
+  let weatherSource = null;
+
+  let wakeLock = null;
+
+  // Câmera e gravação
+  let camStream = null;
+  let mediaRecorder = null;
+  let recChunks = [];
+  let recTimerId = null;
+  let recRemainingSec = REC_TARGET_SEC;
+  let recordedBlob = null;
+  let recordedFileName = null;
+  let rpeValue = null;
+  let generatedSession = null;
+
+  function showStep(step) {
+    currentStep = step;
+    for (const s of STEPS) {
+      const el = $('hp-' + s);
+      if (el) el.classList.toggle('hidden', s !== step);
+    }
+    const idx = STEPS.indexOf(step);
+    document.querySelectorAll('.hp-steps li').forEach((li, i) => {
+      li.classList.toggle('active', i === idx);
+      li.classList.toggle('done', i < idx);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function refreshStatusText() {
+    const gEl = $('hp-gps-status');
+    if (gEl) {
+      gEl.classList.toggle('ok', gpsState === 'active');
+      gEl.classList.toggle('warn', gpsState === 'unavailable');
+      gEl.textContent = gpsState === 'active'
+        ? t('status.gpsActive').replace('{acc}', String(Math.round(gpsLastAcc || 0)))
+        : t(gpsState === 'unavailable' ? 'status.gpsUnavailable' : 'status.gpsWaiting');
+    }
+    const mEl = $('hp-motion-status');
+    if (mEl) {
+      mEl.classList.toggle('ok', motionState === 'detected');
+      mEl.classList.toggle('warn', motionState === 'unavailable');
+      mEl.textContent = motionState === 'detected'
+        ? t('status.motionDetected').replace('{n}', String(motionSamples))
+        : t(motionState === 'unavailable' ? 'status.motionUnavailable' : 'status.motionWaiting');
+    }
+    const wEl = $('hp-weather-status');
+    if (wEl) {
+      wEl.classList.toggle('ok', weatherState === 'ok');
+      wEl.classList.toggle('warn', weatherState === 'unavailable');
+      if (weatherState === 'ok' && weatherTempC !== null) {
+        wEl.textContent = t('status.weatherOk')
+          .replace('{temp}', String(weatherTempC))
+          .replace('{hum}', weatherHumidityPct !== null ? String(weatherHumidityPct) : '—');
+      } else {
+        wEl.textContent = t(
+          weatherState === 'fetching' ? 'status.weatherFetching'
+            : (weatherState === 'unavailable' ? 'status.weatherUnavailable' : 'status.weatherWaiting')
+        );
+      }
+    }
+    const actPill = $('hp-workout-act-pill');
+    if (actPill) actPill.textContent = t('activity.' + sessionActivity);
+  }
+
+  async function acquireWakeLock() {
+    try {
+      if (navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
+        wakeLock = await navigator.wakeLock.request('screen');
+      }
+    } catch (_) { /* não suportado ou negado — segue normalmente */ }
+  }
+
+  function releaseWakeLock() {
+    try {
+      if (wakeLock && typeof wakeLock.release === 'function') wakeLock.release();
+    } catch (_) {}
+    wakeLock = null;
+  }
+
+  async function fetchOpenMeteo(lat, lon) {
+    if (typeof fetch !== 'function' || !Number.isFinite(lat) || !Number.isFinite(lon)) {
+      weatherState = 'unavailable';
+      refreshStatusText();
+      return false;
+    }
+    weatherState = 'fetching';
+    refreshStatusText();
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+    try {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=' +
+        encodeURIComponent(lat.toFixed(4)) +
+        '&longitude=' + encodeURIComponent(lon.toFixed(4)) +
+        '&current=temperature_2m,relative_humidity_2m';
+      const resp = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+      if (!resp.ok) throw new Error('http-' + resp.status);
+      const data = await resp.json();
+      const cur = data && data.current ? data.current : null;
+      const tVal = cur && Number.isFinite(Number(cur.temperature_2m)) ? Math.round(Number(cur.temperature_2m) * 10) / 10 : null;
+      const hVal = cur && Number.isFinite(Number(cur.relative_humidity_2m)) ? Math.round(Number(cur.relative_humidity_2m)) : null;
+      if (tVal === null && hVal === null) throw new Error('empty-weather');
+      weatherTempC = tVal;
+      weatherHumidityPct = hVal;
+      weatherSource = 'open-meteo';
+      weatherState = 'ok';
+      if ($('hp-temp') && tVal !== null && !$('hp-temp').value) $('hp-temp').value = String(tVal);
+      if ($('hp-humidity') && hVal !== null && !$('hp-humidity').value) $('hp-humidity').value = String(hVal);
+      refreshStatusText();
+      return true;
+    } catch (_) {
+      weatherState = 'unavailable';
+      refreshStatusText();
+      return false;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function updateWorkoutGpsUi() {
+    const dEl = $('hp-gps-distance');
+    const sEl = $('hp-gps-speed');
+    const aEl = $('hp-gps-altitude');
+    const elapsedSec = startedAtDate ? Math.max(0, (Date.now() - startedAtDate.getTime()) / 1000) : 0;
+    if (gpsFixes >= 1) {
+      const distKm = Math.round((totalDistanceM / 1000) * 100) / 100;
+      if (dEl) dEl.textContent = distKm.toFixed(2) + ' km';
+      if (sEl) {
+        if (gpsFixes >= 2 && elapsedSec >= 5 && totalDistanceM > 0) {
+          const kmh = Math.round(((totalDistanceM / 1000) / (elapsedSec / 3600)) * 10) / 10;
+          sEl.textContent = kmh.toFixed(1) + ' km/h';
+        } else {
+          sEl.textContent = '0.0 km/h';
+        }
+      }
+      if (aEl) aEl.textContent = maxAltitudeM !== null ? Math.round(maxAltitudeM) + ' m' : '—';
+    } else {
+      if (dEl) dEl.textContent = '—';
+      if (sEl) sEl.textContent = '—';
+      if (aEl) aEl.textContent = '—';
+    }
+  }
+
+  function startSensors() {
+    gpsState = 'waiting';
+    gpsFixes = 0;
+    lastPoint = null;
+    totalDistanceM = 0;
+    maxAltitudeM = null;
+    firstCoords = null;
+    motionState = 'waiting';
+    motionSamples = 0;
+    weatherState = 'waiting';
+    weatherTempC = null;
+    weatherHumidityPct = null;
+    weatherSource = null;
+
+    if (navigator.geolocation && typeof navigator.geolocation.watchPosition === 'function') {
+      gpsWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          const c = pos && pos.coords ? pos.coords : null;
+          if (!c || !Number.isFinite(c.latitude) || !Number.isFinite(c.longitude)) return;
+          gpsState = 'active';
+          gpsFixes += 1;
+          gpsLastAcc = c.accuracy;
+          if (Number.isFinite(c.altitude)) {
+            maxAltitudeM = maxAltitudeM === null ? c.altitude : Math.max(maxAltitudeM, c.altitude);
+          }
+          const nowMs = pos.timestamp || Date.now();
+          if (lastPoint && (!Number.isFinite(c.accuracy) || c.accuracy <= 60)) {
+            const dt = (nowMs - lastPoint.ts) / 1000;
+            const d = haversineMeters(lastPoint.lat, lastPoint.lon, c.latitude, c.longitude);
+            if (dt > 0.4 && d >= 2 && d / dt <= 15) {
+              totalDistanceM += d;
+              lastPoint = { lat: c.latitude, lon: c.longitude, ts: nowMs };
+            }
+          } else if (!lastPoint && (!Number.isFinite(c.accuracy) || c.accuracy <= 80)) {
+            lastPoint = { lat: c.latitude, lon: c.longitude, ts: nowMs };
+          }
+          if (!firstCoords) {
+            firstCoords = { lat: c.latitude, lon: c.longitude };
+            fetchOpenMeteo(c.latitude, c.longitude);
+          }
+          updateWorkoutGpsUi();
+          refreshStatusText();
+        },
+        () => {
+          if (gpsFixes === 0) {
+            gpsState = 'unavailable';
+            if (weatherState === 'waiting') weatherState = 'unavailable';
+            refreshStatusText();
+          }
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+      );
+    } else {
+      gpsState = 'unavailable';
+      weatherState = 'unavailable';
+    }
+
+    if (typeof window.DeviceMotionEvent !== 'undefined') {
+      motionHandler = (ev) => {
+        const a = ev.acceleration || ev.accelerationIncludingGravity;
+        if (!a) return;
+        const mag = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+        if (Number.isFinite(mag) && mag > 0.2) {
+          motionSamples += 1;
+          motionState = 'detected';
+          if (motionSamples % 15 === 1) refreshStatusText();
+        }
+      };
+      window.addEventListener('devicemotion', motionHandler);
+    } else {
+      motionState = 'unavailable';
+    }
+
+    if (typeof window.DeviceOrientationEvent !== 'undefined') {
+      orientHandler = () => {
+        motionSamples += 1;
+        motionState = 'detected';
+      };
+      window.addEventListener('deviceorientation', orientHandler, { passive: true });
+    }
+    refreshStatusText();
+  }
+
+  function stopSensors() {
+    if (gpsWatchId !== null && navigator.geolocation) {
+      try { navigator.geolocation.clearWatch(gpsWatchId); } catch (_) {}
+      gpsWatchId = null;
+    }
+    if (motionHandler) {
+      window.removeEventListener('devicemotion', motionHandler);
+      motionHandler = null;
+    }
+    if (orientHandler) {
+      window.removeEventListener('deviceorientation', orientHandler);
+      orientHandler = null;
+    }
+  }
+
+  async function requestMotionPermissionsOnTap() {
+    try {
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        await DeviceMotionEvent.requestPermission();
+      }
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        await DeviceOrientationEvent.requestPermission();
+      }
+    } catch (_) { /* usuário negou ou não exigido */ }
+  }
+
+  function stopCamera() {
+    if (recTimerId) { clearInterval(recTimerId); recTimerId = null; }
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      try { mediaRecorder.stop(); } catch (_) {}
+    }
+    mediaRecorder = null;
+    if (camStream) {
+      for (const tr of camStream.getTracks()) {
+        try { tr.stop(); } catch (_) {}
+      }
+      camStream = null;
+    }
+    const v = $('hp-cam-preview');
+    if (v) v.srcObject = null;
+  }
+
+  async function initCameraPreview() {
+    const errEl = $('hp-cam-error');
+    const recBtn = $('hp-btn-rec-start');
+    const stopBtn = $('hp-btn-rec-stop');
+    const badge = $('hp-rec-badge');
+    const bar = $('hp-rec-bar');
+    if (errEl) errEl.classList.add('hidden');
+    if (badge) badge.classList.add('hidden');
+    if (stopBtn) stopBtn.classList.add('hidden');
+    if (recBtn) { recBtn.classList.remove('hidden'); recBtn.disabled = false; }
+    if (bar) bar.style.width = '0%';
+    recRemainingSec = REC_TARGET_SEC;
+    if ($('hp-rec-timer')) $('hp-rec-timer').textContent = fmtClock(REC_TARGET_SEC);
+
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function' || typeof MediaRecorder === 'undefined') {
+      if (errEl) { errEl.textContent = t('recovery.camError'); errEl.classList.remove('hidden'); }
+      if (recBtn) recBtn.disabled = true;
+      return;
+    }
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 1280 }, frameRate: { ideal: 30 } },
+        audio: false,
+      });
+      const v = $('hp-cam-preview');
+      if (v) v.srcObject = camStream;
+    } catch (_) {
+      if (errEl) { errEl.textContent = t('recovery.camError'); errEl.classList.remove('hidden'); }
+      if (recBtn) recBtn.disabled = true;
+    }
+  }
+
+  function pickRecorderMime() {
+    if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return '';
+    const candidates = ['video/mp4', 'video/webm;codecs=vp8', 'video/webm;codecs=h264', 'video/webm'];
+    for (const m of candidates) {
+      if (MediaRecorder.isTypeSupported(m)) return m;
+    }
+    return '';
+  }
+
+  function startRecording60s() {
+    if (!camStream) return;
+    recChunks = [];
+    recordedBlob = null;
+    recordedFileName = null;
+    const mime = pickRecorderMime();
+    const opts = mime ? { mimeType: mime } : undefined;
+    mediaRecorder = opts ? new MediaRecorder(camStream, opts) : new MediaRecorder(camStream);
+    const chosenType = mediaRecorder.mimeType || mime || 'video/webm';
+    const ext = chosenType.includes('mp4') ? 'mp4' : 'webm';
+    const stamp = formatLocalIso(new Date()).replace(/[:+]/g, '-').slice(0, 19);
+
+    mediaRecorder.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) recChunks.push(ev.data);
+    };
+    mediaRecorder.onstop = () => {
+      if (recChunks.length > 0) {
+        recordedBlob = new Blob(recChunks, { type: chosenType });
+        recordedFileName = 'hr60play-' + sessionActivity + '-' + stamp + '.' + ext;
+      }
+      stopCamera();
+      showStep('checkin');
+    };
+
+    mediaRecorder.start(1000);
+    if ($('hp-btn-rec-start')) $('hp-btn-rec-start').classList.add('hidden');
+    if ($('hp-btn-rec-stop')) $('hp-btn-rec-stop').classList.remove('hidden');
+    if ($('hp-rec-badge')) $('hp-rec-badge').classList.remove('hidden');
+
+    recRemainingSec = REC_TARGET_SEC;
+    if ($('hp-rec-timer')) $('hp-rec-timer').textContent = fmtClock(recRemainingSec);
+    recTimerId = setInterval(() => {
+      recRemainingSec -= 1;
+      if ($('hp-rec-timer')) $('hp-rec-timer').textContent = fmtClock(Math.max(0, recRemainingSec));
+      if ($('hp-rec-bar')) {
+        const pct = Math.min(100, ((REC_TARGET_SEC - recRemainingSec) / REC_TARGET_SEC) * 100);
+        $('hp-rec-bar').style.width = pct + '%';
+      }
+      if (recRemainingSec <= 0) {
+        clearInterval(recTimerId);
+        recTimerId = null;
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+        }
+      }
+    }, 1000);
+  }
+
+  function selectedSymptoms() {
+    const out = [];
+    document.querySelectorAll('#hp-symptoms input[name="hp-symptom"]').forEach((cb) => {
+      if (cb.checked && VALID_SYMPTOMS.includes(cb.value)) out.push(cb.value);
+    });
+    return out;
+  }
+
+  function updateRedFlagBanner() {
+    const syms = selectedSymptoms();
+    const hasFlag = syms.some((s) => RED_FLAGS.has(s));
+    if ($('hp-redflag-alert')) $('hp-redflag-alert').classList.toggle('hidden', !hasFlag);
+    return hasFlag;
+  }
+
+  function buildFinalSessionObject() {
+    const elapsedSec = startedAtDate && endedAtDate
+      ? Math.max(0, (endedAtDate.getTime() - startedAtDate.getTime()) / 1000)
+      : 0;
+    const distanceKm = gpsFixes >= 1 ? Math.round((totalDistanceM / 1000) * 1000) / 1000 : null;
+    const avgSpeedKmh = gpsFixes >= 2 && elapsedSec >= 5 && totalDistanceM > 0
+      ? Math.round(((totalDistanceM / 1000) / (elapsedSec / 3600)) * 10) / 10
+      : null;
+    const maxAlt = maxAltitudeM !== null ? Math.round(maxAltitudeM) : null;
+
+    const rawTemp = $('hp-temp') && $('hp-temp').value !== '' ? Number($('hp-temp').value) : NaN;
+    const rawHum = $('hp-humidity') && $('hp-humidity').value !== '' ? Number($('hp-humidity').value) : NaN;
+    const finalTemp = Number.isFinite(rawTemp) ? rawTemp : null;
+    const finalHum = Number.isFinite(rawHum) ? rawHum : null;
+    let finalSource = null;
+    if (finalTemp !== null || finalHum !== null) {
+      finalSource = weatherSource === 'open-meteo' &&
+        finalTemp === weatherTempC &&
+        finalHum === weatherHumidityPct
+        ? 'open-meteo'
+        : 'manual';
+    }
+
+    const feelingRaw = $('hp-feeling') ? $('hp-feeling').value.trim().slice(0, 240) : '';
+    return {
+      app: 'HR60Play',
+      version: 1,
+      activity: sessionActivity,
+      startedAt: startedAtDate ? formatLocalIso(startedAtDate) : null,
+      endedAt: endedAtDate ? formatLocalIso(endedAtDate) : null,
+      gps: {
+        distanceKm,
+        avgSpeedKmh,
+        maxAltitudeM: maxAlt,
+      },
+      weather: {
+        temperatureC: finalTemp,
+        humidityPct: finalHum,
+        source: finalSource,
+      },
+      rpe: rpeValue,
+      feeling: feelingRaw || null,
+      symptoms: selectedSymptoms(),
+      videoFile: recordedFileName || null,
+    };
+  }
+
+  function renderExportSummary() {
+    const grid = $('hp-export-summary');
+    if (!grid || !generatedSession) return;
+    while (grid.firstChild) grid.removeChild(grid.firstChild);
+    const ni = t('export.notInformed');
+    const durSec = generatedSession.startedAt && generatedSession.endedAt
+      ? Math.max(0, Math.round((Date.parse(generatedSession.endedAt) - Date.parse(generatedSession.startedAt)) / 1000))
+      : null;
+
+    const wParts = [];
+    if (generatedSession.weather.temperatureC !== null) wParts.push(generatedSession.weather.temperatureC + ' °C');
+    if (generatedSession.weather.humidityPct !== null) wParts.push(generatedSession.weather.humidityPct + '%');
+
+    const rows = [
+      [t('sum.activity'), generatedSession.activity ? t('activity.' + generatedSession.activity) : ni],
+      [t('sum.duration'), durSec !== null ? fmtClock(durSec) : ni],
+      [t('sum.distance'), generatedSession.gps.distanceKm !== null ? generatedSession.gps.distanceKm.toFixed(2) + ' km' : ni],
+      [t('sum.speed'), generatedSession.gps.avgSpeedKmh !== null ? generatedSession.gps.avgSpeedKmh.toFixed(1) + ' km/h' : ni],
+      [t('sum.altitude'), generatedSession.gps.maxAltitudeM !== null ? generatedSession.gps.maxAltitudeM + ' m' : ni],
+      [t('sum.weather'), wParts.length ? wParts.join(' · ') : ni],
+      [t('sum.rpe'), generatedSession.rpe !== null ? (generatedSession.rpe + ' / 10') : ni],
+      [t('sum.symptoms'), generatedSession.symptoms.length ? generatedSession.symptoms.map((s) => t('symptom.' + s)).join(', ') : ni],
+      [t('sum.video'), generatedSession.videoFile || ni],
+    ];
+    for (const [label, val] of rows) {
+      const tile = document.createElement('div');
+      tile.className = 'hp-summary-tile';
+      const s = document.createElement('span');
+      s.textContent = label;
+      const st = document.createElement('strong');
+      st.textContent = val;
+      tile.appendChild(s);
+      tile.appendChild(st);
+      grid.appendChild(tile);
+    }
+
+    const hasFlag = generatedSession.symptoms.some((s) => RED_FLAGS.has(s));
+    if ($('hp-export-redflag')) $('hp-export-redflag').classList.toggle('hidden', !hasFlag);
+    if ($('hp-json-preview')) $('hp-json-preview').textContent = JSON.stringify(generatedSession, null, 2);
+    if ($('hp-btn-dl-video')) $('hp-btn-dl-video').classList.toggle('hidden', !recordedBlob);
+    const shareSupported = typeof navigator.share === 'function' && typeof navigator.canShare === 'function';
+    if ($('hp-btn-share')) $('hp-btn-share').classList.toggle('hidden', !shareSupported);
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 3000);
+    const fb = $('hp-export-feedback');
+    if (fb) { fb.textContent = t('export.downloaded'); fb.classList.remove('hidden'); }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    let savedLang = 'pt';
+    try { savedLang = window.localStorage.getItem('hr60play:lang') || 'pt'; } catch (_) {}
+    applyLang(savedLang);
+
+    const langSel = $('hp-lang-select');
+    if (langSel) {
+      langSel.addEventListener('change', () => applyLang(langSel.value));
+    }
+
+    $('hp-btn-start').addEventListener('click', async () => {
+      const consent = $('hp-consent-check');
+      const err = $('hp-setup-error');
+      if (!consent || !consent.checked) {
+        if (err) { err.textContent = t('setup.consentError'); err.classList.remove('hidden'); }
+        return;
+      }
+      if (err) err.classList.add('hidden');
+      const picked = document.querySelector('input[name="hp-activity"]:checked');
+      sessionActivity = picked ? picked.value : 'remo';
+      await requestMotionPermissionsOnTap();
+      await acquireWakeLock();
+      startedAtDate = new Date();
+      endedAtDate = null;
+      recordedBlob = null;
+      recordedFileName = null;
+      generatedSession = null;
+      showStep('workout');
+      startSensors();
+      $('hp-workout-clock').textContent = '00:00';
+      if (workoutTimerId) clearInterval(workoutTimerId);
+      workoutTimerId = setInterval(() => {
+        $('hp-workout-clock').textContent = fmtClock((Date.now() - startedAtDate.getTime()) / 1000);
+      }, 500);
+    });
+
+    $('hp-btn-cancel-workout').addEventListener('click', () => {
+      if (workoutTimerId) { clearInterval(workoutTimerId); workoutTimerId = null; }
+      stopSensors();
+      stopCamera();
+      releaseWakeLock();
+      showStep('setup');
+    });
+
+    $('hp-btn-stop-workout').addEventListener('click', async () => {
+      if (workoutTimerId) { clearInterval(workoutTimerId); workoutTimerId = null; }
+      endedAtDate = new Date();
+      stopSensors();
+      showStep('recovery');
+      await initCameraPreview();
+    });
+
+    $('hp-btn-rec-start').addEventListener('click', startRecording60s);
+    $('hp-btn-rec-stop').addEventListener('click', () => {
+      if (recTimerId) { clearInterval(recTimerId); recTimerId = null; }
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+      } else {
+        stopCamera();
+        showStep('checkin');
+      }
+    });
+    $('hp-btn-rec-skip').addEventListener('click', () => {
+      stopCamera();
+      recordedBlob = null;
+      recordedFileName = null;
+      showStep('checkin');
+    });
+
+    document.querySelectorAll('#hp-rpe-scale .hp-rpe-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = Number(btn.getAttribute('data-rpe'));
+        rpeValue = rpeValue === val ? null : val;
+        if ($('hp-rpe-value')) $('hp-rpe-value').textContent = rpeValue !== null ? (rpeValue + ' / 10') : '—';
+        document.querySelectorAll('#hp-rpe-scale .hp-rpe-btn').forEach((b) => {
+          b.classList.toggle('active', Number(b.getAttribute('data-rpe')) === rpeValue);
+        });
+      });
+    });
+
+    document.querySelectorAll('#hp-symptoms input[name="hp-symptom"]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        if (cb.value === 'nenhum' && cb.checked) {
+          document.querySelectorAll('#hp-symptoms input[name="hp-symptom"]').forEach((other) => {
+            if (other !== cb) other.checked = false;
+          });
+        } else if (cb.value !== 'nenhum' && cb.checked) {
+          document.querySelectorAll('#hp-symptoms input[name="hp-symptom"]').forEach((other) => {
+            if (other.value === 'nenhum') other.checked = false;
+          });
+        }
+        updateRedFlagBanner();
+      });
+    });
+
+    $('hp-btn-fetch-weather').addEventListener('click', () => {
+      if (firstCoords) {
+        fetchOpenMeteo(firstCoords.lat, firstCoords.lon);
+      } else if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            firstCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+            fetchOpenMeteo(firstCoords.lat, firstCoords.lon);
+          },
+          () => { weatherState = 'unavailable'; refreshStatusText(); },
+          { timeout: 10000 }
+        );
+      }
+    });
+
+    $('hp-btn-generate').addEventListener('click', () => {
+      releaseWakeLock();
+      generatedSession = buildFinalSessionObject();
+      renderExportSummary();
+      showStep('export');
+    });
+
+    $('hp-btn-dl-json').addEventListener('click', () => {
+      if (!generatedSession) return;
+      const stamp = (generatedSession.endedAt || formatLocalIso(new Date())).replace(/[:+]/g, '-').slice(0, 19);
+      const fname = 'hr60play-session-' + stamp + '.json';
+      const blob = new Blob([JSON.stringify(generatedSession, null, 2)], { type: 'application/json' });
+      triggerDownload(blob, fname);
+    });
+
+    $('hp-btn-dl-video').addEventListener('click', () => {
+      if (!recordedBlob || !recordedFileName) return;
+      triggerDownload(recordedBlob, recordedFileName);
+    });
+
+    $('hp-btn-copy-json').addEventListener('click', async () => {
+      if (!generatedSession || !navigator.clipboard) return;
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(generatedSession, null, 2));
+        const fb = $('hp-export-feedback');
+        if (fb) { fb.textContent = t('export.copied'); fb.classList.remove('hidden'); }
+      } catch (_) {}
+    });
+
+    $('hp-btn-share').addEventListener('click', async () => {
+      if (!generatedSession || typeof navigator.share !== 'function') return;
+      const stamp = (generatedSession.endedAt || formatLocalIso(new Date())).replace(/[:+]/g, '-').slice(0, 19);
+      const jsonFile = new File(
+        [JSON.stringify(generatedSession, null, 2)],
+        'hr60play-session-' + stamp + '.json',
+        { type: 'application/json' }
+      );
+      const files = [jsonFile];
+      if (recordedBlob && recordedFileName) {
+        files.push(new File([recordedBlob], recordedFileName, { type: recordedBlob.type || 'video/mp4' }));
+      }
+      try {
+        if (!navigator.canShare || navigator.canShare({ files })) {
+          await navigator.share({ title: 'HR60Play', files });
+        } else {
+          await navigator.share({ title: 'HR60Play', files: [jsonFile] });
+        }
+      } catch (_) {}
+    });
+
+    $('hp-btn-new').addEventListener('click', () => {
+      rpeValue = null;
+      if ($('hp-rpe-value')) $('hp-rpe-value').textContent = '—';
+      document.querySelectorAll('#hp-rpe-scale .hp-rpe-btn').forEach((b) => b.classList.remove('active'));
+      if ($('hp-feeling')) $('hp-feeling').value = '';
+      document.querySelectorAll('#hp-symptoms input[name="hp-symptom"]').forEach((cb) => { cb.checked = false; });
+      if ($('hp-temp')) $('hp-temp').value = '';
+      if ($('hp-humidity')) $('hp-humidity').value = '';
+      if ($('hp-redflag-alert')) $('hp-redflag-alert').classList.add('hidden');
+      if ($('hp-export-feedback')) $('hp-export-feedback').classList.add('hidden');
+      generatedSession = null;
+      recordedBlob = null;
+      recordedFileName = null;
+      showStep('setup');
+    });
+  });
+})();

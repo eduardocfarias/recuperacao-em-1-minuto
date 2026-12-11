@@ -6,6 +6,8 @@ const { makeDemoPulse } = require('./demo-pulse');
 const { PROFILES, dropPercent } = require('./profiles');
 const { t, applyLang, initLang, translateSdkHint } = require('./i18n');
 const { extractFrameStats, fuseRecoveryPulse } = require('./recovery-rppg');
+const { isReliableBreathingPoint, summarizeBreathing, round1 } = require('./breathing');
+const { parseSessionJson, hasRedFlagSymptoms, VALID_SYMPTOMS } = require('./session-json');
 
 // Perfil e notas ficam SÓ neste computador (localStorage). Nada é enviado.
 // O perfil muda apenas o texto e a sugestão de ritmo — nunca thresholds
@@ -59,6 +61,13 @@ let liveRecSeenTrace = new Set();
 let liveRecPrevLuma = null;
 let liveRecFrameTimer = null;
 let liveRecStartMs = 0;
+let liveBreathingSamples = [];
+let liveSeenBreathingTs = new Set();
+let currentBreathing = null;
+let currentHistoryAt = null;
+let importedSession = null;
+let checkinRpe = null;
+let checkinWeatherSource = null;
 
 let lastFlowScreen = 'consent';
 const FLOW_SCREENS = new Set(['consent', 'exercise', 'recovery', 'result', 'upload']);
@@ -154,9 +163,22 @@ function recordSample(pulse) {
   drawChart();
 }
 
+function updateBreathingReadout(rate) {
+  const txt = Number.isFinite(rate) ? String(round1(rate)).replace('.', ',') : '—';
+  const b1 = $('breathing-value');
+  if (b1) b1.textContent = txt;
+  const b2 = $('breathing-value-2');
+  if (b2) b2.textContent = txt;
+}
+
 function tickDemo() {
-  const { pulse, hrvRmssd } = demo.tick();
+  const { pulse, hrvRmssd, breathingRate } = demo.tick();
   els.hrv.textContent = hrvRmssd;
+  if (Number.isFinite(breathingRate)) {
+    const tSec = (Date.now() - phaseStart) / 1000;
+    liveBreathingSamples.push({ t: tSec, rate: breathingRate, phase });
+    updateBreathingReadout(breathingRate);
+  }
   recordSample(pulse);
 }
 
@@ -167,11 +189,11 @@ async function startRealSdk() {
   // para o browser. O renderer re-exporta as constantes e as mensagens
   // vivem no subpath próprio, feito para bundlers (ver js/constants.js e
   // js/messages/index.js do pacote instalado).
-  const { SmartSpectraSDK, cardioMetrics } = await import('@smartspectra/node-sdk/renderer');
+  const { SmartSpectraSDK, cardioMetrics, breathingMetrics } = await import('@smartspectra/node-sdk/renderer');
   const { decodeMetrics } = await import('@smartspectra/node-sdk/messages');
   sdk = new SmartSpectraSDK({
     apiKey: config.apiKey,
-    requestedMetrics: cardioMetrics,
+    requestedMetrics: [...cardioMetrics, ...breathingMetrics],
   });
   sdk.on('streamAvailable', (stream) => {
     els.video.srcObject = stream;
@@ -195,6 +217,18 @@ async function startRealSdk() {
           confidence: typeof lastPr.confidence === 'number' ? lastPr.confidence : 55,
           reliable: true,
         });
+      }
+    }
+    if (m && m.breathing && Array.isArray(m.breathing.rate)) {
+      const tNow = Math.max(0, (Date.now() - phaseStart) / 1000);
+      for (const br of m.breathing.rate) {
+        if (!isReliableBreathingPoint(br)) continue;
+        const brTs = Number(br.timestamp || 0);
+        if (brTs && liveSeenBreathingTs.has(brTs)) continue;
+        if (brTs) liveSeenBreathingTs.add(brTs);
+        const rate = round1(br.value);
+        liveBreathingSamples.push({ t: tNow, rate, phase });
+        updateBreathingReadout(rate);
       }
     }
     if (phase === 'recovery' && liveRecStartMs > 0 && m && m.cardio && Array.isArray(m.cardio.arterialPressureTrace)) {
@@ -224,8 +258,12 @@ async function startRealSdk() {
 
 async function startMeasurement() {
   samples = [];
+  liveBreathingSamples = [];
+  liveSeenBreathingTs = new Set();
+  currentBreathing = null;
   peakPulse = 0;
   recoveryEndPulse = null;
+  updateBreathingReadout(null);
   if (config.demoMode) {
     demo = makeDemoPulse();
     setStatus(t('statusDemo'));
@@ -393,7 +431,206 @@ function drawHistoryChart(items) {
   });
 }
 
-function updatePerformanceCard(peak, last, drop, recordEntry) {
+function fmtNum(n, decimals = 1) {
+  return Number(n).toFixed(decimals).replace('.', ',');
+}
+
+function parseFiniteInput(el) {
+  if (!el || el.value === '' || el.value === null || el.value === undefined) return null;
+  const n = Number(el.value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function formatDurationShort(sec) {
+  if (!Number.isFinite(sec) || sec < 0) return t('session.notInformed');
+  const m = Math.floor(sec / 60);
+  const s = Math.round(sec % 60);
+  return m + ' min ' + String(s).padStart(2, '0') + ' s';
+}
+
+function renderBreathingResult(breathing) {
+  const peakEl = $('result-br-peak');
+  const endEl = $('result-br-end');
+  const dropEl = $('result-br-drop');
+  const noteEl = $('result-br-note');
+  if (!breathing || !Number.isFinite(breathing.peak) || !Number.isFinite(breathing.end)) {
+    const nm = t('breathing.notMeasured');
+    if (peakEl) peakEl.textContent = nm;
+    if (endEl) endEl.textContent = nm;
+    if (dropEl) dropEl.textContent = nm;
+    if (noteEl) noteEl.classList.remove('hidden');
+    return;
+  }
+  const unit = ' ' + t('unit.brMin');
+  if (peakEl) peakEl.textContent = fmtNum(breathing.peak) + unit;
+  if (endEl) endEl.textContent = fmtNum(breathing.end) + unit;
+  if (dropEl) {
+    const sign = breathing.drop >= 0 ? '−' : '+';
+    dropEl.textContent = sign + fmtNum(Math.abs(breathing.drop)) + unit;
+  }
+  if (noteEl) noteEl.classList.add('hidden');
+}
+
+function renderImportedSession(session) {
+  const card = $('hr60play-summary-card');
+  if (!card) return;
+  if (!session) {
+    card.classList.add('hidden');
+    return;
+  }
+  card.classList.remove('hidden');
+  const ni = t('session.notInformed');
+  const actEl = $('session-activity');
+  const durEl = $('session-duration');
+  const distEl = $('session-distance');
+  const spdEl = $('session-speed');
+  const altEl = $('session-altitude');
+  if (actEl) actEl.textContent = session.activity ? t('activity.' + session.activity) : ni;
+  if (durEl) durEl.textContent = session.durationSec !== null ? formatDurationShort(session.durationSec) : ni;
+  if (distEl) distEl.textContent = session.gps && session.gps.distanceKm !== null ? fmtNum(session.gps.distanceKm, 2) + ' km' : ni;
+  if (spdEl) spdEl.textContent = session.gps && session.gps.avgSpeedKmh !== null ? fmtNum(session.gps.avgSpeedKmh, 1) + ' km/h' : ni;
+  if (altEl) altEl.textContent = session.gps && session.gps.maxAltitudeM !== null ? Math.round(session.gps.maxAltitudeM) + ' m' : ni;
+}
+
+function readSelectedSymptoms() {
+  if (typeof document.querySelectorAll !== 'function') return [];
+  const checked = [];
+  document.querySelectorAll('#checkin-symptoms input[name="symptom"]').forEach((cb) => {
+    if (cb.checked && VALID_SYMPTOMS.includes(cb.value)) checked.push(cb.value);
+  });
+  return checked;
+}
+
+function updateRedFlagAlert() {
+  const alertEl = $('symptom-redflag-alert');
+  if (!alertEl) return;
+  const syms = readSelectedSymptoms();
+  alertEl.classList.toggle('hidden', !hasRedFlagSymptoms(syms));
+}
+
+function updateWeatherDisplay() {
+  const temp = parseFiniteInput($('checkin-temp'));
+  const hum = parseFiniteInput($('checkin-humidity'));
+  const sumEl = $('result-weather-summary');
+  const srcEl = $('checkin-weather-source');
+  const parts = [];
+  if (temp !== null) parts.push(fmtNum(temp, 1) + ' °C');
+  if (hum !== null) parts.push(Math.round(hum) + '%');
+  if (sumEl) sumEl.textContent = parts.length ? parts.join(' · ') : t('session.notInformed');
+  if (srcEl) {
+    if (parts.length && checkinWeatherSource === 'open-meteo') {
+      srcEl.textContent = t('session.sourceOpenMeteo');
+      srcEl.classList.remove('hidden');
+    } else if (parts.length && checkinWeatherSource === 'manual') {
+      srcEl.textContent = t('session.sourceManual');
+      srcEl.classList.remove('hidden');
+    } else {
+      srcEl.classList.add('hidden');
+    }
+  }
+}
+
+function setRpeSelection(val) {
+  checkinRpe = Number.isFinite(val) && val >= 0 && val <= 10 ? Math.round(val) : null;
+  const rpeEl = $('checkin-rpe-value');
+  if (rpeEl) rpeEl.textContent = checkinRpe !== null ? (checkinRpe + ' / 10') : '—';
+  if (typeof document.querySelectorAll === 'function') {
+    document.querySelectorAll('#checkin-rpe-scale .rpe-btn').forEach((btn) => {
+      btn.classList.toggle('active', Number(btn.getAttribute('data-rpe')) === checkinRpe);
+    });
+  }
+}
+
+function applyCheckinInputs(session, uploadWeather) {
+  const tempEl = $('checkin-temp');
+  const humEl = $('checkin-humidity');
+  const feelEl = $('checkin-feeling');
+  const savedMsg = $('checkin-saved-msg');
+  if (savedMsg) savedMsg.classList.add('hidden');
+
+  const srcWeather = session && session.weather ? session.weather : uploadWeather;
+  const initTemp = srcWeather && srcWeather.temperatureC !== null && srcWeather.temperatureC !== undefined
+    ? srcWeather.temperatureC : null;
+  const initHum = srcWeather && srcWeather.humidityPct !== null && srcWeather.humidityPct !== undefined
+    ? srcWeather.humidityPct : null;
+  if (tempEl) tempEl.value = initTemp !== null ? String(initTemp) : '';
+  if (humEl) humEl.value = initHum !== null ? String(initHum) : '';
+  checkinWeatherSource = (initTemp !== null || initHum !== null)
+    ? (session && session.weather && session.weather.source === 'open-meteo' ? 'open-meteo' : 'manual')
+    : null;
+  updateWeatherDisplay();
+
+  setRpeSelection(session && session.rpe !== null ? session.rpe : null);
+  if (feelEl) feelEl.value = session && session.feeling ? session.feeling : '';
+
+  const sessionSyms = session && Array.isArray(session.symptoms) ? session.symptoms : [];
+  if (typeof document.querySelectorAll === 'function') {
+    document.querySelectorAll('#checkin-symptoms input[name="symptom"]').forEach((cb) => {
+      cb.checked = sessionSyms.includes(cb.value);
+    });
+  }
+  updateRedFlagAlert();
+}
+
+function buildCheckinPayload() {
+  const temp = parseFiniteInput($('checkin-temp'));
+  const hum = parseFiniteInput($('checkin-humidity'));
+  const feelEl = $('checkin-feeling');
+  const feeling = feelEl && feelEl.value.trim() ? feelEl.value.trim().slice(0, 200) : null;
+  const symptoms = readSelectedSymptoms();
+  const weather = {
+    temperatureC: temp,
+    humidityPct: hum,
+    source: (temp !== null || hum !== null) ? (checkinWeatherSource || 'manual') : null,
+  };
+  return { rpe: checkinRpe, feeling, symptoms, weather };
+}
+
+function renderHistoryLogList(hist) {
+  const listEl = $('history-log-list');
+  if (!listEl || typeof document.createElement !== 'function') return;
+  while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+  const recent = (Array.isArray(hist) ? hist : []).slice(-10).reverse();
+  if (!recent.length) {
+    const emptyLi = document.createElement('li');
+    emptyLi.textContent = t('perf.historyEmpty');
+    listEl.appendChild(emptyLi);
+    return;
+  }
+  for (const it of recent) {
+    const li = document.createElement('li');
+    if (Array.isArray(it.symptoms) && hasRedFlagSymptoms(it.symptoms)) {
+      li.classList.add('has-redflag');
+    }
+    const parts = [];
+    const dt = it.at ? new Date(it.at) : null;
+    if (dt && Number.isFinite(dt.getTime())) {
+      parts.push(dt.toLocaleDateString() + ' ' + dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    }
+    if (it.activity) parts.push(t('activity.' + it.activity));
+    parts.push('FC: −' + Math.abs(it.drop || 0) + ' bpm (' + it.peak + '→' + it.end + ')');
+    if (it.breathing && Number.isFinite(it.breathing.drop)) {
+      parts.push('Resp: ' + (it.breathing.drop >= 0 ? '−' : '+') + fmtNum(Math.abs(it.breathing.drop)) + ' ' + t('unit.brMin'));
+    } else {
+      parts.push('Resp: ' + t('breathing.notMeasured'));
+    }
+    if (it.weather && (it.weather.temperatureC !== null || it.weather.humidityPct !== null)) {
+      const wParts = [];
+      if (it.weather.temperatureC !== null) wParts.push(fmtNum(it.weather.temperatureC) + ' °C');
+      if (it.weather.humidityPct !== null) wParts.push(Math.round(it.weather.humidityPct) + '%');
+      parts.push(wParts.join(' / '));
+    }
+    if (it.rpe !== null && it.rpe !== undefined) parts.push('RPE ' + it.rpe + '/10');
+    if (Array.isArray(it.symptoms) && it.symptoms.length) {
+      parts.push(it.symptoms.map((s) => t('symptom.' + s)).join(', '));
+    }
+    if (it.feeling) parts.push('“' + it.feeling + '”');
+    li.textContent = parts.join(' · ');
+    listEl.appendChild(li);
+  }
+}
+
+function updatePerformanceCard(peak, last, drop, recordEntry, extra = {}) {
   const barPeak = $('perf-bar-peak');
   const barEnd = $('perf-bar-end');
   if (barPeak) barPeak.style.width = peak > 0 ? '100%' : '0%';
@@ -401,8 +638,25 @@ function updatePerformanceCard(peak, last, drop, recordEntry) {
 
   let hist = loadHistory();
   if (recordEntry && !config.demoMode && peak > 0) {
-    hist.push({ peak, end: last, drop, at: Date.now() });
+    const at = Date.now();
+    currentHistoryAt = at;
+    const entry = {
+      peak,
+      end: last,
+      drop,
+      at,
+      breathing: extra.breathing || null,
+      weather: extra.checkin ? extra.checkin.weather : null,
+      rpe: extra.checkin ? extra.checkin.rpe : null,
+      feeling: extra.checkin ? extra.checkin.feeling : null,
+      symptoms: extra.checkin ? extra.checkin.symptoms : [],
+      activity: extra.session ? extra.session.activity : null,
+      gps: extra.session ? extra.session.gps : null,
+    };
+    hist.push(entry);
     saveHistory(hist);
+  } else if (recordEntry) {
+    currentHistoryAt = null;
   }
   const displayList = hist.length ? hist : (peak > 0 ? [{ peak, end: last, drop, at: Date.now() }] : []);
   const count = hist.length;
@@ -454,11 +708,12 @@ function updatePerformanceCard(peak, last, drop, recordEntry) {
       .join('');
   }
   drawHistoryChart(displayList.slice(-12));
+  renderHistoryLogList(hist);
 }
 
 // Preenche o ecrã de resultado a partir de um pico e de um pulso final.
 // Partilhado pelo modo ao vivo e pelo upload de vídeo gravado.
-function fillResult(peak, last) {
+function fillResult(peak, last, opts = {}) {
   const drop = peak - last;
   els.resPeak.textContent = peak + ' bpm';
   els.resEnd.textContent = last + ' bpm';
@@ -471,7 +726,17 @@ function fillResult(peak, last) {
   els.resRef.textContent = drop <= 12
     ? t('result.refLow')
     : t('result.refHigh');
-  updatePerformanceCard(peak, last, drop, true);
+
+  currentBreathing = opts.breathing || null;
+  renderBreathingResult(currentBreathing);
+  renderImportedSession(opts.session || null);
+  applyCheckinInputs(opts.session || null, opts.uploadWeather || null);
+  const checkin = buildCheckinPayload();
+  updatePerformanceCard(peak, last, drop, true, {
+    breathing: currentBreathing,
+    session: opts.session || null,
+    checkin,
+  });
   return drop;
 }
 
@@ -501,9 +766,10 @@ async function finishRecovery() {
       drawChart();
     }
   }
+  const breathing = summarizeBreathing(liveBreathingSamples, { mode: 'live' });
   peakPulse = finalPeak;
   recoveryEndPulse = last;
-  fillResult(finalPeak, last);
+  fillResult(finalPeak, last, { breathing });
   show(els.result);
 }
 
@@ -522,6 +788,7 @@ let uploadStart = 0;         // segundos: início do treino
 let uploadCut = 0;           // segundos: momento em que saiu do treino
 let uploadDuration = 0;      // segundos: duração total do vídeo
 let uploadSamples = [];      // { t, pulse } — t em segundos desde o corte
+let uploadBreathingSamples = [];
 let uploadSdk = null;
 let uploadInterval = null;
 let uploadPumpId = null;
@@ -644,7 +911,7 @@ function isSignalConsistent(list) {
   return true;
 }
 
-function finishUpload(diagnostics) {
+function finishUpload(diagnostics, breathingSummary) {
   stopUploadAnalysis();
   const bar = $('upload-bar');
   if (bar) bar.style.width = '100%';
@@ -677,8 +944,20 @@ function finishUpload(diagnostics) {
   samples = uploadSamples.map((s) => ({ t: s.t, pulse: s.pulse }));
   peakPulse = peak;
   recoveryEndPulse = last;
+  const breathing = breathingSummary !== undefined
+    ? breathingSummary
+    : summarizeBreathing(uploadBreathingSamples, { mode: 'upload' });
+  const upTemp = parseFiniteInput($('upload-temp'));
+  const upHum = parseFiniteInput($('upload-humidity'));
+  const uploadWeather = (upTemp !== null || upHum !== null)
+    ? { temperatureC: upTemp, humidityPct: upHum, source: 'manual' }
+    : null;
   drawChart();
-  fillResult(peak, last);
+  fillResult(peak, last, {
+    breathing,
+    session: importedSession,
+    uploadWeather,
+  });
   phase = 'result';
   show(els.result);
 }
@@ -699,6 +978,7 @@ async function analyzeUpload() {
     return;
   }
   uploadSamples = [];
+  uploadBreathingSamples = [];
   phase = 'upload-analyzing';
   updateSteps();
   const totalWindow = Math.max(60, windowSec);
@@ -726,8 +1006,11 @@ async function analyzeUpload() {
       const now = uploadVideo.currentTime;
       const rel = now - uploadStart;
       if (now >= uploadCut || uploadVideo.ended) { finishUpload(); return; }
-      const { pulse } = uploadDemo.tick();
+      const { pulse, breathingRate } = uploadDemo.tick();
       uploadSamples.push({ t: rel, pulse });
+      if (Number.isFinite(breathingRate)) {
+        uploadBreathingSamples.push({ t: rel, rate: breathingRate });
+      }
       if (pulseEl) pulseEl.textContent = pulse;
       if (bar) bar.style.width = Math.min(100, Math.max(0, rel / totalWindow) * 100) + '%';
     }, 1000);
@@ -755,6 +1038,8 @@ async function analyzeUpload() {
               .replace('{t}', String(Math.min(Math.round(totalWindow), Math.round(ev.t))))
               .replace('{total}', String(Math.round(totalWindow)));
           }
+        } else if (ev.type === 'breathing' && Number.isFinite(ev.rate)) {
+          uploadBreathingSamples.push({ t: ev.t, rate: ev.rate });
         } else if (ev.type === 'progress') {
           if (bar) bar.style.width = Math.min(95, Math.max(10, ev.pct || 15)) + '%';
           if (liveBadge && typeof ev.t === 'number') {
@@ -781,7 +1066,10 @@ async function analyzeUpload() {
       if (res && Array.isArray(res.samples)) {
         uploadSamples = res.samples;
       }
-      finishUpload(res && res.diagnostics ? res.diagnostics : null);
+      finishUpload(
+        res && res.diagnostics ? res.diagnostics : null,
+        res && res.breathing !== undefined ? res.breathing : null,
+      );
       return;
     }
   }
@@ -822,11 +1110,11 @@ async function analyzeUpload() {
     }
   }, 33);
 
-  const { SmartSpectraSDK, cardioMetrics } = await import('@smartspectra/node-sdk/renderer');
+  const { SmartSpectraSDK, cardioMetrics, breathingMetrics } = await import('@smartspectra/node-sdk/renderer');
   const { decodeMetrics } = await import('@smartspectra/node-sdk/messages');
   uploadSdk = new SmartSpectraSDK({
     apiKey: config.apiKey,
-    requestedMetrics: cardioMetrics,
+    requestedMetrics: [...cardioMetrics, ...breathingMetrics],
   });
   let framesSent = 0;
   uploadSdk.on('frameSentThrough', (sent) => {
@@ -834,14 +1122,21 @@ async function analyzeUpload() {
   });
   uploadSdk.on('metrics', (buf) => {
     const m = decodeMetrics(buf);
+    const rel = uploadVideo.currentTime - uploadStart;
+    if (rel < 0) return;
     const pulse = m.cardio && m.cardio.pulseRate && m.cardio.pulseRate.length
       ? m.cardio.pulseRate[m.cardio.pulseRate.length - 1].value
       : null;
-    if (!pulse) return;
-    const rel = uploadVideo.currentTime - uploadStart;
-    if (rel < 0) return;
-    uploadSamples.push({ t: rel, pulse: Math.round(pulse) });
-    if (pulseEl) pulseEl.textContent = Math.round(pulse);
+    if (pulse) {
+      uploadSamples.push({ t: rel, pulse: Math.round(pulse) });
+      if (pulseEl) pulseEl.textContent = Math.round(pulse);
+    }
+    if (m.breathing && Array.isArray(m.breathing.rate)) {
+      for (const br of m.breathing.rate) {
+        if (!isReliableBreathingPoint(br)) continue;
+        uploadBreathingSamples.push({ t: rel, rate: round1(br.value) });
+      }
+    }
   });
   uploadSdk.on('validationStatus', (code, _ts, hint) => {
     const msg = translateSdkHint(code, hint);
@@ -866,6 +1161,41 @@ async function analyzeUpload() {
   }, 500);
 }
 
+function clearImportedSession() {
+  importedSession = null;
+  const jsonInput = $('upload-session-json');
+  if (jsonInput) jsonInput.value = '';
+  const jsonName = $('upload-json-name');
+  if (jsonName) {
+    jsonName.setAttribute('data-i18n', 'upload.noJson');
+    jsonName.textContent = t('upload.noJson');
+  }
+  const clearBtn = $('btn-upload-json-clear');
+  if (clearBtn) clearBtn.classList.add('hidden');
+  const badgeEl = $('upload-json-badge');
+  if (badgeEl) {
+    badgeEl.textContent = '';
+    badgeEl.classList.add('hidden');
+  }
+}
+
+function updateUploadJsonBadge() {
+  const badgeEl = $('upload-json-badge');
+  if (!badgeEl) return;
+  if (!importedSession) {
+    badgeEl.classList.add('hidden');
+    return;
+  }
+  const bits = ['HR60Play'];
+  if (importedSession.activity) bits.push(t('activity.' + importedSession.activity));
+  if (importedSession.durationSec !== null) bits.push(formatDurationShort(importedSession.durationSec));
+  if (importedSession.gps && importedSession.gps.distanceKm !== null) {
+    bits.push(fmtNum(importedSession.gps.distanceKm, 2) + ' km');
+  }
+  badgeEl.textContent = bits.join(' · ');
+  badgeEl.classList.remove('hidden');
+}
+
 function resetUpload() {
   stopUploadAnalysis();
   if (uploadObjectUrl) {
@@ -880,6 +1210,7 @@ function resetUpload() {
   uploadCut = 0;
   uploadDuration = 0;
   uploadSamples = [];
+  uploadBreathingSamples = [];
   uploadDemo = null;
   const startRange = $('upload-start-range');
   if (startRange) { startRange.max = '0'; startRange.value = '0'; startRange.disabled = true; }
@@ -908,6 +1239,11 @@ function resetUpload() {
     fileNameEl.setAttribute('data-i18n', 'upload.noFile');
     fileNameEl.textContent = t('upload.noFile');
   }
+  const upTempEl = $('upload-temp');
+  if (upTempEl) upTempEl.value = '';
+  const upHumEl = $('upload-humidity');
+  if (upHumEl) upHumEl.value = '';
+  clearImportedSession();
   uploadFilePath = '';
   updateUploadSummary();
 }
@@ -915,9 +1251,13 @@ function resetUpload() {
 function resetAll() {
   phase = 'consent';
   samples = [];
+  liveBreathingSamples = [];
+  currentBreathing = null;
+  currentHistoryAt = null;
   peakPulse = 0;
   els.pulse.textContent = '—';
   els.hrv.textContent = '—';
+  updateBreathingReadout(null);
   els.video.srcObject = null;
   resetUpload();
   drawChart();
@@ -965,7 +1305,12 @@ window.addEventListener('DOMContentLoaded', () => {
     if (phase === 'result' && els.resRef.textContent) {
       const drop = peakPulse - (recoveryEndPulse !== null ? recoveryEndPulse : peakPulse);
       els.resRef.textContent = drop <= 12 ? t('result.refLow') : t('result.refHigh');
+      renderBreathingResult(currentBreathing);
+      renderImportedSession(importedSession);
+      updateWeatherDisplay();
+      renderHistoryLogList(loadHistory());
     }
+    updateUploadJsonBadge();
     try {
       const savedFile = window.localStorage.getItem(LS_FILE);
       const fileInfoEl = document.getElementById('context-file-info');
@@ -1241,6 +1586,109 @@ window.addEventListener('DOMContentLoaded', () => {
     try { window.localStorage.removeItem(LS_HISTORY); } catch (e) { /* ignorar */ }
     const last = recoveryEndPulse !== null ? recoveryEndPulse : peakPulse;
     updatePerformanceCard(peakPulse, last, peakPulse - last, false);
+  });
+
+  // Upload: sessão HR60Play (.json, opcional)
+  const jsonInputEl = $('upload-session-json');
+  on('btn-upload-json-pick', 'click', () => { if (jsonInputEl) jsonInputEl.click(); });
+  on('btn-upload-json-clear', 'click', () => clearImportedSession());
+  if (jsonInputEl) {
+    jsonInputEl.addEventListener('change', async () => {
+      const f = jsonInputEl.files && jsonInputEl.files[0];
+      if (!f) return;
+      try {
+        const text = typeof f.text === 'function' ? await f.text() : '';
+        const parsed = parseSessionJson(text);
+        if (!parsed.ok) {
+          clearImportedSession();
+          showUploadError(t('upload.errInvalidJson'));
+          return;
+        }
+        importedSession = parsed.session;
+        const errEl = $('upload-inline-error');
+        if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+        const nameEl = $('upload-json-name');
+        if (nameEl) {
+          nameEl.removeAttribute('data-i18n');
+          nameEl.textContent = f.name;
+        }
+        const clearBtn = $('btn-upload-json-clear');
+        if (clearBtn) clearBtn.classList.remove('hidden');
+        updateUploadJsonBadge();
+        if (importedSession.weather) {
+          const upTemp = $('upload-temp');
+          const upHum = $('upload-humidity');
+          if (upTemp && importedSession.weather.temperatureC !== null) upTemp.value = String(importedSession.weather.temperatureC);
+          if (upHum && importedSession.weather.humidityPct !== null) upHum.value = String(importedSession.weather.humidityPct);
+        }
+      } catch (e) {
+        clearImportedSession();
+        showUploadError(t('upload.errInvalidJson'));
+      }
+    });
+  }
+
+  // Tela de resultado: RPE 0–10, sintomas (com alerta médico), clima e salvamento local
+  if (typeof document.querySelectorAll === 'function') {
+    document.querySelectorAll('#checkin-rpe-scale .rpe-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = Number(btn.getAttribute('data-rpe'));
+        setRpeSelection(checkinRpe === val ? null : val);
+      });
+    });
+    document.querySelectorAll('#checkin-symptoms input[name="symptom"]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        if (cb.value === 'nenhum' && cb.checked) {
+          document.querySelectorAll('#checkin-symptoms input[name="symptom"]').forEach((other) => {
+            if (other !== cb) other.checked = false;
+          });
+        } else if (cb.value !== 'nenhum' && cb.checked) {
+          document.querySelectorAll('#checkin-symptoms input[name="symptom"]').forEach((other) => {
+            if (other.value === 'nenhum') other.checked = false;
+          });
+        }
+        updateRedFlagAlert();
+      });
+    });
+  }
+  on('checkin-temp', 'input', () => {
+    checkinWeatherSource = 'manual';
+    updateWeatherDisplay();
+  });
+  on('checkin-humidity', 'input', () => {
+    checkinWeatherSource = 'manual';
+    updateWeatherDisplay();
+  });
+  on('btn-save-checkin', 'click', () => {
+    const payload = buildCheckinPayload();
+    const savedMsg = $('checkin-saved-msg');
+    if (config.demoMode) {
+      if (savedMsg) {
+        savedMsg.textContent = t('checkin.savedDemo');
+        savedMsg.classList.remove('hidden');
+      }
+      return;
+    }
+    const hist = loadHistory();
+    let idx = currentHistoryAt !== null
+      ? hist.findIndex((it) => it.at === currentHistoryAt)
+      : -1;
+    if (idx === -1 && hist.length > 0) idx = hist.length - 1;
+    if (idx >= 0) {
+      hist[idx] = {
+        ...hist[idx],
+        weather: payload.weather,
+        rpe: payload.rpe,
+        feeling: payload.feeling,
+        symptoms: payload.symptoms,
+      };
+      saveHistory(hist);
+      renderHistoryLogList(hist);
+    }
+    if (savedMsg) {
+      savedMsg.textContent = t('checkin.savedOk');
+      savedMsg.classList.remove('hidden');
+    }
   });
 
   // 3. Config em segundo plano, com timeout (5 s) e fallback para simulação.

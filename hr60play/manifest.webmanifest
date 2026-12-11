@@ -1,0 +1,9 @@
+{
+  "name": "HR60Play",
+  "short_name": "HR60Play",
+  "description": "Companheiro móvel do HR60: GPS, movimento, clima local, vídeo de recuperação 60 s e exportação de sessão .json.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f172a"
+}

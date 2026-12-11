@@ -5,6 +5,7 @@
 const { makeDemoPulse } = require('./demo-pulse');
 const { PROFILES, dropPercent } = require('./profiles');
 const { t, applyLang, initLang } = require('./i18n');
+const { extractFrameStats, fuseRecoveryPulse } = require('./recovery-rppg');
 
 // Perfil e notas ficam SÓ neste computador (localStorage). Nada é enviado.
 // O perfil muda apenas o texto e a sugestão de ritmo — nunca thresholds
@@ -50,6 +51,14 @@ let phaseStart = 0;
 let peakPulse = 0;
 let intervalId = null;
 let recoveryEndPulse = null;
+let liveRecFrames = [];
+let liveRecMotions = [];
+let liveRecTrace = [];
+let liveRecPulse = [];
+let liveRecSeenTrace = new Set();
+let liveRecPrevLuma = null;
+let liveRecFrameTimer = null;
+let liveRecStartMs = 0;
 
 let lastFlowScreen = 'consent';
 const FLOW_SCREENS = new Set(['consent', 'exercise', 'recovery', 'result', 'upload']);
@@ -169,13 +178,38 @@ async function startRealSdk() {
   });
   sdk.on('metrics', (buf) => {
     const m = decodeMetrics(buf);
-    const pulse = m.cardio && m.cardio.pulseRate && m.cardio.pulseRate.length
-      ? m.cardio.pulseRate[m.cardio.pulseRate.length - 1].value
-      : null;
-    const hrv = m.cardio && m.cardio.hrv && m.cardio.hrv.length
+    const prList = m && m.cardio && Array.isArray(m.cardio.pulseRate) ? m.cardio.pulseRate : [];
+    const lastPr = prList.length ? prList[prList.length - 1] : null;
+    const isReliable = lastPr && (Boolean(lastPr.stable) || (typeof lastPr.confidence === 'number' && lastPr.confidence >= 40));
+    const pulse = isReliable && Number.isFinite(lastPr.value) && lastPr.value > 0 ? lastPr.value : null;
+    const hrv = m && m.cardio && m.cardio.hrv && m.cardio.hrv.length
       ? m.cardio.hrv[m.cardio.hrv.length - 1].rmssd
       : null;
-    if (pulse) recordSample(Math.round(pulse));
+    if (pulse) {
+      const rounded = Math.round(pulse);
+      recordSample(rounded);
+      if (phase === 'recovery' && liveRecStartMs > 0) {
+        liveRecPulse.push({
+          t: Math.max(0, (Date.now() - liveRecStartMs) / 1000),
+          pulse: rounded,
+          confidence: typeof lastPr.confidence === 'number' ? lastPr.confidence : 55,
+          reliable: true,
+        });
+      }
+    }
+    if (phase === 'recovery' && liveRecStartMs > 0 && m && m.cardio && Array.isArray(m.cardio.arterialPressureTrace)) {
+      const nowSec = Math.max(0, (Date.now() - liveRecStartMs) / 1000);
+      const pts = m.cardio.arterialPressureTrace;
+      for (let i = 0; i < pts.length; i += 1) {
+        const tp = pts[i];
+        if (!tp || !Number.isFinite(tp.value)) continue;
+        const tsKey = Number(tp.timestamp || 0);
+        if (tsKey && liveRecSeenTrace.has(tsKey)) continue;
+        if (tsKey) liveRecSeenTrace.add(tsKey);
+        const relT = Math.max(0, nowSec - ((pts.length - 1 - i) / 30));
+        liveRecTrace.push({ t: relT, v: tp.value });
+      }
+    }
     if (hrv) els.hrv.textContent = Math.round(hrv);
   });
   sdk.on('validationStatus', (_code, _ts, hint) => {
@@ -203,6 +237,7 @@ async function startMeasurement() {
 
 async function stopMeasurement() {
   if (intervalId) { clearInterval(intervalId); intervalId = null; }
+  if (liveRecFrameTimer) { clearInterval(liveRecFrameTimer); liveRecFrameTimer = null; }
   if (sdk) {
     try { await sdk.stop(); } catch (e) { /* já parado */ }
     try { sdk.destroy(); } catch (e) { /* ignorar */ }
@@ -234,6 +269,30 @@ async function startRecovery() {
   if (demo) demo.startRecovery();
   phase = 'recovery';
   phaseStart = Date.now();
+  liveRecFrames = [];
+  liveRecMotions = [];
+  liveRecTrace = [];
+  liveRecPulse = [];
+  liveRecSeenTrace = new Set();
+  liveRecPrevLuma = null;
+  liveRecStartMs = Date.now();
+  if (!config.demoMode && els.video) {
+    const capCanvas = document.createElement('canvas');
+    capCanvas.width = 160;
+    capCanvas.height = 120;
+    const capCtx = capCanvas.getContext('2d', { willReadFrequently: true });
+    liveRecFrameTimer = setInterval(() => {
+      if (!els.video || els.video.readyState < 2) return;
+      try {
+        capCtx.drawImage(els.video, 0, 0, 160, 120);
+        const img = capCtx.getImageData(0, 0, 160, 120);
+        const st = extractFrameStats(img.data, 160, 120, null, liveRecPrevLuma);
+        liveRecFrames.push({ r: st.r, g: st.g, b: st.b });
+        liveRecMotions.push(st.motion);
+        liveRecPrevLuma = st.luma;
+      } catch (e) { /* ignorar */ }
+    }, 33);
+  }
   show(els.recovery);
   setStatus(phase === 'recovery' && config.demoMode
     ? t('statusSimRecovery')
@@ -418,9 +477,32 @@ function fillResult(peak, last) {
 async function finishRecovery() {
   await stopMeasurement();
   phase = 'result';
-  const last = samples.length ? samples[samples.length - 1].pulse : peakPulse;
+  let finalPeak = peakPulse;
+  let last = samples.length >= 3
+    ? medianOf(samples.slice(-3).map((s) => s.pulse))
+    : (samples.length ? samples[samples.length - 1].pulse : peakPulse);
+  if (!config.demoMode && liveRecFrames.length >= 600) {
+    const actualFps = Math.max(15, Math.min(35, liveRecFrames.length / Math.max(30, (Date.now() - liveRecStartMs) / 1000)));
+    const fused = fuseRecoveryPulse({
+      rgbFrames: liveRecFrames,
+      motions: liveRecMotions,
+      fps: actualFps,
+      ssTrace: liveRecTrace,
+      ssPulsePoints: liveRecPulse,
+    });
+    if (fused.ok && fused.samples.length >= 5) {
+      const hrs = fused.samples.map((s) => s.pulse);
+      const fusedPeak = Math.max.apply(null, hrs.slice(0, Math.max(5, Math.ceil(hrs.length * 0.6))));
+      const fusedEnd = medianOf(hrs.slice(-3));
+      finalPeak = Math.max(finalPeak, fusedPeak);
+      last = fusedEnd;
+      samples = fused.samples.map((s) => ({ t: s.t, pulse: s.pulse }));
+      drawChart();
+    }
+  }
+  peakPulse = finalPeak;
   recoveryEndPulse = last;
-  fillResult(peakPulse, last);
+  fillResult(finalPeak, last);
   show(els.result);
 }
 
@@ -557,13 +639,14 @@ function isSignalConsistent(list) {
   return true;
 }
 
-function finishUpload() {
+function finishUpload(diagnostics) {
   stopUploadAnalysis();
   const bar = $('upload-bar');
   if (bar) bar.style.width = '100%';
   if (uploadSamples.length < 5) {
-    // Sem sinal suficiente: não inventar um resultado.
-    showUploadError(t('upload.errNoSignal'));
+    // Sem sinal suficiente ou SNR abaixo do limite de segurança: não inventar resultado.
+    const isUnstable = diagnostics && (diagnostics.reason === 'low-snr' || diagnostics.reason === 'non-physiological-rise');
+    showUploadError(t(isUnstable ? 'upload.errUnstable' : 'upload.errNoSignal'));
     phase = 'upload';
     updateSteps();
     return;
@@ -574,10 +657,12 @@ function finishUpload() {
     updateSteps();
     return;
   }
-  const peak = Math.max.apply(null, uploadSamples.map((s) => s.pulse));
-  const last = medianOf(uploadSamples.slice(-3).map((s) => s.pulse));
+  const hrs = uploadSamples.map((s) => s.pulse);
+  const peakWindow = hrs.slice(0, Math.max(5, Math.ceil(hrs.length * 0.6)));
+  const peak = Math.max.apply(null, peakWindow);
+  const last = medianOf(hrs.slice(-3));
   const drop = peak - last;
-  if (last < 48 || drop > 45 || (peak > 0 && (drop / peak) > 0.40)) {
+  if (last < 45 || drop > 65 || (peak > 0 && (drop / peak) > 0.48)) {
     showUploadError(t('upload.errUnstable'));
     phase = 'upload';
     updateSteps();
@@ -647,7 +732,8 @@ async function analyzeUpload() {
         if (ev.type === 'pulse') {
           uploadSamples.push({ t: ev.t, pulse: ev.pulse });
           if (pulseEl) pulseEl.textContent = ev.pulse;
-          if (bar) bar.style.width = Math.min(95, 15 + (ev.t / totalWindow) * 80) + '%';
+        } else if (ev.type === 'progress') {
+          if (bar) bar.style.width = Math.min(95, Math.max(10, ev.pct || 15)) + '%';
         } else if (ev.type === 'hint' && ev.hint) {
           setStatus(ev.hint);
         } else if (ev.type === 'error' && ev.message) {
@@ -666,7 +752,7 @@ async function analyzeUpload() {
       if (res && Array.isArray(res.samples)) {
         uploadSamples = res.samples;
       }
-      finishUpload();
+      finishUpload(res && res.diagnostics ? res.diagnostics : null);
       return;
     }
   }
@@ -1042,8 +1128,12 @@ window.addEventListener('DOMContentLoaded', () => {
         if (mark) mark.disabled = false;
         const analyze = $('btn-upload-analyze');
         if (analyze) analyze.disabled = false;
-        setUploadStart(0);
-        setUploadCut(0);
+        const defaultStart = uploadDuration > 62 ? Math.floor(uploadDuration - 62) : 0;
+        setUploadStart(defaultStart);
+        setUploadCut(uploadDuration);
+        if (uploadVideo && Number.isFinite(uploadVideo.duration)) {
+          uploadVideo.currentTime = defaultStart;
+        }
         setStatus(t('upload.statusIdle'));
       };
     });

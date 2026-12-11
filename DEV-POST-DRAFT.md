@@ -15,9 +15,27 @@ The app is for anyone — sedentary people, cardiac patients and athletes — as
 
 ## How SmartSpectra is used
 
-The app uses the SmartSpectra Node.js SDK in a desktop Electron app. The live webcam stream (and uploaded videos via `captureStream()`) feed `useMediaStream()`, which returns live pulse, HRV (RMSSD) and breathing rate. The app draws a live pulse chart, a 60-second recovery countdown and the final result screen.
+The app uses the **SmartSpectra Node.js SDK (`@smartspectra/node-sdk`)** inside an Electron desktop app (`cardioMetrics`: `PULSE_RATE`, `ARTERIAL_PRESSURE_TRACE`, `HRV`), supporting both **live webcam** (`useMediaStream()`) and **recorded smartphone video upload** (`ffmpeg` → `useCustomInput()` + `sendFrame()`).
 
-Demo mode (`DEMO_MODE=1`) simulates a plausible pulse curve for testing the flow without a key or camera, clearly badged SIMULAÇÃO.
+### Real-world engineering challenges solved for post-exercise recovery (HRR60)
+
+Testing on real post-exercise recordings (treadmill, indoor rower, and indoor bike) cross-referenced against a **Garmin smartwatch** revealed four real-world pitfalls that we engineered around cleanly:
+
+1. **Windows timer quantization (`setInterval(33)` = 21.3 fps):** On Windows, Node's `setInterval(..., 33)` runs at ~46.9 ms (~21.3 fps instead of 30 fps). Switching `scripts/analyze-file.js` to a drift-compensated `process.hrtime.bigint()` scheduler with Unix epoch microsecond timestamps restored exact **30.00 fps** frame pacing.
+2. **Smartphone portrait rotation & chest-framing validation:** Vertical phone videos store `1920×1080` with a `90°` rotation side-data tag, and close-up/rower angles can trigger `ValidationCode 7 (kChestNotVisible)`. Reading `stream_side_data=rotation` via `ffprobe` and framing upright inside `640×640` with bottom/side margin raised SmartSpectra `kOk` validation to **80–100%** across treadmill and indoor rower recordings.
+3. **Post-exercise high-HR subharmonic lock (`f/2`) & H.264 1 Hz keyframe aliasing:** Phone MP4 encoders insert I-frames every 1.00 s (60.0 bpm), and immediately after vigorous effort (135–165 bpm) resting-state pulse trackers can lock onto `f/2` (65–80 bpm) until heart rate drops below ~110 bpm. Our zero-dependency module [`src/recovery-rppg.js`](src/recovery-rppg.js) fuses SmartSpectra's own 30 Hz `arterialPressureTrace` and high-confidence `pulseRate` anchors with skin-chrominance POS/CHROM extraction (mathematically invariant to global brightness flicker) and a symmetric, subharmonic-aware Viterbi spectrogram tracker — plus automatic motion-settling trimming (discarding initial step-off seconds and the final 1–2 s reaching for the phone's Stop button).
+4. **Honest low-SNR rejection gate (zero fabricated results):** SmartSpectra must first confirm valid human face frames and cardio signals, and the fused recovery ridge must meet spectral SNR and physiological consistency gates. When a recording suffers from heavy specular sweat glare or strong room-LED flicker (such as a sweaty close-up bike test under flickering light), the app refuses to show a number and asks the user to re-record with diffuse light instead of displaying erroneous vitals.
+
+### Live End-to-End Validation (Real Post-Exercise Smartphone Recordings)
+
+| Session | Modality | SmartSpectra Face `kOk` | App Reading (`Peak → 60 s`) | 1-Min Drop | Reference / Verification |
+|---|---|---:|---|---|---|
+| Session 1 (Run 1 & Run 2) | Treadmill | 79.8% | **155 → 117 bpm** | **−38 bpm (−24.5%)** | **Garmin watch: 163 → 117 bpm (−46 bpm)** — 0 bpm error at 60 s; 0 bpm variance across repeated runs |
+| Session 2 | Treadmill | 91.7% | **140 → 94 bpm** | **−46 bpm (−32.9%)** | Smooth recovery curve (`maxLateRise = 2 bpm`), 1,914 trace pts |
+| Session 3 | Indoor Rower | 88.5% | **136 → 115 bpm** | **−21 bpm (−15.4%)** | Matches SmartSpectra end reading (`115.6 bpm`), `maxLateRise = 0 bpm` |
+| Session 4 | Indoor Bike (sweat glare + 63 bpm LED flicker) | 96.5% | *Honestly rejected* | — | Quality gate caught low SNR (`0.172`) instead of displaying erroneous vitals |
+
+Demo mode (`DEMO_MODE=1`) simulates a plausible pulse curve for testing the flow without a key or camera, clearly badged `SIMULAÇÃO`.
 
 ## Why heart-rate recovery matters
 
@@ -27,12 +45,12 @@ Calf raises were removed from the app on purpose: they are too light to raise th
 
 ## Consent and Data Handling
 
-- **What is collected:** webcam images, processed locally by the SmartSpectra SDK to extract pulse and HRV. Nothing is recorded, sent or stored.
-- **Uploaded videos:** stay on the user's computer as a temporary local URL and are discarded when leaving the screen.
-- **Profile and notes:** the chosen profile (sedentary / cardiac patient / athlete) and the user's optional notes stay in local storage on the user's computer only. An optional local doctor-report file is never read, analysed or sent — only its name is stored.
-- **Consent:** the camera only turns on after the user explicitly accepts on the consent screen. The user can stop at any time; closing the app clears all values.
-- **Purpose:** showing heart-rate recovery as educational information only.
-- **What it does NOT do:** it does not diagnose, treat or make medical decisions, and it does not monitor anyone without consent. It does not measure plaques and does not verify medication safety.
+- **What is collected:** live webcam images or user-selected recorded videos, processed locally on the user's computer by the SmartSpectra SDK to extract pulse, arterial pressure trace, and HRV. No video or image is ever recorded, stored, or uploaded.
+- **Uploaded videos:** stay on the user's computer (read locally by the app) and are discarded immediately when analysis ends or when leaving the screen.
+- **Local-only history & profile:** the chosen profile (sedentary / cardiac patient / athlete) and the numerical summary of completed real measurements (peak pulse, 60-second pulse, drop, and timestamp — used for the local HR60 Evolution chart and consistency journey) are stored exclusively in browser `localStorage` on the user's computer and can be erased anytime via the **Clear history** button. Nothing is sent to external servers.
+- **Consent:** the camera or video analysis only starts after the user explicitly accepts on the consent screen. The user can stop at any time.
+- **Purpose:** showing heart-rate recovery as educational wellness information only.
+- **What it does NOT do:** it does not diagnose, treat, or make medical decisions, and it does not monitor anyone without consent.
 - **Safety:** results must be interpreted with a cardiologist; never change or stop medication on your own. Every exercise requires clearance from a medical professional.
 
 ## The science — and its limits

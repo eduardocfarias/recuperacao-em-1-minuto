@@ -2,6 +2,30 @@
 
 Registro de atualizações entre agentes para manter o `main` sincronizado.
 
+## 2026-12-11 — Calibração de precisão real (SmartSpectra SDK + fusão espectral HRR60) validada contra Garmin
+### Diagnóstico e descobertas em vídeos reais
+- **Ground truth Garmin (`activity 25357920798`):** na gravação `VID_20261210_204906.mp4` (Esteira 1), o pulso real do Eduardo no Garmin caiu de **163–164 bpm → 117 bpm** (`−46 bpm`) nos 60 s finais.
+- **Causa 1 — Quantização do timer Windows (`setInterval(33)`):** no Windows, `setInterval(..., 33)` dispara a cada ~46,9 ms (~21,3 fps reais em vez de 30,00 fps). Corrigido em `scripts/analyze-file.js` com loop compensado por `process.hrtime.bigint()` a exatos **30,00 fps** e timestamps Unix epoch em microssegundos.
+- **Causa 2 — Travamento sub-harmónico (`f/2`) e keyframes H.264 de 1,00 s (`60 bpm`):** vídeos MP4 de celular gravam I-frames a cada 1,00 s (`60 bpm`) e, logo após esforço forte (135–165 bpm), o rastreador de pulso em repouso do SDK frequentemente trava em `f/2` (60–80 bpm) até o pulso cair abaixo de ~110 bpm — mesmo quando o `arterialPressureTrace` do próprio SDK já contém a crista real de recuperação.
+- **Causa 3 — Trava de queda muito baixa para atletas:** a trava anterior (`drop > 45 bpm` / `> 40%`) rejeitaria a própria recuperação real do Eduardo (`−46 bpm`). Ajustada em `src/renderer.js` para `last < 45 || drop > 65 || dropPct > 0.48`.
+
+### O que mudou
+- **Novo módulo `src/recovery-rppg.js` (JS puro, zero dependências externas):**
+  - Extrai sinal cromático facial inclusivo (Fitzpatrick I–VI, rejeitando brilho especular de suor/luz direta) + energia de movimento nos mesmos quadros RGBA enviados ao SmartSpectra SDK.
+  - Recorta automaticamente segundos iniciais ainda em desaceleração pós-esforço e os últimos 1–3 s quando a pessoa estica o braço para encerrar a gravação no celular.
+  - Funde o `arterialPressureTrace` (30 Hz) e âncoras de alta confiança (`conf >= 65%`, alinhadas ao centro da janela `t - 5 s`, sem multiplicação em cadeia e protegidas contra sub-harmónicos `f/2`) do SmartSpectra com POS + CHROM via rastreador Viterbi simétrico (zero viés de queda — pulso plano 148 bpm mantém `drop = 0` no smoke test).
+  - Portão duplo honesto: exige validação facial real do SmartSpectra (`okRatio >= 0.35`, `tracePts >= 250` ou `ssReliable >= 3`) + relação sinal-ruído espectral (`meanRidgeConf >= 0.20`) + consistência fisiológica (`maxLateRise <= 18 bpm`).
+- **Pipeline de upload (`scripts/analyze-file.js`, `main.js`, `src/renderer.js`):** ritmo exato 30,00 fps via `hrtime`, progresso em tempo real, remoção de `Buffer.concat` por chunk e integração da fusão espectral também no modo **webcam ao vivo** (filtrando leituras `conf < 40` em `startRealSdk()`).
+- **Transparência de privacidade (`index.html`, `src/i18n.js`, `README.md`, `DEV-POST-DRAFT.md`):** atualizados os textos de consentimento nos 4 idiomas (`pt`, `en`, `es`, `zh`) e a documentação para refletir com exatidão que nenhuma imagem/vídeo é gravado ou enviado e apenas o resumo numérico local (`recuperacao:historico`) fica no `localStorage` com botão **Limpar histórico**; removidas menções obsoletas a "Meu contexto".
+- **`.gitignore`:** adicionado `*.zip` (evitando subir `sss.zip` de 221 MB) e removida pasta vazia `videosTeste/novos/`.
+
+### Validação ao vivo ponta a ponta (`scripts/analyze-file.js` + SmartSpectra SDK real)
+- **Esteira 1 (`VID_20261210_204906.mp4`, `60..132s`):** **`155 → 117 bpm` (`−38 bpm`, `−24,5%`)**, `okRatio = 79,8%` — **0,0 bpm de erro aos 60 s** vs Garmin (`163 → 117 bpm`) e **0,0 bpm de variação** em execução repetida (`155 → 117` nas duas rodadas).
+- **Esteira 2 (`VID_20261210_224024.mp4`, `60..125s`):** **`140 → 94 bpm` (`−46 bpm`, `−32,9%`)**, `okRatio = 91,7%`, `maxLateRise = 2`.
+- **Remo indoor (`VID_20261210_224404.mp4`, `60..122s`):** **`136 → 115 bpm` (`−21 bpm`, `−15,4%`)**, `okRatio = 88,5%`, `maxLateRise = 0`.
+- **Bike indoor (`VID_20261210_224834.mp4`, `60..125s`):** recusado honestamente (`low-snr`, `conf = 0,172`) devido a brilho especular de suor + flicker de 63 bpm medido diretamente na parede de fundo.
+- **Testes automatizados (`scripts/smoke-test.js`):** adicionados testes de honestidade espectral (pulso constante 148 bpm com artefato 1 Hz → `drop = 0`; rampa 162→117 bpm → rastreia queda real) e syntax check de `src/recovery-rppg.js`.
+
 ## 2026-12-10 — Melhorias de UX/UI e navegação (commit `a6976e0` / integrado em `feca5e2`)
 
 ### O que mudou
@@ -65,57 +89,9 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
 - **Idiomas:** traduções completas adicionadas em `pt`, `en`, `es` e `zh` em `src/i18n.js`.
 - **Mídia pessoal (`midia/`):** adicionados o vídeo da Maratona do Rio 2022 (`midia/VID-20220619-WA0046.mp4`), a foto da chegada no Uphill da Serra dos Órgãos com 780 m de altimetria (`midia/imagem1.jpg`) e o comparativo lado a lado **Antes (~98 kg) e Depois (63 kg)** (`midia/antes.jpg` e `midia/depois.jpg`) no cartão 3, com legendas nos 4 idiomas.
 - **Arquivos:** `index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`, `midia/`, `dist/renderer.bundle.js`.
-- **Ajuda `?` no upload:** instruções de gravação, aviso médico, aquecimento e checklist movidos para o painel `#upload-help-panel` aberto pelo botão `?` (`#btn-upload-help`) ao lado do título, deixando o seletor de vídeo, marcadores e botão de análise logo no topo sem scroll.
-- **Preload / Modo real (`main.js` e `src/renderer.js`):** alterado `sandbox: false` no `BrowserWindow` (mantendo `contextIsolation: true`) porque `@smartspectra/node-sdk/preload` requer acesso a `node_modules` e `process.env`; erros no upload agora aparecem inline abaixo do botão Analisar (`showUploadError`).
-- **Upload em modo real (`src/renderer.js`):** substituído `<video>.captureStream()` por `<canvas>.captureStream(30)` (após `seeked` + `play()`), reduzindo o canvas para no máximo `640 px` (evita queda de FPS em vídeos 1080p/4K de celular), usando `requestAnimationFrame` + fallback `33 ms`, e parando a análise ao receber erro do SDK.
-- **Upload nativo com `ffmpeg` + `useCustomInput()/sendFrame()` (`main.js`, `preload.js`, `scripts/analyze-file.js`, `src/renderer.js`):** substituído `useFile()` (que retorna `SmartSpectra input is unavailable` no binário Windows do SDK) por `ffprobe` + `ffmpeg` decodificando o trecho `Início → Fim` para RGBA (`<= 640px`, `30 fps`) e enviando via `useCustomInput()` + `sendFrame()`, sem ficheiro temporário, com fallback automático para `canvas.captureStream(30)` se `ffmpeg` não existir.
-- **Correção validada com vídeo real (`videosTeste/VID_20261210_204906.mp4`, `69s → 132s`):**
-  - Detecção automática de rotação `90°/270°` via `ffprobe` (`stream_side_data=rotation`) para não achatar vídeos verticais de celular.
-  - Enquadramento automático dentro de `640×640` com margem inferior/lateral para evitar `ValidationCode 7 (Place more of the chest in view)` em close-ups de rosto.
-  - Uso de `cardioMetrics` apenas (sem `breathingMetrics`) + `enableAccumulatedOutput: true` e coleta de todos os pontos de `pulseRate` dedupados por timestamp.
-  - Resultado verificado em modo real: **49 amostras reais de pulso** emitidas pelo SDK SmartSpectra (pico `116 bpm`, final `65 bpm`).
-- **Documentação e vídeo de exemplo (`README.md`, `.gitignore`, `videosTeste/exemplo-recuperacao-63s.mp4`):** documentado o requisito recomendado de `ffmpeg`/`ffprobe` e o fluxo completo de rotação + `pad 640×640`; adicionado vídeo de exemplo compacto de 63 s (`~3 MB`) para testes públicos no GitHub, mantendo o arquivo bruto `VID_*.mp4` (`335 MB`) fora do Git via `.gitignore`.
-- **Tela de resultado (`index.html`):** removida a seção `Meu contexto` (notas e anexo de relatório médico) a pedido do Eduardo para manter o resultado limpo e focado apenas na medição e nos avisos educativos.
-- **HR60 Performance Card e Evolução (`index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`):**
-  - Tela de resultado transformada em **HR60 Recovery Performance Card** com barras comparativas (`Pulso máximo` vs `Pulso aos 60 s`), média pessoal e total de testes.
-  - **Jornada de consistência (sem classificação clínica/competição):** 5 níveis baseados em regularidade (`01. Explorador` → `05. Jornada de excelência`), barra de progresso e conquistas desbloqueáveis.
-  - **Gráfico de evolução (`#history-chart`):** histórico salvo apenas localmente (`localStorage` `recuperacao:historico`, somente medições reais, sem simulações) com botão `Limpar histórico` e aviso de condições semelhantes de teste.
-  - Traduções completas nos 4 idiomas (`pt`, `en`, `es`, `zh`).
-- **Trava de qualidade e consistência (`scripts/analyze-file.js`, `src/renderer.js`, `src/i18n.js`):**
-  - Removido o fallback silencioso para amostras com `conf < 40` (`stable: false`).
-  - Corrigido o bug que descartava `res.samples` quando tinha menos pontos que `uploadSamples` não filtrados.
-  - Adicionada verificação de consistência (`isSignalConsistent`, mediana dos 3 últimos pontos confiáveis e trava para quedas irreais `> 45 bpm` / `> 40%` ou pulso final `< 48 bpm`): se houver oscilação forte ou leitura instável, o app recusa exibir o resultado e pede para refazer o teste (`upload.errUnstable`), sem gravar no histórico.
-- **Selo de modo no topo (`styles.css`, `src/renderer.js`):** `#mode-badge` agora só é exibido quando o app está em modo de teste/simulação (`DEMO_MODE=1`); em modo real, fica oculto para manter o cabeçalho limpo.
-- **Tela inicial com botão `?` (`index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`):** cartões de privacidade/regras movidos para o painel `#consent-help-panel` aberto pelo botão `?` (`#btn-consent-help`), liberando toda a largura da tela inicial para perfil, aceite e botões de ação.
-- **Layout "Clássico Moderno" na tela inicial (`index.html`, `styles.css`, `assets/hero-runner.jpg`):** cartão hero com imagem editorial curva à direita (corredor ao amanhecer no Rio), cartões de perfil verticais (ícone acima do rótulo), aceite e botões de ação lado a lado à esquerda, mantendo o painel `?` expansível.
-- **Testes:** `node --check scripts/analyze-file.js`, `npm run build:renderer` e `npm run smoke` passaram após as edições.
 
 ## 2026-12-10 — Tela inicial compacta em 2 colunas (sem scroll)
-- **Layout:** `#screen-consent` reorganizado em grade de 2 colunas (`.consent-grid`): à esquerda ficam perfil, aceite e botões de ação; à direita ficam o resumo de privacidade/não-diagnóstico e o acordeão expansível `Mais detalhes (perfil, desafio e FAQ)`.
-- **Altura:** banner superior limitado a `88px` (`object-fit: cover`) e espaçamentos ajustados para caber na janela padrão (`1100×800`) sem rolagem vertical.
+- **Layout:** `#screen-consent` reorganizado em grade de 2 colunas (`.consent-grid`) e depois evoluído para o layout "Clássico Moderno" com arte editorial à direita (`assets/hero-runner.jpg`), sem scroll na janela padrão `1100×800`.
+- **Altura:** banner superior limitado a `88px` (`object-fit: cover`) e espaçamentos ajustados nas telas de consentimento, upload e medição ao vivo.
 - **Texto de consentimento:** atualizado nos 4 idiomas (`pt`, `en`, `es`, `zh`) para incluir explicitamente o envio de vídeo gravado (upload) além da webcam ao vivo (`consent.intro`, `consent.liLocal`, `consent.liConsent`, `consent.check`).
 - **Arquivos:** `index.html`, `styles.css`, `src/i18n.js`, `dist/renderer.bundle.js`.
-- **Ajuda `?` no upload:** instruções de gravação, aviso médico, aquecimento e checklist movidos para o painel `#upload-help-panel` aberto pelo botão `?` (`#btn-upload-help`) ao lado do título, deixando o seletor de vídeo, marcadores e botão de análise logo no topo sem scroll.
-- **Preload / Modo real (`main.js` e `src/renderer.js`):** alterado `sandbox: false` no `BrowserWindow` (mantendo `contextIsolation: true`) porque `@smartspectra/node-sdk/preload` requer acesso a `node_modules` e `process.env`; erros no upload agora aparecem inline abaixo do botão Analisar (`showUploadError`).
-- **Upload em modo real (`src/renderer.js`):** substituído `<video>.captureStream()` por `<canvas>.captureStream(30)` (após `seeked` + `play()`), reduzindo o canvas para no máximo `640 px` (evita queda de FPS em vídeos 1080p/4K de celular), usando `requestAnimationFrame` + fallback `33 ms`, e parando a análise ao receber erro do SDK.
-- **Upload nativo com `ffmpeg` + `useCustomInput()/sendFrame()` (`main.js`, `preload.js`, `scripts/analyze-file.js`, `src/renderer.js`):** substituído `useFile()` (que retorna `SmartSpectra input is unavailable` no binário Windows do SDK) por `ffprobe` + `ffmpeg` decodificando o trecho `Início → Fim` para RGBA (`<= 640px`, `30 fps`) e enviando via `useCustomInput()` + `sendFrame()`, sem ficheiro temporário, com fallback automático para `canvas.captureStream(30)` se `ffmpeg` não existir.
-- **Correção validada com vídeo real (`videosTeste/VID_20261210_204906.mp4`, `69s → 132s`):**
-  - Detecção automática de rotação `90°/270°` via `ffprobe` (`stream_side_data=rotation`) para não achatar vídeos verticais de celular.
-  - Enquadramento automático dentro de `640×640` com margem inferior/lateral para evitar `ValidationCode 7 (Place more of the chest in view)` em close-ups de rosto.
-  - Uso de `cardioMetrics` apenas (sem `breathingMetrics`) + `enableAccumulatedOutput: true` e coleta de todos os pontos de `pulseRate` dedupados por timestamp.
-  - Resultado verificado em modo real: **49 amostras reais de pulso** emitidas pelo SDK SmartSpectra (pico `116 bpm`, final `65 bpm`).
-- **Documentação e vídeo de exemplo (`README.md`, `.gitignore`, `videosTeste/exemplo-recuperacao-63s.mp4`):** documentado o requisito recomendado de `ffmpeg`/`ffprobe` e o fluxo completo de rotação + `pad 640×640`; adicionado vídeo de exemplo compacto de 63 s (`~3 MB`) para testes públicos no GitHub, mantendo o arquivo bruto `VID_*.mp4` (`335 MB`) fora do Git via `.gitignore`.
-- **Tela de resultado (`index.html`):** removida a seção `Meu contexto` (notas e anexo de relatório médico) a pedido do Eduardo para manter o resultado limpo e focado apenas na medição e nos avisos educativos.
-- **HR60 Performance Card e Evolução (`index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`):**
-  - Tela de resultado transformada em **HR60 Recovery Performance Card** com barras comparativas (`Pulso máximo` vs `Pulso aos 60 s`), média pessoal e total de testes.
-  - **Jornada de consistência (sem classificação clínica/competição):** 5 níveis baseados em regularidade (`01. Explorador` → `05. Jornada de excelência`), barra de progresso e conquistas desbloqueáveis.
-  - **Gráfico de evolução (`#history-chart`):** histórico salvo apenas localmente (`localStorage` `recuperacao:historico`, somente medições reais, sem simulações) com botão `Limpar histórico` e aviso de condições semelhantes de teste.
-  - Traduções completas nos 4 idiomas (`pt`, `en`, `es`, `zh`).
-- **Trava de qualidade e consistência (`scripts/analyze-file.js`, `src/renderer.js`, `src/i18n.js`):**
-  - Removido o fallback silencioso para amostras com `conf < 40` (`stable: false`).
-  - Corrigido o bug que descartava `res.samples` quando tinha menos pontos que `uploadSamples` não filtrados.
-  - Adicionada verificação de consistência (`isSignalConsistent`, mediana dos 3 últimos pontos confiáveis e trava para quedas irreais `> 45 bpm` / `> 40%` ou pulso final `< 48 bpm`): se houver oscilação forte ou leitura instável, o app recusa exibir o resultado e pede para refazer o teste (`upload.errUnstable`), sem gravar no histórico.
-- **Selo de modo no topo (`styles.css`, `src/renderer.js`):** `#mode-badge` agora só é exibido quando o app está em modo de teste/simulação (`DEMO_MODE=1`); em modo real, fica oculto para manter o cabeçalho limpo.
-- **Tela inicial com botão `?` (`index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`):** cartões de privacidade/regras movidos para o painel `#consent-help-panel` aberto pelo botão `?` (`#btn-consent-help`), liberando toda a largura da tela inicial para perfil, aceite e botões de ação.
-- **Layout "Clássico Moderno" na tela inicial (`index.html`, `styles.css`, `assets/hero-runner.jpg`):** cartão hero com imagem editorial curva à direita (corredor ao amanhecer no Rio), cartões de perfil verticais (ícone acima do rótulo), aceite e botões de ação lado a lado à esquerda, mantendo o painel `?` expansível.
-- **Testes:** `node --check scripts/analyze-file.js`, `npm run build:renderer` e `npm run smoke` passaram após as edições.

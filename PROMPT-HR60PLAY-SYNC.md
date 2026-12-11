@@ -17,8 +17,8 @@
    treino nomeada com data e hora.
 4. O HR60 desktop fica "escutando": quando aparece um treino novo, ele baixa o mp4 e o
    JSON, processa a análise de recuperação e guarda o resultado.
-5. Ao finalizar, o resultado é enviado para um e-mail e também para um local onde o
-   HR60Play mostra a prévia ao cliente.
+5. Ao finalizar, o resultado vai para um local onde o HR60Play mostra a prévia ao cliente.
+   Não há envio por e-mail: essa parte foi retirada do escopo a pedido do Eduardo.
 
 ## Arquitetura (usar o Firebase do projeto `hr60play`, sem trocar de provedor)
 
@@ -65,20 +65,11 @@
 - O observador pode ser por escuta em tempo real (Firestore `onSnapshot`) ou verificação
   a cada 30 segundos; escolher o mais simples que funcione no Electron e documentar.
 
-## Parte 3 — Resultado: e-mail + prévia no HR60Play
+## Parte 3 — Resultado: prévia no HR60Play
 
 - Ao concluir a análise, escrever o resultado no documento do treino no Firestore:
   `status: "done"`, pico, pulso aos 60 s, queda em bpm e em %, respiração, esforço
   percebido, temperatura, umidade, data/hora da análise e um resumo em texto simples.
-- **E-mail:** enviar o resultado para o e-mail do usuário (padrão: o e-mail configurado
-  no HR60; se não houver, `eduardocfarias@gmail.com`, com o endereço editável nas
-  configurações). Jeito preferido: Cloud Function do Firebase disparada quando o
-  documento do treino muda para `status: "done"`.
-  - Atenção: envio de e-mail por Cloud Function pode exigir o plano Blaze do Firebase.
-    Se exigir, escrever isso no `ANDAMENTO.md` e no README e deixar o envio por e-mail
-    como passo separado, sem travar o resto. Alternativa documentada: envio pelo desktop
-    via SMTP com credenciais só no `.env` (nunca versionadas).
-  - Nunca colocar senha, chave de API ou segredo no código nem no repositório.
 - **Prévia no HR60Play:** na tela do treino, o HR60Play lê o documento do Firestore e
   mostra o andamento (`enviado → analisando → pronto`) e, quando pronto, a prévia:
   pico, pulso aos 60 s, queda em bpm e em %, respiração e um botão para ver o resultado
@@ -101,10 +92,11 @@
   em quais arquivos, se os testes passaram e o que falta, no arquivo `ANDAMENTO.md`.
 - Fazer commit e push para `main` com mensagens claras em português.
 - Atualizar o README (pt-BR e demais línguas, se o trecho existir nelas) com o novo fluxo:
-  gravar no HR60Play → envio automático → análise no HR60 desktop → e-mail + prévia.
+  gravar no HR60Play → envio automático → análise no HR60 desktop → prévia no HR60Play.
+  Não mencionar envio por e-mail: essa parte foi retirada do escopo.
 - Se algo não for possível (ex.: e-mail exigir plano pago, escuta em tempo real não
   funcionar no Electron), escrever a limitação no `ANDAMENTO.md` e no README, com a
   alternativa adotada, sem inventar comportamento.
 - Critério de pronto: gravar um treino no HR60Play, ver os arquivos em
   `treinos/<data-hora>/` no servidor, ver o HR60 desktop baixar e analisar sozinho,
-  receber o resultado por e-mail e ver a prévia pronta no HR60Play.
+  e ver a prévia pronta no HR60Play.

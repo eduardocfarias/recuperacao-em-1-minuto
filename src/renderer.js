@@ -292,6 +292,8 @@ let uploadSdk = null;
 let uploadInterval = null;
 let uploadPumpId = null;
 let uploadRafId = null;
+let uploadFilePath = '';       // caminho real no disco (via webUtils.getPathForFile)
+let uploadUnsubscribe = null;
 let uploadDemo = null;
 let uploadObjectUrl = null;
 
@@ -366,6 +368,10 @@ function stopUploadAnalysis() {
   if (uploadInterval) { clearInterval(uploadInterval); uploadInterval = null; }
   if (uploadPumpId) { clearInterval(uploadPumpId); uploadPumpId = null; }
   if (uploadRafId) { cancelAnimationFrame(uploadRafId); uploadRafId = null; }
+  if (uploadUnsubscribe) { try { uploadUnsubscribe(); } catch (e) { /* ignorar */ } uploadUnsubscribe = null; }
+  if (window.recuperacao && typeof window.recuperacao.cancelAnalyzeVideoFile === 'function') {
+    try { window.recuperacao.cancelAnalyzeVideoFile(); } catch (e) { /* ignorar */ }
+  }
   if (uploadSdk) {
     try { uploadSdk.stop(); } catch (e) { /* já parado */ }
     try { uploadSdk.destroy(); } catch (e) { /* ignorar */ }
@@ -448,10 +454,41 @@ async function analyzeUpload() {
     return;
   }
 
-  // MODO REAL: desenha o vídeo num <canvas> a 30 fps e alimenta o SDK com
-  // canvas.captureStream(30) — caminho recomendado pelos docs do SDK, pois
-  // <video>.captureStream() no Chromium pode entregar trilha vazia ou travar
-  // após seek + clone().
+  // MODO REAL (caminho rápido nativo): recorta com ffmpeg e analisa via useFile() no main.
+  if (uploadFilePath && window.recuperacao && typeof window.recuperacao.analyzeVideoFile === 'function') {
+    setStatus(t('upload.statusAnalyzing'));
+    if (bar) bar.style.width = '15%';
+    if (typeof window.recuperacao.onUploadProgress === 'function') {
+      uploadUnsubscribe = window.recuperacao.onUploadProgress((ev) => {
+        if (!ev) return;
+        if (ev.type === 'pulse') {
+          uploadSamples.push({ t: ev.t, pulse: ev.pulse });
+          if (pulseEl) pulseEl.textContent = ev.pulse;
+          if (bar) bar.style.width = Math.min(95, 15 + (ev.t / totalWindow) * 80) + '%';
+        } else if (ev.type === 'hint' && ev.hint) {
+          setStatus(ev.hint);
+        } else if (ev.type === 'error' && ev.message) {
+          showUploadError(t('sdkError') + ev.message);
+        }
+      });
+    }
+    const res = await window.recuperacao.analyzeVideoFile({
+      filePath: uploadFilePath,
+      startSec: uploadStart,
+      endSec: uploadCut,
+    });
+    if (uploadUnsubscribe) { try { uploadUnsubscribe(); } catch (e) { /* ignorar */ } uploadUnsubscribe = null; }
+    if (!res || !res.fallback) {
+      if (res && Array.isArray(res.samples) && res.samples.length > uploadSamples.length) {
+        uploadSamples = res.samples;
+      }
+      finishUpload();
+      return;
+    }
+  }
+
+  // Fallback: desenha o vídeo num <canvas> a 30 fps e alimenta o SDK com
+  // canvas.captureStream(30) caso ffmpeg não esteja disponível.
   uploadVideo.currentTime = uploadStart;
   await new Promise((resolve) => {
     let done = false;
@@ -566,6 +603,7 @@ function resetUpload() {
   if (analyze) analyze.disabled = true;
   const file = $('upload-file');
   if (file) file.value = '';
+  uploadFilePath = '';
   updateUploadSummary();
 }
 
@@ -787,6 +825,9 @@ window.addEventListener('DOMContentLoaded', () => {
       const f = uploadFileEl.files && uploadFileEl.files[0];
       if (!f) return;
       stopUploadAnalysis();
+      uploadFilePath = (window.recuperacao && typeof window.recuperacao.getFilePath === 'function')
+        ? window.recuperacao.getFilePath(f)
+        : (f.path || '');
       if (uploadObjectUrl) {
         try { URL.revokeObjectURL(uploadObjectUrl); } catch (e) { /* ignorar */ }
       }

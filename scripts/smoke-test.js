@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const { makeDemoPulse } = require('../src/demo-pulse');
 const { PROFILES, dropPercent } = require('../src/profiles');
+const { fuseRecoveryPulse } = require('../src/recovery-rppg');
 
 const root = path.join(__dirname, '..');
 let failures = 0;
@@ -49,6 +50,13 @@ for (const lang of ['pt', 'en', 'es', 'zh']) {
   check('upload: chaves i18n em ' + lang, missing.length === 0, missing.join(','));
 }
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const htmlI18nKeys = Array.from(new Set(
+  Array.from(html.matchAll(/data-i18n(?:-html)?="([^"]+)"/g), (m) => m[1])
+));
+for (const lang of ['pt', 'en', 'es', 'zh']) {
+  const missingHtml = htmlI18nKeys.filter((k) => STRINGS[lang][k] === undefined);
+  check('i18n: todas as chaves do HTML existem em ' + lang, missingHtml.length === 0, missingHtml.join(','));
+}
 for (const id of ['screen-upload', 'upload-file', 'upload-preview', 'upload-cut-range',
   'upload-cut-time', 'upload-duration', 'btn-upload-mark', 'btn-upload-analyze',
   'btn-upload-back', 'btn-consent-upload']) {
@@ -70,8 +78,33 @@ const drop = peak - end;
 check('pulso simulado cai na recuperação', end < last && drop > 5, 'queda=' + drop + ' bpm em 60 s');
 check('queda simulada é plausível (10–45 bpm)', drop >= 10 && drop <= 45, 'queda=' + drop);
 
+// 1e. Fusão espectral rPPG (honestidade: pulso constante fica plano, queda real é rastreada).
+function synthRgb(bpmFn, durSec = 60, fps = 30) {
+  const N = durSec * fps;
+  const rgbFrames = [];
+  let ph = 0;
+  for (let i = 0; i < N; i += 1) {
+    const t = i / fps;
+    ph += (2 * Math.PI * (bpmFn(t) / 60)) / fps;
+    const p = Math.sin(ph);
+    const flicker = 1 + 0.015 * Math.sin(2 * Math.PI * 1.0 * t); // simula keyframe H.264 1 Hz
+    rgbFrames.push({ r: (170 + 0.25 * p) * flicker, g: (125 + 1.1 * p) * flicker, b: (100 + 0.55 * p) * flicker });
+  }
+  return { rgbFrames, motions: new Array(N).fill(0.5) };
+}
+const flat148 = fuseRecoveryPulse(synthRgb(() => 148));
+check('rPPG fusão: pulso plano 148 bpm mantém 0 de queda',
+  flat148.ok && flat148.samples[0].pulse === 148 && flat148.samples[flat148.samples.length - 1].pulse === 148,
+  'conf=' + flat148.meanRidgeConf);
+const ramp162 = fuseRecoveryPulse(synthRgb((t) => 162 - (45 * t) / 60));
+const rFirst = ramp162.samples[0] ? ramp162.samples[0].pulse : 0;
+const rLast = ramp162.samples.length ? ramp162.samples[ramp162.samples.length - 1].pulse : 0;
+check('rPPG fusão: rampa 162→117 bpm rastreia queda real mesmo com artefato 1 Hz',
+  ramp162.ok && rFirst >= 153 && rLast <= 125 && (rFirst - rLast) >= 30,
+  rFirst + '→' + rLast + ' bpm');
+
 // 2. Syntax check dos ficheiros Node.
-for (const f of ['main.js', 'preload.js', 'src/demo-pulse.js', 'src/profiles.js']) {
+for (const f of ['main.js', 'preload.js', 'src/demo-pulse.js', 'src/profiles.js', 'src/recovery-rppg.js', 'scripts/analyze-file.js']) {
   try {
     execSync('node --check ' + path.join(root, f), { stdio: 'pipe' });
     check('syntax OK: ' + f, true);

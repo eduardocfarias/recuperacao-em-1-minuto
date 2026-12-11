@@ -19,7 +19,7 @@ As IAs foram as ferramentas. A ideia, a história e o teste real são humanos.
 1. **Consentimento** — explica o uso da câmara, o processamento local, a ausência de gravação/armazenamento e a ausência de diagnóstico. A câmara só liga depois de aceitar. Aqui escolhe-se também o **perfil** (sedentário / cardiopata / atleta), guardado apenas neste computador: muda só o texto e a sugestão de ritmo do exercício — nunca thresholds nem conselhos médicos personalizados.
 2. **Exercício** — pulso ao vivo (número grande), HRV (RMSSD), gráfico da curva e temporizador, durante o treino moderado a forte.
 3. **Recuperação** — contagem decrescente de 60 segundos, com o pulso a continuar a ser medido.
-4. **Resultado** — pulso máximo, pulso aos 60 s e queda no 1.º minuto **em bpm e em % do pulso máximo** (queda ÷ pico × 100, apenas a descrição aritmética do que foi medido, não uma pontuação de saúde), com a referência do estudo (queda ≤ 12 bpm associada ao dobro do risco de morte) e o aviso de segurança. Inclui ainda a secção opcional **"Meu contexto"**: notas em texto livre e referência a um ficheiro local (relatório do médico), guardados apenas neste computador. A app não lê o conteúdo do ficheiro, não analisa nada, não verifica medicamentos, não mede placas e não diagnostica — qualquer dúvida sobre medicamentos ou placas é com o cardiologista.
+4. **Resultado (HR60 Recovery Performance Card)** — pulso máximo, pulso aos 60 s e queda no 1.º minuto **em bpm e em % do pulso máximo** (queda ÷ pico × 100, apenas a descrição aritmética do que foi medido, não uma pontuação de saúde), barras comparativas, jornada de consistência (sem classificação clínica nem competição), gráfico de evolução local (`localStorage`, apenas testes reais, com botão **Limpar histórico**), referência do estudo (queda ≤ 12 bpm associada ao dobro do risco de morte) e aviso de segurança.
 5. **Subir vídeo gravado** — alternativa ao modo ao vivo, para quem treina sem computador por perto (ver secção abaixo).
 
 ## Subir vídeo gravado
@@ -28,13 +28,13 @@ Grave o treino no celular (remo, esteira ou bike indoor) e analise-o depois no P
 
 1. **Grave:** filme o seu rosto durante o esforço moderado a forte e continue a filmar por 1 minuto parado, de frente para a câmera, depois de parar. O vídeo precisa de ter pelo menos 60 segundos de recuperação.
 2. **Aceite o consentimento** no ecrã inicial e escolha **"Aceito — subir vídeo gravado"**.
-3. **Escolha o vídeo** (mp4, mov, webm, mkv — ou use o vídeo de exemplo incluído em `videosTeste/exemplo-recuperacao-63s.mp4`, marcando `00:00 → 01:03`).
+3. **Escolha o vídeo** (mp4, mov, webm, mkv — ou use o vídeo de exemplo incluído em `videosTeste/exemplo-recuperacao-63s.mp4`, marcando `00:00 → 01:02`).
 4. **Marque a janela de recuperação:** defina **Início da recuperação** (quando parou o esforço) e **Fim da recuperação** (pelo menos 60 s depois).
 5. **Analise:** toque em **"Analisar recuperação selecionada"**. O app extrai o trecho selecionado e mede o pulso com o SmartSpectra SDK, mostrando o resultado (pico, pulso aos 60 s, queda em bpm e em %).
 
-**Como funciona por dentro:** quando `ffmpeg` e `ffprobe` estão disponíveis no sistema, o processo principal (`scripts/analyze-file.js`) detecta automaticamente a rotação do celular (`90°`/`270°`), enquadra o vídeo em `640×640` com margem (evitando erros de enquadramento em close-ups) e envia quadros RGBA a 30 fps diretamente ao SDK via `useCustomInput()` + `sendFrame()`, suportando `.mp4`, `.mov` (H.264/HEVC), `.webm` e `.mkv`. Se `ffmpeg` não estiver instalado, o app usa automaticamente o fallback `<canvas>.captureStream(30)` no renderer.
+**Como funciona por dentro:** quando `ffmpeg` e `ffprobe` estão disponíveis no sistema, o processo principal (`scripts/analyze-file.js`) detecta automaticamente a rotação do celular (`90°`/`270°`), enquadra o vídeo em `640×640` com margem (evitando erros de enquadramento em close-ups e no remo indoor) e envia quadros RGBA em ritmo exato de **30,00 fps** via `process.hrtime.bigint()` com timestamps Unix epoch em microssegundos diretamente ao SmartSpectra SDK (`useCustomInput()` + `sendFrame()`, `cardioMetrics`), suportando `.mp4`, `.mov` (H.264/HEVC), `.webm` e `.mkv`. Em seguida, `src/recovery-rppg.js` combina o `arterialPressureTrace` e as âncoras confiáveis de `pulseRate` do SmartSpectra com extração cromática POS/CHROM (imune a flicker de iluminação e ao pulso de keyframe H.264 de 1 Hz) e rastreamento espectral simétrico consciente de sub-harmónicos (`f/2`), removendo automaticamente segundos iniciais de desaceleração e segundos finais ao tocar no celular para encerrar a gravação. Se `ffmpeg` não estiver instalado, o app usa automaticamente o fallback `<canvas>.captureStream(30)` no renderer.
 
-**Limite honesto:** o SDK precisa de alguns segundos para estabilizar depois do corte, por isso o pico mostrado é o maior pulso medido nos 60 segundos — pode ficar um pouco abaixo do pico real no instante em que a pessoa parou. Se o SDK não conseguir medir o pulso no vídeo (rosto fora de enquadramento, luz fraca), o app avisa e não inventa um resultado. O vídeo fica só neste computador (URL local temporário) e não é enviado para lado nenhum.
+**Limite honesto e trava de qualidade:** o SmartSpectra SDK precisa confirmar rosto válido no vídeo e o sinal precisa atingir relação sinal-ruído mínima e consistência fisiológica. Se o vídeo tiver reflexo especular intenso de suor/luz direta, flicker forte de lâmpada ou movimento excessivo, o app **recusa exibir um resultado** em vez de apresentar números errados. O vídeo fica só neste computador e não é enviado para lado nenhum.
 
 **Só com liberação médica:** todo exercício aqui precisa de validação de um profissional médico — ver o aviso no ecrã de exercício e no FAQ.
 
@@ -87,9 +87,9 @@ Verifica a curva simulada, a sintaxe dos ficheiros, os scripts e a geração do 
 
 ## Consentimento e tratamento de dados (para a submissão DEV)
 
-- **O que é recolhido:** imagens da webcam (modo ao vivo) ou do vídeo gravado que o utilizador escolhe subir (modo upload), processadas localmente pelo SDK SmartSpectra para extrair pulso e HRV. Nada é gravado, enviado ou guardado. O vídeo subido fica apenas neste computador como URL local temporária e é descartado ao sair do ecrã.
-- **Perfil e "Meu contexto":** o perfil escolhido e as notas do utilizador ficam apenas no armazenamento local deste computador. Do ficheiro local associado guarda-se apenas o nome (e o tamanho, para referência); o conteúdo nunca é lido, analisado ou enviado.
-- **Consentimento:** a câmara só é pedida depois de o utilizador aceitar explicitamente no ecrã de consentimento. Pode parar a qualquer momento; ao fechar a app, todos os valores desaparecem.
+- **O que é recolhido:** imagens da webcam (modo ao vivo) ou do vídeo gravado que o utilizador escolhe subir (modo upload), processadas localmente pelo SDK SmartSpectra para extrair pulso, traço arterial e HRV. Nenhum vídeo ou imagem é gravado, enviado ou guardado. O vídeo subido fica apenas neste computador como URL local temporária e é descartado ao sair do ecrã.
+- **Armazenamento apenas local:** o perfil escolhido (`recuperacao:perfil`) e o resumo numérico dos testes reais concluídos (`recuperacao:historico`: pico, pulso aos 60 s, queda e data, para o gráfico de evolução) ficam guardados exclusivamente no `localStorage` deste computador — nunca são enviados a servidores externos e podem ser apagados a qualquer momento pelo botão **Limpar histórico**.
+- **Consentimento:** a câmara ou a análise de vídeo só começam depois de o utilizador aceitar explicitamente no ecrã de consentimento. Pode parar a qualquer momento.
 - **Finalidade:** apenas mostrar a recuperação da frequência cardíaca como informação educativa.
 - **O que NÃO faz:** não diagnostica, não trata, não decide sobre saúde, não monitoriza ninguém sem consentimento.
 - **Segurança:** o resultado deve ser interpretado com um cardiologista; nunca alterar nem parar medicação por conta própria.
@@ -113,8 +113,10 @@ Submissões até **27 de dezembro de 2026, 23h59 PST** (28 de dezembro, 04h59 BR
 main.js                 processo principal (janela, IPC, chave do .env)
 preload.js              ponte do SDK + ponte própria (contextBridge)
 index.html / styles.css interface em pt-BR
-src/renderer.js         lógica do fluxo e do SDK
+src/renderer.js         lógica do fluxo, UI e integração ao vivo do SDK
+src/recovery-rppg.js    fusão espectral SmartSpectra + POS/CHROM (JS puro)
 src/demo-pulse.js       simulador de pulso (modo SIMULAÇÃO)
+scripts/analyze-file.js pipeline nativo ffmpeg + SmartSpectra useCustomInput()
 scripts/smoke-test.js   teste de fumo headless
 ```
 

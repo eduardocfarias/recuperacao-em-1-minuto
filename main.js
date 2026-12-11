@@ -86,12 +86,12 @@ ipcMain.handle('recuperacao:analyze-video-file', async (_ev, opts) => {
         settled = true;
         cleanup();
         resolve({ fallback: true, reason: msg.reason });
-      } else if (msg.type === 'pulse' || msg.type === 'hint' || msg.type === 'error') {
+      } else if (msg.type === 'pulse' || msg.type === 'progress' || msg.type === 'hint' || msg.type === 'error') {
         sendProgress(msg);
       } else if (msg.type === 'done' && !settled) {
         settled = true;
         cleanup();
-        resolve({ ok: true, samples: msg.samples || [] });
+        resolve({ ok: true, samples: msg.samples || [], diagnostics: msg.diagnostics || null });
       }
     });
     child.on('exit', (code) => {

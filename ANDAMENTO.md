@@ -2,6 +2,10 @@
 
 Registro de atualizações entre agentes para manter o `main` sincronizado.
 
+## 2026-12-11 — Tradução completa do seletor de arquivo e hints do SDK (`pt`/`en`/`es`/`zh`)
+- **Seletor de arquivo traduzível (`index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`):** substituído o texto nativo fixo do SO no `<input type="file">` pelo botão `#btn-upload-pick` (`upload.pickBtn`) e rótulo `#upload-file-name` (`upload.noFile`), traduzindo corretamente em `pt`, `en`, `es` e `zh`.
+- **Mensagens do SmartSpectra SDK (`src/i18n.js`, `scripts/analyze-file.js`, `src/renderer.js`):** adicionada função `translateSdkHint(code, rawHint)` com traduções para todos os `ValidationCode` (`0..17`, incluindo `"Hold still and record."`), aplicada tanto no upload quanto na webcam ao vivo.
+
 ## 2026-12-11 — Vídeos demonstrativos lado a lado (Aparelho + Celular) com HUD instrutivo
 - **Vídeos editados (`midia/remo.mp4`, `midia/Esteira.mp4`, `midia/bike.mp4`):**
   - Sincronizados e compostos lado a lado os vídeos da vista geral do aparelho com os vídeos gravados pelo celular (`RemoCel`, `esteiraCel`, `bikeCel`), permitindo ver simultaneamente o posicionamento no aparelho e o enquadramento do rosto na câmera frontal.

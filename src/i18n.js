@@ -55,6 +55,24 @@ const STRINGS = {
     'upload.before': '<strong>Antes de subir o vídeo — leia com atenção:</strong><ul><li>O vídeo precisa ter pelo menos 60 segundos depois do ponto em que você saiu do treino forte e ficou parado na frente da câmera.</li><li>O rosto precisa estar enquadrado, com luz boa na frente. Se estiver fora do enquadramento ou com luz fraca, o app avisa e não inventa resultado.</li><li>O SDK leva alguns segundos para estabilizar depois do corte, por isso o pico medido pode ficar um pouco abaixo do pico real no instante da parada.</li><li>Grave um treino moderado a forte e fique parado 60 segundos na frente da câmera. Só faça com liberação médica.</li><li>O vídeo fica só neste computador e é descartado ao sair desta tela. O resultado é só informação, não diagnóstico.</li></ul>',
     'upload.warmup': '<strong>Aquecimento antes do treino:</strong> faça 3 a 5 minutos leves (percepção de esforço 2 a 3 de 0 a 10, consegue conversar normal) antes do esforço forte. Nunca comece direto no esforço forte sem aquecer. Zona 2 não serve para este teste — é leve demais e não sobe o pulso o suficiente.',
     'upload.fileLabel': 'Escolher vídeo (mp4, mov ou webm)',
+    'upload.pickBtn': 'Escolher arquivo',
+    'upload.noFile': 'Nenhum arquivo escolhido',
+    'sdk.hint.0': 'Fique parado e continue gravando.',
+    'sdk.hint.1': 'Rosto não encontrado. Posicione o rosto na câmera.',
+    'sdk.hint.2': 'Vários rostos detectados. Mantenha apenas uma pessoa.',
+    'sdk.hint.3': 'Centralize o rosto na câmera.',
+    'sdk.hint.4': 'Ajuste a distância do rosto para a câmera.',
+    'sdk.hint.5': 'Ambiente muito escuro. Melhore a iluminação frontal.',
+    'sdk.hint.6': 'Muita luz direta. Use iluminação mais difusa.',
+    'sdk.hint.7': 'Mostre um pouco mais dos ombros/peito no enquadramento.',
+    'sdk.hint.10': 'Ajustando a câmera…',
+    'sdk.hint.11': 'Taxa de quadros baixa. Feche aplicativos pesados.',
+    'sdk.hint.12': 'Movimento excessivo. Fique parado para a leitura.',
+    'sdk.hint.13': 'Rosto muito perto. Afaste-se um pouco da câmera.',
+    'sdk.hint.14': 'Rosto muito longe. Aproxime-se um pouco da câmera.',
+    'sdk.hint.15': 'Rosto muito alto. Abaixe um pouco a câmera.',
+    'sdk.hint.16': 'Rosto muito baixo. Suba um pouco a câmera.',
+    'sdk.hint.17': 'Olhe diretamente para a câmera.',
     'upload.cutHint': 'Marque o início e o fim da recuperação (quando parou o esforço e ficou parado de frente para a câmera). O intervalo precisa de ter pelo menos 60 segundos.',
     'upload.startLabel': 'Início da recuperação:',
     'upload.btnMarkStart': 'Marcar início da recuperação',
@@ -258,6 +276,24 @@ const STRINGS = {
     'upload.before': '<strong>Before uploading the video — please read:</strong><ul><li>The video must have at least 60 seconds after the moment you stepped off the vigorous workout and stood still in front of the camera.</li><li>Your face must be in frame, with good light in front of you. If it is out of frame or the light is weak, the app will warn you and will not make up a result.</li><li>The SDK needs a few seconds to stabilise after the cut, so the measured peak may sit slightly below the true peak at the moment you stopped.</li><li>Record a moderate to vigorous workout and stand still for 60 seconds in front of the camera. Only do this with medical clearance.</li><li>The video stays on this computer only and is discarded when you leave this screen. The result is information only, not a diagnosis.</li></ul>',
     'upload.warmup': '<strong>Warm up before the workout:</strong> 3 to 5 easy minutes (perceived exertion 2 to 3 out of 10, you can still talk normally) before the hard effort. Never jump straight into hard effort without warming up. Zone 2 does not work for this test — it is too light and does not raise your pulse enough.',
     'upload.fileLabel': 'Choose a video (mp4, mov or webm)',
+    'upload.pickBtn': 'Choose file',
+    'upload.noFile': 'No file chosen',
+    'sdk.hint.0': 'Hold still and record.',
+    'sdk.hint.1': 'No face found. Position your face in front of the camera.',
+    'sdk.hint.2': 'Multiple faces detected. Keep only one person in view.',
+    'sdk.hint.3': 'Center your face in the frame.',
+    'sdk.hint.4': 'Adjust your distance from the camera.',
+    'sdk.hint.5': 'Too dark. Improve your front lighting.',
+    'sdk.hint.6': 'Too bright. Use softer, diffuse lighting.',
+    'sdk.hint.7': 'Place more of the chest/shoulders in view.',
+    'sdk.hint.10': 'Camera tuning…',
+    'sdk.hint.11': 'Frame rate too low. Close heavy apps.',
+    'sdk.hint.12': 'Excessive motion. Hold still for measurement.',
+    'sdk.hint.13': 'Face too close. Move back slightly.',
+    'sdk.hint.14': 'Face too far. Move closer to the camera.',
+    'sdk.hint.15': 'Face too high. Lower the camera slightly.',
+    'sdk.hint.16': 'Face too low. Raise the camera slightly.',
+    'sdk.hint.17': 'Look straight at the camera.',
     'upload.cutHint': 'Mark the start and end of recovery (when you stopped exercising and stood facing the camera). The interval needs at least 60 seconds.',
     'upload.startLabel': 'Recovery start:',
     'upload.btnMarkStart': 'Mark recovery start',
@@ -462,6 +498,24 @@ STRINGS.es = {
   'upload.before': '<strong>Antes de subir el vídeo — lee con atención:</strong><ul><li>El vídeo debe tener al menos 60 segundos después del momento en que saliste del entrenamiento fuerte y te quedaste quieto frente a la cámara.</li><li>Tu rostro debe estar encuadrado, con buena luz de frente. Si está fuera de encuadre o con poca luz, la app te avisará y no inventará un resultado.</li><li>El SDK necesita unos segundos para estabilizarse después del corte, por eso el pico medido puede quedar un poco por debajo del pico real en el instante en que paraste.</li><li>Graba un entrenamiento moderado a fuerte y quédate quieto 60 segundos frente a la cámara. Solo hazlo con autorización médica.</li><li>El vídeo queda solo en este ordenador y se descarta al salir de esta pantalla. El resultado es solo información, no un diagnóstico.</li></ul>',
   'upload.warmup': '<strong>Calentamiento antes del entrenamiento:</strong> 3 a 5 minutos suaves (percepción del esfuerzo de 2 a 3 de 0 a 10, puedes conversar con normalidad) antes del esfuerzo fuerte. Nunca empieces directamente con el esfuerzo fuerte sin calentar. La Zona 2 no sirve para este test: es demasiado suave y no sube el pulso lo suficiente.',
   'upload.fileLabel': 'Elegir vídeo (mp4, mov o webm)',
+  'upload.pickBtn': 'Elegir archivo',
+  'upload.noFile': 'Ningún archivo seleccionado',
+  'sdk.hint.0': 'Quédate quieto y sigue grabando.',
+  'sdk.hint.1': 'Rostro no encontrado. Ubica tu rostro frente a la cámara.',
+  'sdk.hint.2': 'Se detectaron varios rostros. Mantén solo una persona.',
+  'sdk.hint.3': 'Centra tu rostro en la cámara.',
+  'sdk.hint.4': 'Ajusta la distancia del rostro a la cámara.',
+  'sdk.hint.5': 'Ambiente muy oscuro. Mejora la luz frontal.',
+  'sdk.hint.6': 'Mucha luz directa. Usa iluminación más difusa.',
+  'sdk.hint.7': 'Muestra un poco más del pecho y hombros en el encuadre.',
+  'sdk.hint.10': 'Ajustando la cámara…',
+  'sdk.hint.11': 'Tasa de fotogramas baja. Cierra aplicaciones pesadas.',
+  'sdk.hint.12': 'Movimiento excesivo. Quédate quieto para medir.',
+  'sdk.hint.13': 'Rostro muy cerca. Aléjate un poco de la cámara.',
+  'sdk.hint.14': 'Rostro muy lejos. Acércate un poco a la cámara.',
+  'sdk.hint.15': 'Rostro muy alto. Baja un poco la cámara.',
+  'sdk.hint.16': 'Rostro muy bajo. Sube un poco la cámara.',
+  'sdk.hint.17': 'Mira directamente a la cámara.',
   'upload.cutHint': 'Marca el inicio y el fin de la recuperación (cuando paraste y te quedaste frente a la cámara). El intervalo necesita al menos 60 segundos.',
   'upload.startLabel': 'Inicio de la recuperación:',
   'upload.btnMarkStart': 'Marcar inicio de recuperación',
@@ -665,6 +719,24 @@ STRINGS.zh = {
   'upload.before': '<strong>上传视频前——请仔细阅读：</strong><ul><li>视频在您结束高强度训练并面对摄像头静止站立的那一刻之后，至少还需要 60 秒。</li><li>您的面部必须在画面内，并且前方光线充足。如果超出画面或光线不足，应用会提醒您，不会编造结果。</li><li>SDK 在剪切点后需要几秒钟才能稳定，因此测得的峰值可能略低于您停止瞬间的真实峰值。</li><li>请录制中等至高强度的训练，并在摄像头前静止站立 60 秒。只有在医生许可的情况下才能进行。</li><li>视频仅保留在本电脑上，离开此页面后即被丢弃。结果仅供参考，不是诊断。</li></ul>',
   'upload.warmup': '<strong>训练前热身：</strong>在高强度运动之前，先轻松运动 3 到 5 分钟（主观用力程度为 2 到 3，0 到 10，您仍然可以正常交谈）。切勿不热身就直接进行高强度运动。2 区不适合这项测试——强度太低，无法让心率升得足够高。',
   'upload.fileLabel': '选择视频（mp4、mov 或 webm）',
+  'upload.pickBtn': '选择文件',
+  'upload.noFile': '未选择文件',
+  'sdk.hint.0': '保持静止并继续录制。',
+  'sdk.hint.1': '未检测到人脸，请将面部对准摄像头。',
+  'sdk.hint.2': '检测到多张人脸，请保持画面中只有一人。',
+  'sdk.hint.3': '请将面部居中。',
+  'sdk.hint.4': '请调整面部与摄像头的距离。',
+  'sdk.hint.5': '光线过暗，请增强正面照明。',
+  'sdk.hint.6': '光线过亮，请使用柔和的漫射光。',
+  'sdk.hint.7': '请在画面中露出更多肩部和胸部。',
+  'sdk.hint.10': '正在调节摄像头参数……',
+  'sdk.hint.11': '帧率过低，请关闭占用较高的程序。',
+  'sdk.hint.12': '晃动过大，请保持静止以便测量。',
+  'sdk.hint.13': '面部距离过近，请稍微后退。',
+  'sdk.hint.14': '面部距离过远，请稍微靠近摄像头。',
+  'sdk.hint.15': '面部位置过高，请稍微降低摄像头。',
+  'sdk.hint.16': '面部位置过低，请稍微抬高摄像头。',
+  'sdk.hint.17': '请正视摄像头。',
   'upload.cutHint': '标记恢复期的开始和结束（您停止运动并面向摄像头的时段）。所选区间至少需要 60 秒。',
   'upload.startLabel': '恢复开始：',
   'upload.btnMarkStart': '标记恢复开始',
@@ -862,4 +934,27 @@ function initLang() {
   return saved;
 }
 
-module.exports = { LANGS, STRINGS, LS_LANG, t, applyLang, initLang, getLang: () => currentLang, setLang: (l) => { applyLang(l); } };
+function translateSdkHint(code, rawHint) {
+  if (typeof code === 'number' && STRINGS.pt['sdk.hint.' + code]) {
+    return t('sdk.hint.' + code);
+  }
+  const s = String(rawHint || '').toLowerCase();
+  if (s.includes('hold still and record')) return t('sdk.hint.0');
+  if (s.includes('no face')) return t('sdk.hint.1');
+  if (s.includes('multiple face')) return t('sdk.hint.2');
+  if (s.includes('center')) return t('sdk.hint.3');
+  if (s.includes('too dark')) return t('sdk.hint.5');
+  if (s.includes('too bright')) return t('sdk.hint.6');
+  if (s.includes('chest')) return t('sdk.hint.7');
+  if (s.includes('tuning')) return t('sdk.hint.10');
+  if (s.includes('frame rate')) return t('sdk.hint.11');
+  if (s.includes('excessive motion') || s.includes('move less')) return t('sdk.hint.12');
+  if (s.includes('too close')) return t('sdk.hint.13');
+  if (s.includes('too far')) return t('sdk.hint.14');
+  if (s.includes('too high')) return t('sdk.hint.15');
+  if (s.includes('too low')) return t('sdk.hint.16');
+  if (s.includes('forward')) return t('sdk.hint.17');
+  return rawHint || '';
+}
+
+module.exports = { LANGS, STRINGS, LS_LANG, t, applyLang, initLang, translateSdkHint, getLang: () => currentLang, setLang: (l) => { applyLang(l); } };

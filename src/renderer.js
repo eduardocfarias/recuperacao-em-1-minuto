@@ -4,7 +4,7 @@
 // Modo SIMULAÇÃO: curva de pulso simulada (src/demo-pulse.js), sem chave nem câmara.
 const { makeDemoPulse } = require('./demo-pulse');
 const { PROFILES, dropPercent } = require('./profiles');
-const { t, applyLang, initLang } = require('./i18n');
+const { t, applyLang, initLang, translateSdkHint } = require('./i18n');
 const { extractFrameStats, fuseRecoveryPulse } = require('./recovery-rppg');
 
 // Perfil e notas ficam SÓ neste computador (localStorage). Nada é enviado.
@@ -212,8 +212,9 @@ async function startRealSdk() {
     }
     if (hrv) els.hrv.textContent = Math.round(hrv);
   });
-  sdk.on('validationStatus', (_code, _ts, hint) => {
-    if (hint) setStatus(hint);
+  sdk.on('validationStatus', (code, _ts, hint) => {
+    const msg = translateSdkHint(code, hint);
+    if (msg) setStatus(msg);
   });
   sdk.on('error', (_code, message) => {
     setStatus(t('sdkError') + message);
@@ -734,8 +735,9 @@ async function analyzeUpload() {
           if (pulseEl) pulseEl.textContent = ev.pulse;
         } else if (ev.type === 'progress') {
           if (bar) bar.style.width = Math.min(95, Math.max(10, ev.pct || 15)) + '%';
-        } else if (ev.type === 'hint' && ev.hint) {
-          setStatus(ev.hint);
+        } else if (ev.type === 'hint' && (ev.hint || typeof ev.code === 'number')) {
+          const msg = translateSdkHint(ev.code, ev.hint);
+          if (msg) setStatus(msg);
         } else if (ev.type === 'error' && ev.message) {
           showUploadError(t('sdkError') + ev.message);
         }
@@ -814,8 +816,9 @@ async function analyzeUpload() {
     uploadSamples.push({ t: rel, pulse: Math.round(pulse) });
     if (pulseEl) pulseEl.textContent = Math.round(pulse);
   });
-  uploadSdk.on('validationStatus', (_code, _ts, hint) => {
-    if (hint) setStatus(hint);
+  uploadSdk.on('validationStatus', (code, _ts, hint) => {
+    const msg = translateSdkHint(code, hint);
+    if (msg) setStatus(msg);
   });
   uploadSdk.on('error', (_code, message) => {
     stopUploadAnalysis();
@@ -873,6 +876,11 @@ function resetUpload() {
   if (analyze) analyze.disabled = true;
   const file = $('upload-file');
   if (file) file.value = '';
+  const fileNameEl = $('upload-file-name');
+  if (fileNameEl) {
+    fileNameEl.setAttribute('data-i18n', 'upload.noFile');
+    fileNameEl.textContent = t('upload.noFile');
+  }
   uploadFilePath = '';
   updateUploadSummary();
 }
@@ -1090,10 +1098,19 @@ window.addEventListener('DOMContentLoaded', () => {
   // ---- Upload de vídeo gravado: ficheiro, corte e análise ------------------
   uploadVideo = $('upload-preview');
   const uploadFileEl = $('upload-file');
+  const uploadPickBtn = $('btn-upload-pick');
+  if (uploadPickBtn && uploadFileEl) {
+    uploadPickBtn.addEventListener('click', () => uploadFileEl.click());
+  }
   if (uploadFileEl) {
     uploadFileEl.addEventListener('change', () => {
       const f = uploadFileEl.files && uploadFileEl.files[0];
       if (!f) return;
+      const fileNameEl = $('upload-file-name');
+      if (fileNameEl) {
+        fileNameEl.removeAttribute('data-i18n');
+        fileNameEl.textContent = f.name;
+      }
       stopUploadAnalysis();
       uploadFilePath = (window.recuperacao && typeof window.recuperacao.getFilePath === 'function')
         ? window.recuperacao.getFilePath(f)

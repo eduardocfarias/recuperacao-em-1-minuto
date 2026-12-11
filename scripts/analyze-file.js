@@ -153,7 +153,7 @@ function probeSize(path) {
   sdk.on('validationStatus', (code, _ts, hint) => {
     totalValidations += 1;
     if (code === 0) okValidations += 1;
-    if (hint) emit({ type: 'hint', hint });
+    if (hint || typeof code === 'number') emit({ type: 'hint', code, hint });
   });
   sdk.on('error', (_code, message) => {
     emit({ type: 'error', message: message || 'Erro desconhecido no SDK.' });

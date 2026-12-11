@@ -215,7 +215,11 @@
 
     <div class="upload-file-row">
       <label class="upload-label" for="upload-file" data-i18n="upload.fileLabel">Escolher vídeo (mp4, mov ou webm)</label>
-      <input type="file" id="upload-file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm">
+      <div class="upload-picker">
+        <button type="button" id="btn-upload-pick" class="secondary" data-i18n="upload.pickBtn">Escolher arquivo</button>
+        <span id="upload-file-name" class="upload-file-name" data-i18n="upload.noFile">Nenhum arquivo escolhido</span>
+        <input type="file" id="upload-file" class="sr-only-input" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm">
+      </div>
     </div>
     <div class="upload-preview-row">
       <video id="upload-preview" controls muted playsinline preload="metadata"></video>

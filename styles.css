@@ -251,7 +251,10 @@ button.secondary:hover { border-color: #0f172a; }
   border-radius: 10px; padding: 6px 12px;
 }
 .upload-label { display: inline-block; margin: 0; font-weight: 700; font-size: 13.5px; white-space: nowrap; }
-#upload-file { flex: 1; min-width: 220px; background: transparent; color: #0f172a; border: none; padding: 4px 0; font-size: 13.5px; }
+.upload-picker { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 240px; }
+#btn-upload-pick { min-height: 34px; padding: 6px 14px; font-size: 13.5px; white-space: nowrap; }
+.upload-file-name { font-size: 13.5px; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-only-input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
 .upload-preview-row {
   display: grid; grid-template-columns: minmax(220px, 280px) 1fr;
   gap: 14px; align-items: stretch; margin: 8px 0;

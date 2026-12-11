@@ -811,6 +811,19 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   on('btn-upload-back', 'click', resetAll);
 
+  const uploadHelpPanel = $('upload-help-panel');
+  const uploadHelpBtn = $('btn-upload-help');
+  function toggleUploadHelp(forceOpen) {
+    if (!uploadHelpPanel || !uploadHelpBtn) return;
+    const shouldOpen = typeof forceOpen === 'boolean'
+      ? forceOpen
+      : uploadHelpPanel.classList.contains('hidden');
+    uploadHelpPanel.classList.toggle('hidden', !shouldOpen);
+    uploadHelpBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+  }
+  on('btn-upload-help', 'click', () => toggleUploadHelp());
+  on('btn-upload-help-close', 'click', () => toggleUploadHelp(false));
+
   on('btn-stop-exercise', 'click', () => startRecovery());
   on('btn-restart', 'click', resetAll);
 

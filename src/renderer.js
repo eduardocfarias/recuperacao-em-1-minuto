@@ -291,6 +291,7 @@ let uploadSamples = [];      // { t, pulse } — t em segundos desde o corte
 let uploadSdk = null;
 let uploadInterval = null;
 let uploadPumpId = null;
+let uploadRafId = null;
 let uploadDemo = null;
 let uploadObjectUrl = null;
 
@@ -364,6 +365,7 @@ function setUploadCut(seconds) {
 function stopUploadAnalysis() {
   if (uploadInterval) { clearInterval(uploadInterval); uploadInterval = null; }
   if (uploadPumpId) { clearInterval(uploadPumpId); uploadPumpId = null; }
+  if (uploadRafId) { cancelAnimationFrame(uploadRafId); uploadRafId = null; }
   if (uploadSdk) {
     try { uploadSdk.stop(); } catch (e) { /* já parado */ }
     try { uploadSdk.destroy(); } catch (e) { /* ignorar */ }
@@ -459,13 +461,25 @@ async function analyzeUpload() {
   });
   try { await uploadVideo.play(); } catch (e) { /* reprodução bloqueada — segue na mesma */ }
 
-  const w = uploadVideo.videoWidth || 640;
-  const h = uploadVideo.videoHeight || 480;
+  const vw = uploadVideo.videoWidth || 640;
+  const vh = uploadVideo.videoHeight || 480;
+  // Reduz para no máximo 640 px no maior lado: vídeos 1080p/4K de celular
+  // ficam leves para copiar por IPC a 30 fps sem derrubar o frame rate do SDK.
+  const scale = Math.min(1, 640 / Math.max(vw, vh));
+  const w = Math.max(160, Math.round(vw * scale));
+  const h = Math.max(160, Math.round(vh * scale));
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { alpha: false });
   ctx.drawImage(uploadVideo, 0, 0, w, h);
+  const pumpFrame = () => {
+    if (!uploadVideo || uploadVideo.paused || uploadVideo.ended) return;
+    ctx.drawImage(uploadVideo, 0, 0, w, h);
+    uploadRafId = requestAnimationFrame(pumpFrame);
+  };
+  uploadRafId = requestAnimationFrame(pumpFrame);
+  // Backup caso rAF desacelere em janela em segundo plano
   uploadPumpId = setInterval(() => {
     if (uploadVideo && !uploadVideo.paused && !uploadVideo.ended) {
       ctx.drawImage(uploadVideo, 0, 0, w, h);
@@ -497,6 +511,8 @@ async function analyzeUpload() {
     if (hint) setStatus(hint);
   });
   uploadSdk.on('error', (_code, message) => {
+    stopUploadAnalysis();
+    phase = 'upload';
     showUploadError(t('sdkError') + message);
   });
   const stream = canvas.captureStream(30);

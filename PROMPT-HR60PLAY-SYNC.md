@@ -94,9 +94,9 @@
 - Atualizar o README (pt-BR e demais línguas, se o trecho existir nelas) com o novo fluxo:
   gravar no HR60Play → envio automático → análise no HR60 desktop → prévia no HR60Play.
   Não mencionar envio por e-mail: essa parte foi retirada do escopo.
-- Se algo não for possível (ex.: e-mail exigir plano pago, escuta em tempo real não
-  funcionar no Electron), escrever a limitação no `ANDAMENTO.md` e no README, com a
-  alternativa adotada, sem inventar comportamento.
+- Se algo não for possível (ex.: escuta em tempo real não funcionar no Electron),
+  escrever a limitação no `ANDAMENTO.md` e no README, com a alternativa adotada, sem
+  inventar comportamento.
 - Critério de pronto: gravar um treino no HR60Play, ver os arquivos em
   `treinos/<data-hora>/` no servidor, ver o HR60 desktop baixar e analisar sozinho,
   e ver a prévia pronta no HR60Play.

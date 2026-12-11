@@ -167,7 +167,6 @@ function probeSize(path) {
   const pump = setInterval(async () => {
     if (!sdkReady) return;
     if (queue.length > 0) {
-    if (queue.length > 0) {
       const frame = queue.shift();
       if (queue.length < 20) ff.stdout.resume();
       try {

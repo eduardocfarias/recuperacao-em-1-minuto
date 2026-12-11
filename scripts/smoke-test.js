@@ -71,7 +71,7 @@ check('pulso simulado cai na recuperação', end < last && drop > 5, 'queda=' + 
 check('queda simulada é plausível (10–45 bpm)', drop >= 10 && drop <= 45, 'queda=' + drop);
 
 // 2. Syntax check dos ficheiros Node.
-for (const f of ['main.js', 'preload.js', 'src/demo-pulse.js', 'src/profiles.js']) {
+for (const f of ['main.js', 'preload.js', 'src/demo-pulse.js', 'src/profiles.js', 'scripts/analyze-file.js']) {
   try {
     execSync('node --check ' + path.join(root, f), { stdio: 'pipe' });
     check('syntax OK: ' + f, true);

@@ -20,9 +20,8 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
 ### Deploy e limitações honestas
 - **Hosting (`https://hr60play.web.app`) e `/__/firebase/init.json`:** publicados e respondendo HTTP `200`.
 - **Firestore (`(default)` + `firestore.rules`):** habilitado, banco criado e regras publicadas com sucesso (`firebase deploy --only firestore:rules --project hr60play`).
-- **Pendente no Console do Firebase (ação única do dono da conta):**
-  1. Ativar provedor **E-mail/Senha** em Authentication (`https://console.firebase.google.com/project/hr60play/authentication/providers`).
-  2. Ativar o **Firebase Storage** em `https://console.firebase.google.com/project/hr60play/storage` (exige plano Blaze, gratuito dentro da cota de 5 GB) e rodar `firebase deploy --only storage --project hr60play`.
+- **Storage (`storage.rules`):** bucket criado no plano Blaze e regras compiladas e publicadas com sucesso (`firebase deploy --only storage --project hr60play`).
+- **Authentication:** requer apenas confirmar o provedor **E-mail/senha** ativo no Console (`https://console.firebase.google.com/project/hr60play/authentication/providers`) antes do primeiro login.
 - **Limitação do Electron:** usa polling REST a cada 30 s no processo principal em vez de `onSnapshot` gRPC para evitar dependências nativas extras; o HR60 desktop precisa estar aberto com chave real no `.env` (`DEMO_MODE=1` recusa publicar resultados simulados).
 
 ### Testes após as edições

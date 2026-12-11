@@ -43,6 +43,11 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
   - Resultado verificado em modo real: **49 amostras reais de pulso** emitidas pelo SDK SmartSpectra (pico `116 bpm`, final `65 bpm`).
 - **Documentação e vídeo de exemplo (`README.md`, `.gitignore`, `videosTeste/exemplo-recuperacao-63s.mp4`):** documentado o requisito recomendado de `ffmpeg`/`ffprobe` e o fluxo completo de rotação + `pad 640×640`; adicionado vídeo de exemplo compacto de 63 s (`~3 MB`) para testes públicos no GitHub, mantendo o arquivo bruto `VID_*.mp4` (`335 MB`) fora do Git via `.gitignore`.
 - **Tela de resultado (`index.html`):** removida a seção `Meu contexto` (notas e anexo de relatório médico) a pedido do Eduardo para manter o resultado limpo e focado apenas na medição e nos avisos educativos.
+- **HR60 Performance Card e Evolução (`index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`):**
+  - Tela de resultado transformada em **HR60 Recovery Performance Card** com barras comparativas (`Pulso máximo` vs `Pulso aos 60 s`), média pessoal e total de testes.
+  - **Jornada de consistência (sem classificação clínica/competição):** 5 níveis baseados em regularidade (`01. Explorador` → `05. Jornada de excelência`), barra de progresso e conquistas desbloqueáveis.
+  - **Gráfico de evolução (`#history-chart`):** histórico salvo apenas localmente (`localStorage` `recuperacao:historico`, somente medições reais, sem simulações) com botão `Limpar histórico` e aviso de condições semelhantes de teste.
+  - Traduções completas nos 4 idiomas (`pt`, `en`, `es`, `zh`).
 - **Testes:** `node --check scripts/analyze-file.js`, `npm run build:renderer` e `npm run smoke` passaram após as edições.
 
 ## 2026-12-10 — Nova seção "Sobre o desenvolvedor" no menu
@@ -64,6 +69,11 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
   - Resultado verificado em modo real: **49 amostras reais de pulso** emitidas pelo SDK SmartSpectra (pico `116 bpm`, final `65 bpm`).
 - **Documentação e vídeo de exemplo (`README.md`, `.gitignore`, `videosTeste/exemplo-recuperacao-63s.mp4`):** documentado o requisito recomendado de `ffmpeg`/`ffprobe` e o fluxo completo de rotação + `pad 640×640`; adicionado vídeo de exemplo compacto de 63 s (`~3 MB`) para testes públicos no GitHub, mantendo o arquivo bruto `VID_*.mp4` (`335 MB`) fora do Git via `.gitignore`.
 - **Tela de resultado (`index.html`):** removida a seção `Meu contexto` (notas e anexo de relatório médico) a pedido do Eduardo para manter o resultado limpo e focado apenas na medição e nos avisos educativos.
+- **HR60 Performance Card e Evolução (`index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`):**
+  - Tela de resultado transformada em **HR60 Recovery Performance Card** com barras comparativas (`Pulso máximo` vs `Pulso aos 60 s`), média pessoal e total de testes.
+  - **Jornada de consistência (sem classificação clínica/competição):** 5 níveis baseados em regularidade (`01. Explorador` → `05. Jornada de excelência`), barra de progresso e conquistas desbloqueáveis.
+  - **Gráfico de evolução (`#history-chart`):** histórico salvo apenas localmente (`localStorage` `recuperacao:historico`, somente medições reais, sem simulações) com botão `Limpar histórico` e aviso de condições semelhantes de teste.
+  - Traduções completas nos 4 idiomas (`pt`, `en`, `es`, `zh`).
 - **Testes:** `node --check scripts/analyze-file.js`, `npm run build:renderer` e `npm run smoke` passaram após as edições.
 
 ## 2026-12-10 — Tela inicial compacta em 2 colunas (sem scroll)
@@ -82,4 +92,9 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
   - Resultado verificado em modo real: **49 amostras reais de pulso** emitidas pelo SDK SmartSpectra (pico `116 bpm`, final `65 bpm`).
 - **Documentação e vídeo de exemplo (`README.md`, `.gitignore`, `videosTeste/exemplo-recuperacao-63s.mp4`):** documentado o requisito recomendado de `ffmpeg`/`ffprobe` e o fluxo completo de rotação + `pad 640×640`; adicionado vídeo de exemplo compacto de 63 s (`~3 MB`) para testes públicos no GitHub, mantendo o arquivo bruto `VID_*.mp4` (`335 MB`) fora do Git via `.gitignore`.
 - **Tela de resultado (`index.html`):** removida a seção `Meu contexto` (notas e anexo de relatório médico) a pedido do Eduardo para manter o resultado limpo e focado apenas na medição e nos avisos educativos.
+- **HR60 Performance Card e Evolução (`index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`):**
+  - Tela de resultado transformada em **HR60 Recovery Performance Card** com barras comparativas (`Pulso máximo` vs `Pulso aos 60 s`), média pessoal e total de testes.
+  - **Jornada de consistência (sem classificação clínica/competição):** 5 níveis baseados em regularidade (`01. Explorador` → `05. Jornada de excelência`), barra de progresso e conquistas desbloqueáveis.
+  - **Gráfico de evolução (`#history-chart`):** histórico salvo apenas localmente (`localStorage` `recuperacao:historico`, somente medições reais, sem simulações) com botão `Limpar histórico` e aviso de condições semelhantes de teste.
+  - Traduções completas nos 4 idiomas (`pt`, `en`, `es`, `zh`).
 - **Testes:** `node --check scripts/analyze-file.js`, `npm run build:renderer` e `npm run smoke` passaram após as edições.

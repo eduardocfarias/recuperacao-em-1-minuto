@@ -231,13 +231,81 @@
 
   <!-- 4. RESULTADO -->
   <section id="screen-result" class="screen hidden">
-    <h2 data-i18n="result.title">Resultado</h2>
-    <div class="results">
-      <div><span data-i18n="result.peak">Pulso máximo</span><strong id="result-peak">—</strong></div>
-      <div><span data-i18n="result.end">Pulso aos 60 s</span><strong id="result-end">—</strong></div>
-      <div><span data-i18n="result.drop">Queda no 1.º minuto</span><strong id="result-drop">—</strong></div>
-      <div><span data-i18n="result.dropPct">Queda em % do pulso máximo</span><strong id="result-drop-pct">—</strong></div>
+    <div class="screen-head">
+      <div>
+        <span class="perf-eyebrow" data-i18n="perf.eyebrow">HR60 RECOVERY PERFORMANCE</span>
+        <h2 data-i18n="result.title">Resultado</h2>
+      </div>
+      <div id="perf-level-pill" class="perf-level-pill">
+        <span id="perf-level-code">NÍVEL 01</span> · <strong id="perf-level-name">Explorador</strong>
+      </div>
     </div>
+
+    <div class="perf-card">
+      <div class="perf-bars">
+        <div class="perf-bar-row">
+          <div class="perf-bar-meta">
+            <span data-i18n="result.peak">Pulso máximo</span>
+            <strong id="result-peak">—</strong>
+          </div>
+          <div class="perf-track"><div id="perf-bar-peak" class="perf-fill peak" style="width: 100%"></div></div>
+        </div>
+        <div class="perf-bar-row">
+          <div class="perf-bar-meta">
+            <span data-i18n="result.end">Pulso aos 60 s</span>
+            <strong id="result-end">—</strong>
+          </div>
+          <div class="perf-track"><div id="perf-bar-end" class="perf-fill end" style="width: 70%"></div></div>
+        </div>
+      </div>
+
+      <div class="results">
+        <div><span data-i18n="result.drop">Queda no 1.º minuto</span><strong id="result-drop">—</strong></div>
+        <div><span data-i18n="result.dropPct">Queda em % do pulso máximo</span><strong id="result-drop-pct">—</strong></div>
+        <div><span data-i18n="perf.avgLabel">Sua média pessoal</span><strong id="perf-avg">—</strong></div>
+        <div><span data-i18n="perf.testsLabel">Testes registrados</span><strong id="perf-total-tests">0</strong></div>
+      </div>
+
+      <div class="journey-box">
+        <div class="journey-head">
+          <strong data-i18n="perf.journeyTitle">Sua jornada de consistência</strong>
+          <span id="perf-journey-count">0 / 1</span>
+        </div>
+        <div class="bar"><div id="perf-journey-bar"></div></div>
+        <p id="perf-journey-hint" class="hint"></p>
+        <div id="perf-badges" class="perf-badges"></div>
+      </div>
+
+      <details class="info-accordion compact-accordion">
+        <summary data-i18n="perf.levelsTitle">Jornada de níveis (consistência, sem competição)</summary>
+        <div class="accordion-body">
+          <ul id="perf-levels-list" class="levels-list">
+            <li data-level="1"><strong>01. Explorador</strong> — <span data-i18n="perf.lvl1Desc">Começou a monitorar sua recuperação.</span></li>
+            <li data-level="2"><strong>02. Em construção</strong> — <span data-i18n="perf.lvl2Desc">Está desenvolvendo regularidade (3+ testes).</span></li>
+            <li data-level="3"><strong>03. Em evolução</strong> — <span data-i18n="perf.lvl3Desc">Acompanha seus indicadores regularmente (5+ testes).</span></li>
+            <li data-level="4"><strong>04. Consistente</strong> — <span data-i18n="perf.lvl4Desc">Mantém uma rotina de acompanhamento (10+ testes).</span></li>
+            <li data-level="5"><strong>05. Jornada de excelência</strong> — <span data-i18n="perf.lvl5Desc">Compromisso de longo prazo com a evolução (20+ testes).</span></li>
+          </ul>
+        </div>
+      </details>
+    </div>
+
+    <div class="evolution-card">
+      <div class="evolution-head">
+        <div>
+          <h3 data-i18n="perf.evoTitle">Evolução da recuperação (HR60)</h3>
+          <p class="hint" data-i18n="perf.evoSub">Queda da frequência cardíaca em 60 segundos ao longo dos seus testes locais.</p>
+        </div>
+        <button id="btn-clear-history" type="button" class="secondary btn-back-flow" data-i18n="perf.clearHistory">Limpar histórico</button>
+      </div>
+      <canvas id="history-chart" width="880" height="190"></canvas>
+      <div class="evolution-stats">
+        <div><span data-i18n="perf.firstTest">Primeira avaliação</span><strong id="perf-first">—</strong></div>
+        <div><span data-i18n="perf.latestTest">Última avaliação</span><strong id="perf-latest">—</strong></div>
+      </div>
+      <p class="hint" data-i18n="perf.evoNote">Guardado apenas neste computador. Para comparar corretamente, mantenha condições semelhantes de esforço, postura e medição.</p>
+    </div>
+
     <p class="hint" data-i18n="result.pctHint">A percentagem é apenas a descrição aritmética do que foi medido (queda ÷ pulso máximo × 100). Não é uma pontuação de saúde.</p>
     <p id="result-reference" class="reference"></p>
     <p class="reference-source" data-i18n="result.refSource">Referência educativa: estudo da Cleveland Clinic, publicado no New England Journal of Medicine, com mais de 2.400 pessoas acompanhadas durante 6 anos — uma queda de 12 batimentos ou menos no primeiro minuto após o esforço foi associada ao dobro do risco de morte. Este valor é um dado de um estudo em população geral, não uma avaliação individual.</p>

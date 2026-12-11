@@ -12,6 +12,7 @@ const { t, applyLang, initLang } = require('./i18n');
 const LS_PROFILE = 'recuperacao:perfil';
 const LS_NOTES = 'recuperacao:contexto:notas';
 const LS_FILE = 'recuperacao:contexto:ficheiro';
+const LS_HISTORY = 'recuperacao:historico';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -246,6 +247,150 @@ async function startRecovery() {
   }, 1000);
 }
 
+// ---- HR60 Performance Card, Jornada & Histórico local ---------------------
+function loadHistory() {
+  try {
+    const raw = window.localStorage.getItem(LS_HISTORY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveHistory(list) {
+  try {
+    window.localStorage.setItem(LS_HISTORY, JSON.stringify(list.slice(-60)));
+  } catch (e) { /* ignorar */ }
+}
+
+function getJourneyLevel(count) {
+  if (count >= 20) return { level: 5, code: '05', nextTarget: 20 };
+  if (count >= 10) return { level: 4, code: '04', nextTarget: 20 };
+  if (count >= 5) return { level: 3, code: '03', nextTarget: 10 };
+  if (count >= 3) return { level: 2, code: '02', nextTarget: 5 };
+  return { level: 1, code: '01', nextTarget: 3 };
+}
+
+function drawHistoryChart(items) {
+  const hc = $('history-chart');
+  if (!hc || typeof hc.getContext !== 'function') return;
+  const ctx = hc.getContext('2d');
+  const w = hc.width;
+  const h = hc.height;
+  ctx.clearRect(0, 0, w, h);
+  if (!items.length) return;
+  const padL = 44;
+  const padR = 20;
+  const padT = 18;
+  const padB = 26;
+  const drops = items.map((x) => x.drop);
+  const maxVal = Math.max(36, Math.ceil(Math.max.apply(null, drops) / 10) * 10);
+  const minVal = Math.min(0, Math.floor(Math.min.apply(null, drops) / 10) * 10);
+  const span = Math.max(10, maxVal - minVal);
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = '#64748b';
+  ctx.font = '12px system-ui, sans-serif';
+  ctx.beginPath();
+  for (let i = 0; i <= 3; i += 1) {
+    const v = minVal + (span * i) / 3;
+    const py = h - padB - ((v - minVal) / span) * (h - padT - padB);
+    ctx.moveTo(padL, py);
+    ctx.lineTo(w - padR, py);
+    ctx.fillText(Math.round(v) + ' bpm', 4, py + 4);
+  }
+  ctx.stroke();
+
+  const innerW = w - padL - padR;
+  const stepX = items.length > 1 ? innerW / (items.length - 1) : 0;
+  ctx.strokeStyle = '#2563eb';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  items.forEach((it, idx) => {
+    const x = items.length > 1 ? padL + idx * stepX : padL + innerW / 2;
+    const y = h - padB - ((it.drop - minVal) / span) * (h - padT - padB);
+    if (idx === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  ctx.fillStyle = '#2563eb';
+  items.forEach((it, idx) => {
+    const x = items.length > 1 ? padL + idx * stepX : padL + innerW / 2;
+    const y = h - padB - ((it.drop - minVal) / span) * (h - padT - padB);
+    ctx.beginPath();
+    ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#64748b';
+    ctx.fillText('T' + (idx + 1), x - 8, h - 6);
+    ctx.fillStyle = '#2563eb';
+  });
+}
+
+function updatePerformanceCard(peak, last, drop, recordEntry) {
+  const barPeak = $('perf-bar-peak');
+  const barEnd = $('perf-bar-end');
+  if (barPeak) barPeak.style.width = peak > 0 ? '100%' : '0%';
+  if (barEnd) barEnd.style.width = peak > 0 ? Math.min(100, Math.max(8, (last / peak) * 100)) + '%' : '0%';
+
+  let hist = loadHistory();
+  if (recordEntry && !config.demoMode && peak > 0) {
+    hist.push({ peak, end: last, drop, at: Date.now() });
+    saveHistory(hist);
+  }
+  const displayList = hist.length ? hist : (peak > 0 ? [{ peak, end: last, drop, at: Date.now() }] : []);
+  const count = hist.length;
+  const lvl = getJourneyLevel(count);
+
+  const lvlCode = $('perf-level-code');
+  const lvlName = $('perf-level-name');
+  if (lvlCode) lvlCode.textContent = t('perf.levelPrefix') + ' ' + lvl.code;
+  if (lvlName) lvlName.textContent = t('perf.lvl' + lvl.level + 'Name');
+
+  document.querySelectorAll('#perf-levels-list li').forEach((li) => {
+    li.classList.toggle('current', Number(li.getAttribute('data-level')) === lvl.level);
+  });
+
+  const avgEl = $('perf-avg');
+  const totalEl = $('perf-total-tests');
+  const firstEl = $('perf-first');
+  const latestEl = $('perf-latest');
+  const avg = displayList.length
+    ? Math.round(displayList.reduce((acc, x) => acc + x.drop, 0) / displayList.length)
+    : 0;
+  if (avgEl) avgEl.textContent = displayList.length ? (avg >= 0 ? '−' : '+') + Math.abs(avg) + ' bpm' : '—';
+  if (totalEl) totalEl.textContent = String(count);
+  if (firstEl) firstEl.textContent = displayList.length ? displayList[0].drop + ' bpm' : '—';
+  if (latestEl) latestEl.textContent = displayList.length ? displayList[displayList.length - 1].drop + ' bpm' : '—';
+
+  const jCount = $('perf-journey-count');
+  const jBar = $('perf-journey-bar');
+  const jHint = $('perf-journey-hint');
+  if (jCount) jCount.textContent = count + ' / ' + lvl.nextTarget;
+  if (jBar) jBar.style.width = Math.min(100, (count / lvl.nextTarget) * 100) + '%';
+  if (jHint) {
+    const rem = Math.max(0, lvl.nextTarget - count);
+    jHint.textContent = count >= 20
+      ? t('perf.journeyMax')
+      : t('perf.journeyNext').replace('{rem}', String(rem));
+  }
+
+  const badgesEl = $('perf-badges');
+  if (badgesEl) {
+    const unlocked = [
+      { min: 1, icon: '🏅', key: 'perf.badge1' },
+      { min: 3, icon: '🔥', key: 'perf.badge3' },
+      { min: 5, icon: '⭐', key: 'perf.badge5' },
+      { min: 10, icon: '🏆', key: 'perf.badge10' },
+    ].filter((b) => count >= b.min);
+    badgesEl.innerHTML = unlocked
+      .map((b) => '<span class="perf-badge-chip">' + b.icon + ' ' + t(b.key) + '</span>')
+      .join('');
+  }
+  drawHistoryChart(displayList.slice(-12));
+}
+
 // Preenche o ecrã de resultado a partir de um pico e de um pulso final.
 // Partilhado pelo modo ao vivo e pelo upload de vídeo gravado.
 function fillResult(peak, last) {
@@ -261,6 +406,7 @@ function fillResult(peak, last) {
   els.resRef.textContent = drop <= 12
     ? t('result.refLow')
     : t('result.refHigh');
+  updatePerformanceCard(peak, last, drop, true);
   return drop;
 }
 
@@ -906,6 +1052,11 @@ window.addEventListener('DOMContentLoaded', () => {
 
   on('btn-stop-exercise', 'click', () => startRecovery());
   on('btn-restart', 'click', resetAll);
+  on('btn-clear-history', 'click', () => {
+    try { window.localStorage.removeItem(LS_HISTORY); } catch (e) { /* ignorar */ }
+    const last = recoveryEndPulse !== null ? recoveryEndPulse : peakPulse;
+    updatePerformanceCard(peakPulse, last, peakPulse - last, false);
+  });
 
   // 3. Config em segundo plano, com timeout (5 s) e fallback para simulação.
   getConfigSafe().then((cfg) => {

@@ -22,4 +22,14 @@ contextBridge.exposeInMainWorld('recuperacao', {
     ipcRenderer.on('recuperacao:upload-progress', handler);
     return () => ipcRenderer.removeListener('recuperacao:upload-progress', handler);
   },
+  cloudStatus: () => ipcRenderer.invoke('recuperacao:cloud-status'),
+  cloudSignIn: (creds) => ipcRenderer.invoke('recuperacao:cloud-signin', creds),
+  cloudSignUp: (creds) => ipcRenderer.invoke('recuperacao:cloud-signup', creds),
+  cloudSignOut: () => ipcRenderer.invoke('recuperacao:cloud-signout'),
+  cloudCheck: () => ipcRenderer.invoke('recuperacao:cloud-check'),
+  onCloudEvent: (cb) => {
+    const handler = (_ev, data) => cb(data);
+    ipcRenderer.on('recuperacao:cloud-event', handler);
+    return () => ipcRenderer.removeListener('recuperacao:cloud-event', handler);
+  },
 });

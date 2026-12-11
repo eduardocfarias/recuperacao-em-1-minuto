@@ -10,6 +10,12 @@
   const STRINGS = {
     pt: {
       'hp.companion': 'Companheiro móvel HR60',
+      'step.setup': 'Preparar',
+      'step.workout': 'Treino',
+      'step.recovery': '60 s',
+      'step.checkin': 'Sentiu',
+      'step.export': 'Enviar',
+      'setup.helpTitle': 'Segurança médica e limites dos sensores',
       'setup.title': 'Preparar sessão',
       'setup.subtitle': 'Acompanhe seu treino no celular, grave os 60 segundos de recuperação e exporte o pacote (.json + vídeo) para analisar no HR60.',
       'setup.medicalWarning': '<strong>Só faça com liberação médica:</strong> nunca inicie esforço moderado a forte sem autorização do seu médico. Se sentir dor no peito, falta de ar incomum, tontura ou palpitação, pare imediatamente. Nunca altere medicações por conta própria.',
@@ -86,9 +92,51 @@
       'sum.symptoms': 'Sintomas',
       'sum.video': 'Vídeo',
       'footer': 'HR60Play — apenas informação/educação, não é diagnóstico. A interpretação é com seu cardiologista.',
+      'cloud.accountTitle': 'Sincronização automática (Firebase)',
+      'cloud.loggedOut': 'Desconectado',
+      'cloud.loggedIn': 'Conectado',
+      'cloud.accountHint': 'Entre com sua conta para enviar o vídeo (.mp4) e o JSON direto ao HR60 desktop e receber a prévia aqui no celular.',
+      'cloud.emailPlaceholder': 'seu@email.com',
+      'cloud.passwordPlaceholder': 'Senha (mín. 6 caracteres)',
+      'cloud.btnSignIn': 'Entrar',
+      'cloud.btnSignUp': 'Criar conta',
+      'cloud.btnSignOut': 'Sair',
+      'cloud.btnRetryPending': 'Reenviar pendentes',
+      'cloud.pendingCount': '{n} treino(s) salvo(s) offline aguardando envio.',
+      'cloud.myWorkoutsTitle': 'Meus treinos na nuvem',
+      'cloud.myWorkoutsEmpty': 'Nenhum treino enviado ainda.',
+      'checkin.cloudConsent': '<strong>Envio automático para análise no HR60:</strong> autorizo enviar o vídeo do rosto e os dados desta sessão para minha conta privada no Firebase, para o meu HR60 desktop analisar e exibir a prévia aqui. Sem esta autorização, nada é enviado (você ainda pode baixar os arquivos).',
+      'cloud.syncCardTitle': 'Sincronização & prévia do HR60',
+      'cloud.stageUploaded': '1. Enviado',
+      'cloud.stageProcessing': '2. Analisando',
+      'cloud.stageDone': '3. Pronto',
+      'cloud.btnSendRetry': 'Enviar agora / Tentar novamente',
+      'cloud.previewTitle': 'Prévia do resultado (HR60)',
+      'cloud.prevPeak': 'Pulso máximo',
+      'cloud.prevEnd': 'Pulso aos 60 s',
+      'cloud.prevDrop': 'Queda em 1 min',
+      'cloud.prevBreathing': 'Respiração',
+      'cloud.notMeasured': 'não medido',
+      'cloud.btnOpenHr60': 'Ver resultado completo no HR60',
+      'cloud.openHr60Note': 'Resultado salvo e disponível na tela Resultado / Sincronização do seu app HR60 no computador.',
+      'cloud.msgUploading': 'Enviando vídeo e JSON para treinos/{id}… {pct}%',
+      'cloud.msgWaitingAnalysis': 'Enviado! Analisando no HR60 desktop, aguarde…',
+      'cloud.msgProcessing': 'HR60 desktop está analisando o seu vídeo, aguarde…',
+      'cloud.msgDone': 'Análise concluída pelo HR60.',
+      'cloud.msgFailed': 'Análise não concluída no HR60.',
+      'cloud.msgNoConsent': 'Envio automático desativado (sem consentimento de nuvem). Use os botões abaixo para baixar.',
+      'cloud.msgNoAccount': 'Entre na sua conta HR60Play (etapa 1) para ativar o envio automático. Seus arquivos continuam prontos abaixo.',
+      'cloud.msgNoVideo': 'Sem vídeo gravado nesta sessão — envie manualmente no HR60 ou baixe o .json abaixo.',
+      'cloud.msgRetryScheduled': 'Falha na conexão; os arquivos estão salvos no aparelho e tentaremos novamente em {s} s.',
     },
     en: {
       'hp.companion': 'HR60 Mobile Companion',
+      'step.setup': 'Prepare',
+      'step.workout': 'Workout',
+      'step.recovery': '60 s',
+      'step.checkin': 'Check-in',
+      'step.export': 'Send',
+      'setup.helpTitle': 'Medical safety & sensor limits',
       'setup.title': 'Prepare session',
       'setup.subtitle': 'Track your workout on your phone, record the 60-second recovery video, and export the bundle (.json + video) to analyze in HR60.',
       'setup.medicalWarning': '<strong>Only with medical clearance:</strong> never start moderate-to-vigorous exercise without your doctor\'s approval. If you feel chest pain, unusual shortness of breath, dizziness, or palpitations, stop immediately. Never change medications on your own.',
@@ -165,9 +213,51 @@
       'sum.symptoms': 'Symptoms',
       'sum.video': 'Video',
       'footer': 'HR60Play — information/education only, not a diagnosis. Interpret results with your cardiologist.',
+      'cloud.accountTitle': 'Automatic Sync (Firebase)',
+      'cloud.loggedOut': 'Signed out',
+      'cloud.loggedIn': 'Connected',
+      'cloud.accountHint': 'Sign in with your account to send the video and JSON straight to HR60 desktop and get the preview back on your phone.',
+      'cloud.emailPlaceholder': 'you@email.com',
+      'cloud.passwordPlaceholder': 'Password (min. 6 chars)',
+      'cloud.btnSignIn': 'Sign in',
+      'cloud.btnSignUp': 'Create account',
+      'cloud.btnSignOut': 'Sign out',
+      'cloud.btnRetryPending': 'Retry pending',
+      'cloud.pendingCount': '{n} offline workout(s) waiting to upload.',
+      'cloud.myWorkoutsTitle': 'My cloud workouts',
+      'cloud.myWorkoutsEmpty': 'No uploaded workouts yet.',
+      'checkin.cloudConsent': '<strong>Automatic upload for HR60 analysis:</strong> I authorize sending my face video and session data to my private Firebase account so my HR60 desktop app can analyze it and show the preview here. Without this consent, nothing is uploaded (you can still download the files).',
+      'cloud.syncCardTitle': 'HR60 Sync & Live Preview',
+      'cloud.stageUploaded': '1. Uploaded',
+      'cloud.stageProcessing': '2. Analyzing',
+      'cloud.stageDone': '3. Ready',
+      'cloud.btnSendRetry': 'Upload now / Retry',
+      'cloud.previewTitle': 'Result preview (HR60)',
+      'cloud.prevPeak': 'Peak pulse',
+      'cloud.prevEnd': 'Pulse at 60 s',
+      'cloud.prevDrop': '1-minute drop',
+      'cloud.prevBreathing': 'Breathing',
+      'cloud.notMeasured': 'not measured',
+      'cloud.btnOpenHr60': 'View full result in HR60',
+      'cloud.openHr60Note': 'Result saved and available in the Result / Sync screen of your desktop HR60 app.',
+      'cloud.msgUploading': 'Uploading video & JSON to treinos/{id}… {pct}%',
+      'cloud.msgWaitingAnalysis': 'Uploaded! Analyzing on HR60 desktop, please wait…',
+      'cloud.msgProcessing': 'HR60 desktop is analyzing your video, please wait…',
+      'cloud.msgDone': 'Analysis complete on HR60.',
+      'cloud.msgFailed': 'Analysis could not be completed on HR60.',
+      'cloud.msgNoConsent': 'Automatic upload off (no cloud consent). Use the buttons below to download.',
+      'cloud.msgNoAccount': 'Sign in to your HR60Play account (step 1) to enable auto-upload. Your files remain available below.',
+      'cloud.msgNoVideo': 'No video recorded in this session — upload manually in HR60 or download the .json below.',
+      'cloud.msgRetryScheduled': 'Connection failed; files remain safe on your device and will retry in {s} s.',
     },
     es: {
       'hp.companion': 'Compañero móvil HR60',
+      'step.setup': 'Preparar',
+      'step.workout': 'Entreno',
+      'step.recovery': '60 s',
+      'step.checkin': 'Sensación',
+      'step.export': 'Enviar',
+      'setup.helpTitle': 'Seguridad médica y límites de sensores',
       'setup.title': 'Preparar sesión',
       'setup.subtitle': 'Sigue tu entrenamiento en el móvil, graba los 60 segundos de recuperación y exporta el paquete (.json + vídeo) para analizar en HR60.',
       'setup.medicalWarning': '<strong>Solo con autorización médica:</strong> nunca inicies esfuerzo moderado a intenso sin permiso de tu médico. Si sientes dolor en el pecho, falta de aire inusual, mareo o palpitaciones, detente de inmediato. Nunca cambies medicación por tu cuenta.',
@@ -244,9 +334,51 @@
       'sum.symptoms': 'Síntomas',
       'sum.video': 'Vídeo',
       'footer': 'HR60Play — solo información/educación, no es diagnóstico. Interprétalo con tu cardiólogo.',
+      'cloud.accountTitle': 'Sincronización automática (Firebase)',
+      'cloud.loggedOut': 'Desconectado',
+      'cloud.loggedIn': 'Conectado',
+      'cloud.accountHint': 'Inicia sesión con tu cuenta para enviar el vídeo y el JSON directamente a HR60 desktop y recibir la vista previa en tu móvil.',
+      'cloud.emailPlaceholder': 'tu@correo.com',
+      'cloud.passwordPlaceholder': 'Contraseña (mín. 6 caracteres)',
+      'cloud.btnSignIn': 'Entrar',
+      'cloud.btnSignUp': 'Crear cuenta',
+      'cloud.btnSignOut': 'Cerrar sesión',
+      'cloud.btnRetryPending': 'Reenviar pendientes',
+      'cloud.pendingCount': '{n} entrenamiento(s) guardado(s) offline pendientes de envío.',
+      'cloud.myWorkoutsTitle': 'Mis entrenamientos en la nube',
+      'cloud.myWorkoutsEmpty': 'Aún no hay entrenamientos enviados.',
+      'checkin.cloudConsent': '<strong>Envío automático para análisis en HR60:</strong> autorizo enviar el vídeo del rostro y los datos de esta sesión a mi cuenta privada en Firebase para que mi app HR60 desktop los analice y muestre la vista previa aquí. Sin esta autorización, no se envía nada (aún puedes descargar los archivos).',
+      'cloud.syncCardTitle': 'Sincronización y vista previa HR60',
+      'cloud.stageUploaded': '1. Enviado',
+      'cloud.stageProcessing': '2. Analizando',
+      'cloud.stageDone': '3. Listo',
+      'cloud.btnSendRetry': 'Enviar ahora / Reintentar',
+      'cloud.previewTitle': 'Vista previa del resultado (HR60)',
+      'cloud.prevPeak': 'Pulso máximo',
+      'cloud.prevEnd': 'Pulso a los 60 s',
+      'cloud.prevDrop': 'Caída en 1 min',
+      'cloud.prevBreathing': 'Respiración',
+      'cloud.notMeasured': 'no medido',
+      'cloud.btnOpenHr60': 'Ver resultado completo en HR60',
+      'cloud.openHr60Note': 'Resultado guardado y disponible en la pantalla Resultado / Sincronización de tu app HR60 en el ordenador.',
+      'cloud.msgUploading': 'Enviando vídeo y JSON a treinos/{id}… {pct}%',
+      'cloud.msgWaitingAnalysis': '¡Enviado! Analizando en HR60 desktop, espera…',
+      'cloud.msgProcessing': 'HR60 desktop está analizando tu vídeo, espera…',
+      'cloud.msgDone': 'Análisis completado por HR60.',
+      'cloud.msgFailed': 'No se pudo completar el análisis en HR60.',
+      'cloud.msgNoConsent': 'Envío automático desactivado (sin consentimiento en la nube). Usa los botones de abajo para descargar.',
+      'cloud.msgNoAccount': 'Inicia sesión en tu cuenta HR60Play (paso 1) para activar el envío automático. Tus archivos siguen disponibles abajo.',
+      'cloud.msgNoVideo': 'Sin vídeo grabado en esta sesión — súbelo manualmente en HR60 o descarga el .json abajo.',
+      'cloud.msgRetryScheduled': 'Falló la conexión; los archivos siguen seguros en tu móvil y reintentaremos en {s} s.',
     },
     zh: {
       'hp.companion': 'HR60 手机伴侣',
+      'step.setup': '准备',
+      'step.workout': '训练',
+      'step.recovery': '60秒',
+      'step.checkin': '感受',
+      'step.export': '发送',
+      'setup.helpTitle': '医疗安全与传感器说明',
       'setup.title': '准备训练',
       'setup.subtitle': '用手机记录训练并拍摄 60 秒恢复视频，然后导出数据包（.json + 视频）在 HR60 中分析。',
       'setup.medicalWarning': '<strong>仅在获得医生许可后进行：</strong>未经医生同意切勿开始中高强度运动。若出现胸痛、异常呼吸困难、头晕或心悸请立即停止。切勿自行更改药物。',
@@ -323,6 +455,42 @@
       'sum.symptoms': '症状',
       'sum.video': '视频',
       'footer': 'HR60Play — 仅供参考和科普，不作诊断依据。请与您的心脏科医生共同解读。',
+      'cloud.accountTitle': '自动云同步（Firebase）',
+      'cloud.loggedOut': '未登录',
+      'cloud.loggedIn': '已连接',
+      'cloud.accountHint': '登录您的账号即可将视频与 JSON 直接传给电脑端 HR60，并在手机上查看实时结果预览。',
+      'cloud.emailPlaceholder': 'you@email.com',
+      'cloud.passwordPlaceholder': '密码（至少 6 位）',
+      'cloud.btnSignIn': '登录',
+      'cloud.btnSignUp': '注册',
+      'cloud.btnSignOut': '退出',
+      'cloud.btnRetryPending': '重传待发队列',
+      'cloud.pendingCount': '有 {n} 条离线记录等待上传。',
+      'cloud.myWorkoutsTitle': '云端训练记录',
+      'cloud.myWorkoutsEmpty': '暂无已上传记录。',
+      'checkin.cloudConsent': '<strong>自动上传至 HR60 分析：</strong>我授权将包含人脸的视频和本次训练数据上传至我本人的 Firebase 私有账号，由我的电脑端 HR60 分析并在此显示预览。未勾选则绝不上传（您仍可本地下载文件）。',
+      'cloud.syncCardTitle': 'HR60 同步与结果预览',
+      'cloud.stageUploaded': '1. 已上传',
+      'cloud.stageProcessing': '2. 分析中',
+      'cloud.stageDone': '3. 已完成',
+      'cloud.btnSendRetry': '立即发送 / 重试',
+      'cloud.previewTitle': '结果预览（HR60）',
+      'cloud.prevPeak': '峰值心率',
+      'cloud.prevEnd': '60 秒心率',
+      'cloud.prevDrop': '1 分钟下降',
+      'cloud.prevBreathing': '呼吸频率',
+      'cloud.notMeasured': '未测得',
+      'cloud.btnOpenHr60': '在 HR60 中查看完整结果',
+      'cloud.openHr60Note': '结果已保存至电脑端 HR60 应用的“结果 / 云同步”页面。',
+      'cloud.msgUploading': '正在上传视频与 JSON 至 treinos/{id}… {pct}%',
+      'cloud.msgWaitingAnalysis': '已上传！电脑端 HR60 正在分析，请稍候…',
+      'cloud.msgProcessing': '电脑端 HR60 正在分析您的视频，请稍候…',
+      'cloud.msgDone': 'HR60 已完成分析。',
+      'cloud.msgFailed': 'HR60 未能完成分析。',
+      'cloud.msgNoConsent': '未开启自动上传（未授权云端上传）。请使用下方按钮手动下载。',
+      'cloud.msgNoAccount': '请先在第 1 步登录您的 HR60Play 账号以启用自动上传；文件仍可从下方下载。',
+      'cloud.msgNoVideo': '本次未录制视频 — 请在 HR60 手动上传或下载下方 .json。',
+      'cloud.msgRetryScheduled': '网络异常；文件已安全保留在本机，将在 {s} 秒后自动重试。',
     },
   };
 
@@ -358,6 +526,8 @@
     });
     const sel = $('hp-lang-select');
     if (sel) sel.value = lang;
+    const pill = $('hp-current-step-pill');
+    if (pill) pill.textContent = t('step.' + currentStep);
     refreshStatusText();
     if (currentStep === 'export' && generatedSession) renderExportSummary();
   }
@@ -428,8 +598,22 @@
   let recRemainingSec = REC_TARGET_SEC;
   let recordedBlob = null;
   let recordedFileName = null;
+  function formatSessionId(date) {
+    const d = date instanceof Date ? date : new Date(date);
+    const pad = (n) => String(Math.max(0, Math.trunc(n))).padStart(2, '0');
+    return (
+      d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+      '_' + pad(d.getHours()) + '-' + pad(d.getMinutes()) + '-' + pad(d.getSeconds())
+    );
+  }
+
   let rpeValue = null;
   let generatedSession = null;
+  let currentSessionId = null;
+  let currentVideoExt = 'mp4';
+  let unsubscribeDoc = null;
+  let retryTimerId = null;
+  let retryAttempt = 0;
 
   function showStep(step) {
     currentStep = step;
@@ -442,6 +626,8 @@
       li.classList.toggle('active', i === idx);
       li.classList.toggle('done', i < idx);
     });
+    const pill = $('hp-current-step-pill');
+    if (pill) pill.textContent = t('step.' + step);
     window.scrollTo(0, 0);
   }
 
@@ -731,10 +917,13 @@
     recordedBlob = null;
     recordedFileName = null;
     const mime = pickRecorderMime();
-    const opts = mime ? { mimeType: mime } : undefined;
-    mediaRecorder = opts ? new MediaRecorder(camStream, opts) : new MediaRecorder(camStream);
+    const opts = mime
+      ? { mimeType: mime, videoBitsPerSecond: 2500000 }
+      : { videoBitsPerSecond: 2500000 };
+    mediaRecorder = new MediaRecorder(camStream, opts);
     const chosenType = mediaRecorder.mimeType || mime || 'video/webm';
     const ext = chosenType.includes('mp4') ? 'mp4' : 'webm';
+    currentVideoExt = ext;
     const stamp = formatLocalIso(new Date()).replace(/[:+]/g, '-').slice(0, 19);
 
     mediaRecorder.ondataavailable = (ev) => {
@@ -902,6 +1091,17 @@
       langSel.addEventListener('change', () => applyLang(langSel.value));
     }
 
+    const helpPanel = $('hp-help-panel');
+    const helpBtn = $('btn-hp-help');
+    function toggleHelp(forceOpen) {
+      if (!helpPanel || !helpBtn) return;
+      const open = typeof forceOpen === 'boolean' ? forceOpen : helpPanel.classList.contains('hidden');
+      helpPanel.classList.toggle('hidden', !open);
+      helpBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    if (helpBtn) helpBtn.addEventListener('click', () => toggleHelp());
+    if ($('btn-hp-help-close')) $('btn-hp-help-close').addEventListener('click', () => toggleHelp(false));
+
     $('hp-btn-start').addEventListener('click', async () => {
       const consent = $('hp-consent-check');
       const err = $('hp-setup-error');
@@ -1005,8 +1205,13 @@
     $('hp-btn-generate').addEventListener('click', () => {
       releaseWakeLock();
       generatedSession = buildFinalSessionObject();
+      currentSessionId = formatSessionId(endedAtDate || new Date());
+      retryAttempt = 0;
+      if (retryTimerId) { clearTimeout(retryTimerId); retryTimerId = null; }
+      if (unsubscribeDoc) { try { unsubscribeDoc(); } catch (_) {} unsubscribeDoc = null; }
       renderExportSummary();
       showStep('export');
+      handleExportCloudSync();
     });
 
     $('hp-btn-dl-json').addEventListener('click', () => {
@@ -1062,10 +1267,279 @@
       if ($('hp-humidity')) $('hp-humidity').value = '';
       if ($('hp-redflag-alert')) $('hp-redflag-alert').classList.add('hidden');
       if ($('hp-export-feedback')) $('hp-export-feedback').classList.add('hidden');
+      if (unsubscribeDoc) { try { unsubscribeDoc(); } catch (_) {} unsubscribeDoc = null; }
+      if (retryTimerId) { clearTimeout(retryTimerId); retryTimerId = null; }
       generatedSession = null;
+      currentSessionId = null;
       recordedBlob = null;
       recordedFileName = null;
       showStep('setup');
+    });
+
+    // ---- Sincronização Firebase + Fila Offline + Prévia ao Vivo ----------
+    function updateCloudAuthUi(user) {
+      const badge = $('hp-cloud-badge');
+      const outBox = $('hp-cloud-logged-out');
+      const inBox = $('hp-cloud-logged-in');
+      const uEmail = $('hp-auth-user-email');
+      const signedIn = Boolean(user && user.uid);
+      if (badge) {
+        badge.classList.toggle('ok', signedIn);
+        badge.textContent = t(signedIn ? 'cloud.loggedIn' : 'cloud.loggedOut');
+      }
+      if (outBox) outBox.classList.toggle('hidden', signedIn);
+      if (inBox) inBox.classList.toggle('hidden', !signedIn);
+      if (uEmail) uEmail.textContent = signedIn ? (user.email || user.uid) : '—';
+      if (signedIn) refreshMyCloudWorkouts();
+    }
+
+    async function refreshMyCloudWorkouts() {
+      const cloud = window.HR60PlayCloud;
+      if (!cloud) return;
+      const pend = await cloud.listPending();
+      const pendBox = $('hp-pending-box');
+      const pendTxt = $('hp-pending-text');
+      if (pendBox && pendTxt) {
+        pendBox.classList.toggle('hidden', !pend.length);
+        if (pend.length) pendTxt.textContent = t('cloud.pendingCount').replace('{n}', String(pend.length));
+      }
+      if (!cloud.getUser()) return;
+      try {
+        const items = await cloud.listMyTreinos();
+        const ul = $('hp-my-treinos-list');
+        if (!ul) return;
+        while (ul.firstChild) ul.removeChild(ul.firstChild);
+        if (!items.length) {
+          const li = document.createElement('li');
+          li.textContent = t('cloud.myWorkoutsEmpty');
+          ul.appendChild(li);
+          return;
+        }
+        for (const tr of items.slice(0, 8)) {
+          const li = document.createElement('li');
+          const left = document.createElement('span');
+          left.textContent = (tr.id || tr.sessionId) + ' · ' + (tr.activity ? t('activity.' + tr.activity) : '');
+          const right = document.createElement('strong');
+          if (tr.status === 'done' && tr.result) {
+            right.textContent = tr.result.peak + '→' + tr.result.end + ' bpm';
+          } else {
+            right.textContent = t('cloud.stage' + (tr.status === 'processing' ? 'Processing' : (tr.status === 'done' ? 'Done' : 'Uploaded')));
+          }
+          li.appendChild(left);
+          li.appendChild(right);
+          ul.appendChild(li);
+        }
+      } catch (_) {}
+    }
+
+    function applyCloudStageUi(docData) {
+      const st = docData && docData.status ? docData.status : 'uploaded';
+      const pill = $('hp-cloud-stage-pill');
+      const msgEl = $('hp-cloud-status-msg');
+      const errEl = $('hp-cloud-error-msg');
+      const prevBox = $('hp-preview-box');
+      if (errEl) errEl.classList.add('hidden');
+      document.querySelectorAll('#hp-stage-steps span').forEach((sp) => {
+        const s = sp.getAttribute('data-stage');
+        sp.classList.remove('active', 'done');
+        if (st === 'uploaded') {
+          if (s === 'uploaded') sp.classList.add('done');
+          if (s === 'processing') sp.classList.add('active');
+        } else if (st === 'processing') {
+          if (s === 'uploaded') sp.classList.add('done');
+          if (s === 'processing') sp.classList.add('active');
+        } else if (st === 'done') {
+          sp.classList.add('done');
+        }
+      });
+      if (pill) {
+        pill.classList.toggle('ok', st === 'done');
+        pill.classList.toggle('warn', st === 'failed' || st === 'processing');
+        pill.textContent = st === 'done' ? t('cloud.stageDone')
+          : (st === 'processing' ? t('cloud.stageProcessing')
+            : (st === 'failed' ? '!' : t('cloud.stageUploaded')));
+      }
+      if (st === 'uploaded' && msgEl) msgEl.textContent = t('cloud.msgWaitingAnalysis');
+      if (st === 'processing' && msgEl) msgEl.textContent = t('cloud.msgProcessing');
+      if (st === 'failed') {
+        if (msgEl) msgEl.textContent = t('cloud.msgFailed');
+        if (errEl) {
+          errEl.textContent = docData.errorReason || t('cloud.msgFailed');
+          errEl.classList.remove('hidden');
+        }
+      }
+      if (st === 'done' && docData.result) {
+        if (msgEl) msgEl.textContent = t('cloud.msgDone');
+        const r = docData.result;
+        const sign = (r.drop || 0) >= 0 ? '−' : '+';
+        const pctStr = Number.isFinite(r.dropPct) ? String(r.dropPct).replace('.', ',') : '0,0';
+        if ($('hp-prev-peak')) $('hp-prev-peak').textContent = r.peak + ' bpm';
+        if ($('hp-prev-end')) $('hp-prev-end').textContent = r.end + ' bpm';
+        if ($('hp-prev-drop')) $('hp-prev-drop').textContent = sign + Math.abs(r.drop || 0) + ' bpm (' + sign + pctStr + '%)';
+        if ($('hp-prev-breathing')) {
+          if (r.breathing && Number.isFinite(r.breathing.peak) && Number.isFinite(r.breathing.end)) {
+            const bSign = r.breathing.drop >= 0 ? '−' : '+';
+            $('hp-prev-breathing').textContent =
+              String(r.breathing.peak).replace('.', ',') + ' → ' +
+              String(r.breathing.end).replace('.', ',') + ' (' +
+              bSign + String(Math.abs(r.breathing.drop)).replace('.', ',') + ')';
+          } else {
+            $('hp-prev-breathing').textContent = t('cloud.notMeasured');
+          }
+        }
+        if ($('hp-prev-summary-text')) $('hp-prev-summary-text').textContent = r.summaryText || '';
+        if (prevBox) prevBox.classList.remove('hidden');
+      }
+    }
+
+    async function runCloudUpload(payload) {
+      const cloud = window.HR60PlayCloud;
+      if (!cloud || !cloud.getUser()) return false;
+      const bar = $('hp-upload-bar');
+      const msgEl = $('hp-cloud-status-msg');
+      const errEl = $('hp-cloud-error-msg');
+      const retryBtn = $('hp-btn-cloud-send');
+      if (errEl) errEl.classList.add('hidden');
+      if (retryBtn) retryBtn.classList.add('hidden');
+      try {
+        await cloud.uploadTreino({
+          ...payload,
+          onProgress: (pct) => {
+            if (bar) bar.style.width = pct + '%';
+            if (msgEl) {
+              msgEl.textContent = t('cloud.msgUploading')
+                .replace('{id}', payload.sessionId)
+                .replace('{pct}', String(pct));
+            }
+          },
+        });
+        if (bar) bar.style.width = '100%';
+        applyCloudStageUi({ status: 'uploaded' });
+        if (unsubscribeDoc) { try { unsubscribeDoc(); } catch (_) {} }
+        unsubscribeDoc = cloud.subscribeTreino(payload.sessionId, (docData) => {
+          applyCloudStageUi(docData);
+        });
+        refreshMyCloudWorkouts();
+        return true;
+      } catch (e) {
+        retryAttempt += 1;
+        const delays = [5, 15, 30];
+        const waitSec = delays[Math.min(delays.length - 1, retryAttempt - 1)];
+        if (errEl) {
+          errEl.textContent = t('cloud.msgRetryScheduled').replace('{s}', String(waitSec));
+          errEl.classList.remove('hidden');
+        }
+        if (retryBtn) retryBtn.classList.remove('hidden');
+        if (retryTimerId) clearTimeout(retryTimerId);
+        retryTimerId = setTimeout(() => { runCloudUpload(payload); }, waitSec * 1000);
+        return false;
+      }
+    }
+
+    async function handleExportCloudSync() {
+      const cloud = window.HR60PlayCloud;
+      const consent = $('hp-cloud-consent') && $('hp-cloud-consent').checked;
+      const msgEl = $('hp-cloud-status-msg');
+      const errEl = $('hp-cloud-error-msg');
+      const retryBtn = $('hp-btn-cloud-send');
+      const prevBox = $('hp-preview-box');
+      const bar = $('hp-upload-bar');
+      if (errEl) errEl.classList.add('hidden');
+      if (prevBox) prevBox.classList.add('hidden');
+      if (bar) bar.style.width = '0%';
+      if ($('hp-open-hr60-note')) $('hp-open-hr60-note').classList.add('hidden');
+      if (!consent) {
+        if (msgEl) msgEl.textContent = t('cloud.msgNoConsent');
+        if (retryBtn) retryBtn.classList.add('hidden');
+        return;
+      }
+      if (!recordedBlob) {
+        if (msgEl) msgEl.textContent = t('cloud.msgNoVideo');
+        if (retryBtn) retryBtn.classList.add('hidden');
+        return;
+      }
+      const payload = {
+        sessionId: currentSessionId,
+        session: generatedSession,
+        videoBlob: recordedBlob,
+        videoExt: currentVideoExt,
+      };
+      if (cloud) await cloud.savePending(payload);
+      if (!cloud || !cloud.getUser()) {
+        if (msgEl) msgEl.textContent = t('cloud.msgNoAccount');
+        if (retryBtn) retryBtn.classList.remove('hidden');
+        return;
+      }
+      await runCloudUpload(payload);
+    }
+
+    function wireCloudUi() {
+      const cloud = window.HR60PlayCloud;
+      if (!cloud) return;
+      cloud.onAuth((u) => updateCloudAuthUi(u));
+    }
+    if (window.HR60PlayCloud) wireCloudUi();
+    else window.addEventListener('hr60play-cloud-ready', wireCloudUi, { once: true });
+
+    $('hp-btn-signin').addEventListener('click', async () => {
+      const cloud = window.HR60PlayCloud;
+      const errEl = $('hp-auth-error');
+      if (errEl) errEl.classList.add('hidden');
+      if (!cloud) return;
+      try {
+        await cloud.signIn($('hp-auth-email').value, $('hp-auth-password').value);
+      } catch (e) {
+        if (errEl) { errEl.textContent = e && e.message ? e.message : 'Auth error'; errEl.classList.remove('hidden'); }
+      }
+    });
+    $('hp-btn-signup').addEventListener('click', async () => {
+      const cloud = window.HR60PlayCloud;
+      const errEl = $('hp-auth-error');
+      if (errEl) errEl.classList.add('hidden');
+      if (!cloud) return;
+      try {
+        await cloud.signUp($('hp-auth-email').value, $('hp-auth-password').value);
+      } catch (e) {
+        if (errEl) { errEl.textContent = e && e.message ? e.message : 'Auth error'; errEl.classList.remove('hidden'); }
+      }
+    });
+    $('hp-btn-signout').addEventListener('click', async () => {
+      if (window.HR60PlayCloud) await window.HR60PlayCloud.signOut();
+    });
+    $('hp-btn-cloud-send').addEventListener('click', () => {
+      if (generatedSession && recordedBlob && currentSessionId) {
+        retryAttempt = 0;
+        runCloudUpload({
+          sessionId: currentSessionId,
+          session: generatedSession,
+          videoBlob: recordedBlob,
+          videoExt: currentVideoExt,
+        });
+      }
+    });
+    $('hp-btn-retry-pending').addEventListener('click', async () => {
+      const cloud = window.HR60PlayCloud;
+      if (!cloud || !cloud.getUser()) return;
+      const items = await cloud.listPending();
+      for (const p of items) {
+        try { await cloud.uploadTreino(p); } catch (_) {}
+      }
+      refreshMyCloudWorkouts();
+    });
+    $('hp-btn-open-hr60').addEventListener('click', () => {
+      if ($('hp-open-hr60-note')) $('hp-open-hr60-note').classList.remove('hidden');
+    });
+    window.addEventListener('online', async () => {
+      const cloud = window.HR60PlayCloud;
+      if (!cloud || !cloud.getUser()) return;
+      const items = await cloud.listPending();
+      for (const p of items) {
+        if (currentSessionId && p.sessionId === currentSessionId) {
+          runCloudUpload(p);
+        } else {
+          try { await cloud.uploadTreino(p); } catch (_) {}
+        }
+      }
     });
   });
 })();

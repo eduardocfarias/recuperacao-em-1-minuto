@@ -48,6 +48,10 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
   - **Jornada de consistência (sem classificação clínica/competição):** 5 níveis baseados em regularidade (`01. Explorador` → `05. Jornada de excelência`), barra de progresso e conquistas desbloqueáveis.
   - **Gráfico de evolução (`#history-chart`):** histórico salvo apenas localmente (`localStorage` `recuperacao:historico`, somente medições reais, sem simulações) com botão `Limpar histórico` e aviso de condições semelhantes de teste.
   - Traduções completas nos 4 idiomas (`pt`, `en`, `es`, `zh`).
+- **Trava de qualidade e consistência (`scripts/analyze-file.js`, `src/renderer.js`, `src/i18n.js`):**
+  - Removido o fallback silencioso para amostras com `conf < 40` (`stable: false`).
+  - Corrigido o bug que descartava `res.samples` quando tinha menos pontos que `uploadSamples` não filtrados.
+  - Adicionada verificação de consistência (`isSignalConsistent`, mediana dos 3 últimos pontos confiáveis e trava para quedas irreais `> 45 bpm` / `> 40%` ou pulso final `< 48 bpm`): se houver oscilação forte ou leitura instável, o app recusa exibir o resultado e pede para refazer o teste (`upload.errUnstable`), sem gravar no histórico.
 - **Testes:** `node --check scripts/analyze-file.js`, `npm run build:renderer` e `npm run smoke` passaram após as edições.
 
 ## 2026-12-10 — Nova seção "Sobre o desenvolvedor" no menu
@@ -74,6 +78,10 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
   - **Jornada de consistência (sem classificação clínica/competição):** 5 níveis baseados em regularidade (`01. Explorador` → `05. Jornada de excelência`), barra de progresso e conquistas desbloqueáveis.
   - **Gráfico de evolução (`#history-chart`):** histórico salvo apenas localmente (`localStorage` `recuperacao:historico`, somente medições reais, sem simulações) com botão `Limpar histórico` e aviso de condições semelhantes de teste.
   - Traduções completas nos 4 idiomas (`pt`, `en`, `es`, `zh`).
+- **Trava de qualidade e consistência (`scripts/analyze-file.js`, `src/renderer.js`, `src/i18n.js`):**
+  - Removido o fallback silencioso para amostras com `conf < 40` (`stable: false`).
+  - Corrigido o bug que descartava `res.samples` quando tinha menos pontos que `uploadSamples` não filtrados.
+  - Adicionada verificação de consistência (`isSignalConsistent`, mediana dos 3 últimos pontos confiáveis e trava para quedas irreais `> 45 bpm` / `> 40%` ou pulso final `< 48 bpm`): se houver oscilação forte ou leitura instável, o app recusa exibir o resultado e pede para refazer o teste (`upload.errUnstable`), sem gravar no histórico.
 - **Testes:** `node --check scripts/analyze-file.js`, `npm run build:renderer` e `npm run smoke` passaram após as edições.
 
 ## 2026-12-10 — Tela inicial compacta em 2 colunas (sem scroll)
@@ -97,4 +105,8 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
   - **Jornada de consistência (sem classificação clínica/competição):** 5 níveis baseados em regularidade (`01. Explorador` → `05. Jornada de excelência`), barra de progresso e conquistas desbloqueáveis.
   - **Gráfico de evolução (`#history-chart`):** histórico salvo apenas localmente (`localStorage` `recuperacao:historico`, somente medições reais, sem simulações) com botão `Limpar histórico` e aviso de condições semelhantes de teste.
   - Traduções completas nos 4 idiomas (`pt`, `en`, `es`, `zh`).
+- **Trava de qualidade e consistência (`scripts/analyze-file.js`, `src/renderer.js`, `src/i18n.js`):**
+  - Removido o fallback silencioso para amostras com `conf < 40` (`stable: false`).
+  - Corrigido o bug que descartava `res.samples` quando tinha menos pontos que `uploadSamples` não filtrados.
+  - Adicionada verificação de consistência (`isSignalConsistent`, mediana dos 3 últimos pontos confiáveis e trava para quedas irreais `> 45 bpm` / `> 40%` ou pulso final `< 48 bpm`): se houver oscilação forte ou leitura instável, o app recusa exibir o resultado e pede para refazer o teste (`upload.errUnstable`), sem gravar no histórico.
 - **Testes:** `node --check scripts/analyze-file.js`, `npm run build:renderer` e `npm run smoke` passaram após as edições.

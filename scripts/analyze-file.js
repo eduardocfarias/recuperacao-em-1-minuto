@@ -102,9 +102,9 @@ function probeSize(path) {
       const isReliable = Boolean(p.stable) || (typeof p.confidence === 'number' && p.confidence >= 40);
       const item = { t: tSec, pulse: rounded, reliable: isReliable };
       samples.push(item);
-      if (isReliable) reliableSamples.push(item);
-      if (isReliable || reliableSamples.length === 0) {
-        emit({ type: 'pulse', t: tSec, pulse: rounded, reliable: isReliable });
+      if (isReliable) {
+        reliableSamples.push(item);
+        emit({ type: 'pulse', t: tSec, pulse: rounded, reliable: true });
       }
     }
   }
@@ -173,8 +173,9 @@ function probeSize(path) {
       await new Promise((r) => setTimeout(r, 3000));
       try { await sdk.stopAsync(); } catch (e) { /* já parado */ }
       try { sdk.destroy(); } catch (e) { /* ignorar */ }
-      const finalSamples = reliableSamples.length >= 5 ? reliableSamples : samples;
-      emit({ type: 'done', samples: finalSamples });
+      // Nunca cair para leituras instáveis (conf < 40): se não houver pontos
+      // confiáveis suficientes, devolve lista vazia para a UI recusar o resultado.
+      emit({ type: 'done', samples: reliableSamples });
       process.exit(0);
     }
   }, 33);

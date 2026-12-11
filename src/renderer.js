@@ -535,6 +535,23 @@ function showUploadError(msg) {
   }
 }
 
+function medianOf(nums) {
+  if (!nums.length) return 0;
+  const sorted = nums.slice().sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+}
+
+function isSignalConsistent(list) {
+  if (!list || list.length < 5) return false;
+  let jumps = 0;
+  for (let i = 1; i < list.length; i += 1) {
+    if (Math.abs(list[i].pulse - list[i - 1].pulse) > 20) jumps += 1;
+  }
+  if (jumps / (list.length - 1) > 0.25) return false;
+  return true;
+}
+
 function finishUpload() {
   stopUploadAnalysis();
   const bar = $('upload-bar');
@@ -545,8 +562,19 @@ function finishUpload() {
     phase = 'upload';
     return;
   }
+  if (!isSignalConsistent(uploadSamples)) {
+    showUploadError(t('upload.errUnstable'));
+    phase = 'upload';
+    return;
+  }
   const peak = Math.max.apply(null, uploadSamples.map((s) => s.pulse));
-  const last = uploadSamples[uploadSamples.length - 1].pulse;
+  const last = medianOf(uploadSamples.slice(-3).map((s) => s.pulse));
+  const drop = peak - last;
+  if (last < 48 || drop > 45 || (peak > 0 && (drop / peak) > 0.40)) {
+    showUploadError(t('upload.errUnstable'));
+    phase = 'upload';
+    return;
+  }
   // Reutiliza o gráfico e o ecrã de resultado do modo ao vivo.
   samples = uploadSamples.map((s) => ({ t: s.t, pulse: s.pulse }));
   peakPulse = peak;
@@ -625,7 +653,8 @@ async function analyzeUpload() {
     });
     if (uploadUnsubscribe) { try { uploadUnsubscribe(); } catch (e) { /* ignorar */ } uploadUnsubscribe = null; }
     if (!res || !res.fallback) {
-      if (res && Array.isArray(res.samples) && res.samples.length > uploadSamples.length) {
+      // Usa estritamente os pontos confiáveis devolvidos pelo processo principal.
+      if (res && Array.isArray(res.samples)) {
         uploadSamples = res.samples;
       }
       finishUpload();

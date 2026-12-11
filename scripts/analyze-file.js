@@ -122,6 +122,12 @@ function probeSize(path) {
     emit({ type: 'error', message: message || 'Erro desconhecido no SDK.' });
   });
 
+  let sdkReady = false;
+  sdk.on('processingStatus', (st) => {
+    if (st === 3) sdkReady = true;
+  });
+  setTimeout(() => { sdkReady = true; }, 5000);
+
   sdk.useCustomInput();
   sdk.start();
 
@@ -159,6 +165,8 @@ function probeSize(path) {
   ff.on('close', () => { ffClosed = true; });
 
   const pump = setInterval(async () => {
+    if (!sdkReady) return;
+    if (queue.length > 0) {
     if (queue.length > 0) {
       const frame = queue.shift();
       if (queue.length < 20) ff.stdout.resume();

@@ -90,9 +90,14 @@ function show(screen) {
 }
 
 // Indicador de passos (1 Consentimento → 2 Treino → 3 Recuperação → 4 Resultado).
-const STEP_FOR_PHASE = { consent: 0, exercise: 1, upload: 1, 'upload-analyzing': 1, recovery: 2, result: 3 };
+const STEP_FOR_PHASE = { consent: 0, exercise: 1, upload: 1, 'upload-analyzing': 2, recovery: 2, result: 3 };
 function updateSteps() {
   const idx = STEP_FOR_PHASE[phase] !== undefined ? STEP_FOR_PHASE[phase] : 0;
+  const isUploadFlow = phase === 'upload' || phase === 'upload-analyzing' || Boolean(uploadObjectUrl);
+  const step2 = typeof document.querySelector === 'function' ? document.querySelector('.steps li:nth-child(2) [data-i18n]') : null;
+  const step3 = typeof document.querySelector === 'function' ? document.querySelector('.steps li:nth-child(3) [data-i18n]') : null;
+  if (step2) step2.textContent = t(isUploadFlow ? 'steps.2Upload' : 'steps.2');
+  if (step3) step3.textContent = t(isUploadFlow ? 'steps.3Upload' : 'steps.3');
   document.querySelectorAll('.steps li').forEach((li, i) => {
     li.classList.toggle('active', i === idx);
     li.classList.toggle('done', i < idx);
@@ -560,11 +565,13 @@ function finishUpload() {
     // Sem sinal suficiente: não inventar um resultado.
     showUploadError(t('upload.errNoSignal'));
     phase = 'upload';
+    updateSteps();
     return;
   }
   if (!isSignalConsistent(uploadSamples)) {
     showUploadError(t('upload.errUnstable'));
     phase = 'upload';
+    updateSteps();
     return;
   }
   const peak = Math.max.apply(null, uploadSamples.map((s) => s.pulse));
@@ -573,6 +580,7 @@ function finishUpload() {
   if (last < 48 || drop > 45 || (peak > 0 && (drop / peak) > 0.40)) {
     showUploadError(t('upload.errUnstable'));
     phase = 'upload';
+    updateSteps();
     return;
   }
   // Reutiliza o gráfico e o ecrã de resultado do modo ao vivo.
@@ -602,6 +610,7 @@ async function analyzeUpload() {
   }
   uploadSamples = [];
   phase = 'upload-analyzing';
+  updateSteps();
   const totalWindow = Math.max(60, windowSec);
   setStatus(t('upload.statusRecovery'));
   const pulseEl = $('upload-pulse-value');

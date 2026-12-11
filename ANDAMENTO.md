@@ -28,8 +28,8 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
 2. Gravar os vídeos de demonstração (GoPro + celular nos 60 s de recuperação + upload no app com OBS para remo, esteira e bike).
 3. Revisar e publicar o post no DEV (`DEV-POST-DRAFT.md`, tag `#presagechallenge`) até 27/12/2026 23:59 PST (28/12 04:59 BRT).
 
-## 2026-12-10 — Marcadores de início e fim do treino no upload de vídeo
-- **Upload (`#screen-upload`):** adicionados `#upload-start-range`, `#upload-start-time` e `#btn-upload-mark-start` ao lado do marcador de fim do treino (`#upload-cut-range`), além do painel ao lado do vídeo (`.upload-cut-summary`) mostrando em tempo real segundos de treino, segundos disponíveis após o corte (com alerta se `< 60 s`), total analisado e total cortado fora.
+## 2026-12-10 — Marcadores de início e fim da recuperação no upload de vídeo
+- **Upload (`#screen-upload`):** marcadores ajustados para **Início da recuperação** (`#upload-start-range`) e **Fim da recuperação** (`#upload-cut-range`), validando que o intervalo selecionado (`fim - início`) tenha pelo menos 60 s. Ao marcar o início da recuperação, o fim é ajustado automaticamente para `+60 s` (até o fim do vídeo). Painel ao lado do vídeo mostra janela de recuperação, intervalo `Início → Fim`, total analisado e total cortado fora.
 - **Análise (`src/renderer.js`):** o vídeo agora é analisado desde o início do treino até 60 s após o fim do treino, permitindo que o SDK estabilize durante o esforço para capturar o pico real e depois acompanhe os 60 s de recuperação.
 - **Idiomas:** chaves `upload.startLabel`, `upload.btnMarkStart`, `upload.statusExercise`, `upload.statusRecovery` adicionadas nos 4 idiomas (`pt`, `en`, `es`, `zh`).
 - **Ajuda `?` no upload:** instruções de gravação, aviso médico, aquecimento e checklist movidos para o painel `#upload-help-panel` aberto pelo botão `?` (`#btn-upload-help`) ao lado do título, deixando o seletor de vídeo, marcadores e botão de análise logo no topo sem scroll.

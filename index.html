@@ -189,26 +189,26 @@
     <div class="upload-preview-row">
       <video id="upload-preview" controls muted playsinline preload="metadata"></video>
       <div class="upload-cut-summary" id="upload-cut-summary">
-        <div><span data-i18n="upload.summaryWorkout">Treino selecionado</span><strong id="upload-summary-workout">0 s</strong></div>
-        <div><span data-i18n="upload.summaryAfter">Disponível após o corte</span><strong id="upload-summary-after">0 s</strong></div>
-        <div><span data-i18n="upload.summaryAnalyzed">Total analisado (treino + 60 s)</span><strong id="upload-summary-analyzed">0 s</strong></div>
+        <div><span data-i18n="upload.summaryWorkout">Janela de recuperação</span><strong id="upload-summary-workout">0 s</strong></div>
+        <div><span data-i18n="upload.summaryAfter">Início → Fim</span><strong id="upload-summary-after">00:00 → 00:00</strong></div>
+        <div><span data-i18n="upload.summaryAnalyzed">Total analisado</span><strong id="upload-summary-analyzed">0 s</strong></div>
         <div><span data-i18n="upload.summaryCut">Total cortado fora</span><strong id="upload-summary-cut">0 s</strong></div>
       </div>
     </div>
-    <p class="hint" data-i18n="upload.cutHint">Marque quando o treino começa e quando você para e fica de frente para a câmera. O vídeo precisa de ter pelo menos 60 segundos após o fim do treino.</p>
+    <p class="hint" data-i18n="upload.cutHint">Marque o início e o fim da recuperação (quando parou o esforço e ficou parado de frente para a câmera). O intervalo precisa de ter pelo menos 60 segundos.</p>
     <div class="upload-markers">
       <div class="upload-marker-box">
-        <p class="timer"><span data-i18n="upload.startLabel">Início do treino:</span> <strong id="upload-start-time">00:00</strong></p>
+        <p class="timer"><span data-i18n="upload.startLabel">Início da recuperação:</span> <strong id="upload-start-time">00:00</strong></p>
         <input type="range" id="upload-start-range" min="0" max="0" step="0.1" value="0" disabled>
-        <button id="btn-upload-mark-start" class="secondary" data-i18n="upload.btnMarkStart" disabled>Marcar início do treino</button>
+        <button id="btn-upload-mark-start" class="secondary" data-i18n="upload.btnMarkStart" disabled>Marcar início da recuperação</button>
       </div>
       <div class="upload-marker-box">
-        <p class="timer"><span data-i18n="upload.cutLabel">Parou o treino (início dos 60 s):</span> <strong id="upload-cut-time">00:00</strong> / <span id="upload-duration">00:00</span></p>
+        <p class="timer"><span data-i18n="upload.cutLabel">Fim da recuperação:</span> <strong id="upload-cut-time">00:00</strong> / <span id="upload-duration">00:00</span></p>
         <input type="range" id="upload-cut-range" min="0" max="0" step="0.1" value="0" disabled>
-        <button id="btn-upload-mark" class="primary" data-i18n="upload.btnMark" disabled>Marcar aqui a parada (início dos 60 s)</button>
+        <button id="btn-upload-mark" class="primary" data-i18n="upload.btnMark" disabled>Marcar fim da recuperação</button>
       </div>
     </div>
-    <button id="btn-upload-analyze" class="primary" data-i18n="upload.btnAnalyze" disabled>Analisar treino + 60 s de recuperação</button>
+    <button id="btn-upload-analyze" class="primary" data-i18n="upload.btnAnalyze" disabled>Analisar recuperação selecionada</button>
     <p id="upload-inline-error" class="inline-error hidden" role="alert"></p>
     <div class="pulse-box">
       <div class="pulse-number"><span id="upload-pulse-value">—</span><small>bpm</small></div>

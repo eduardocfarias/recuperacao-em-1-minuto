@@ -305,29 +305,27 @@ function updateUploadSummary() {
   const errEl = $('upload-inline-error');
   if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
   if (!uploadDuration) {
-    if (wEl) wEl.textContent = '0 s';
-    if (aEl) { aEl.textContent = '0 s'; aEl.classList.remove('warn'); }
+    if (wEl) { wEl.textContent = '0 s'; wEl.classList.remove('warn'); }
+    if (aEl) aEl.textContent = '00:00 → 00:00';
     if (anEl) anEl.textContent = '0 s';
     if (cEl) cEl.textContent = '0 s';
     return;
   }
-  const workoutSec = Math.max(0, Math.round(uploadCut - uploadStart));
-  const afterSec = Math.max(0, Math.round(uploadDuration - uploadCut));
-  const analyzedSec = Math.max(0, Math.round(Math.min(uploadDuration, uploadCut + 60) - uploadStart));
-  const cutTotalSec = Math.max(0, Math.round(uploadDuration) - analyzedSec);
-  if (wEl) wEl.textContent = workoutSec + ' s';
-  if (aEl) {
-    aEl.textContent = afterSec + ' s' + (afterSec < 60 ? ' (< 60 s)' : '');
-    aEl.classList.toggle('warn', afterSec < 60);
+  const windowSec = Math.max(0, Math.round(uploadCut - uploadStart));
+  const cutTotalSec = Math.max(0, Math.round(uploadDuration) - windowSec);
+  if (wEl) {
+    wEl.textContent = windowSec + ' s' + (windowSec < 60 ? ' (< 60 s)' : '');
+    wEl.classList.toggle('warn', windowSec < 60);
   }
-  if (anEl) anEl.textContent = analyzedSec + ' s';
+  if (aEl) aEl.textContent = fmtClockUpload(uploadStart) + ' → ' + fmtClockUpload(uploadCut);
+  if (anEl) anEl.textContent = windowSec + ' s';
   if (cEl) cEl.textContent = cutTotalSec + ' s';
 }
 
 function setUploadStart(seconds) {
   uploadStart = Math.max(0, Math.min(uploadDuration || 0, seconds));
-  if (uploadStart > uploadCut) {
-    uploadCut = uploadStart;
+  if (uploadCut < uploadStart + 60 && uploadDuration > 0) {
+    uploadCut = Math.min(uploadDuration, uploadStart + 60);
     const cutRange = $('upload-cut-range');
     if (cutRange) cutRange.value = String(uploadCut);
     const cutLabel = $('upload-cut-time');
@@ -407,21 +405,21 @@ async function analyzeUpload() {
   if (!uploadVideo || !uploadDuration) return;
   const errEl = $('upload-inline-error');
   if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
-  if (uploadCut + 60 > uploadDuration + 0.5) {
-    const rest = Math.max(0, Math.round(uploadDuration - uploadCut));
-    const maxCut = fmtClockUpload(Math.max(0, Math.floor(uploadDuration - 60)));
+  const windowSec = uploadCut - uploadStart;
+  if (windowSec + 0.5 < 60) {
+    const minEnd = fmtClockUpload(Math.min(uploadDuration, Math.ceil(uploadStart + 60)));
     const msg = t('upload.errShortDetail')
+      .replace('{start}', fmtClockUpload(uploadStart))
       .replace('{cut}', fmtClockUpload(uploadCut))
-      .replace('{dur}', fmtClockUpload(uploadDuration))
-      .replace('{rest}', String(rest))
-      .replace('{maxCut}', maxCut);
+      .replace('{len}', String(Math.max(0, Math.round(windowSec))))
+      .replace('{minEnd}', minEnd);
     showUploadError(msg);
     return;
   }
   uploadSamples = [];
   phase = 'upload-analyzing';
-  const totalWindow = Math.max(60, (uploadCut - uploadStart) + 60);
-  setStatus(uploadCut > uploadStart ? t('upload.statusExercise') : t('upload.statusAnalyzing'));
+  const totalWindow = Math.max(60, windowSec);
+  setStatus(t('upload.statusRecovery'));
   const pulseEl = $('upload-pulse-value');
   const bar = $('upload-bar');
   if (pulseEl) pulseEl.textContent = '—';
@@ -430,23 +428,14 @@ async function analyzeUpload() {
   if (config.demoMode) {
     // SIMULAÇÃO: curva plausível — sobe até ao pico e cai na recuperação.
     uploadDemo = makeDemoPulse();
-    let switchedToRecovery = false;
-    if (uploadCut <= uploadStart) {
-      for (let i = 0; i < 45; i++) uploadDemo.tick();
-      uploadDemo.startRecovery();
-      switchedToRecovery = true;
-    }
+    for (let i = 0; i < 45; i++) uploadDemo.tick();
+    uploadDemo.startRecovery();
     uploadVideo.currentTime = uploadStart;
     try { await uploadVideo.play(); } catch (e) { /* reprodução bloqueada — segue na mesma */ }
     uploadInterval = setInterval(() => {
       const now = uploadVideo.currentTime;
       const rel = now - uploadStart;
-      if (!switchedToRecovery && now >= uploadCut) {
-        uploadDemo.startRecovery();
-        switchedToRecovery = true;
-        setStatus(t('upload.statusRecovery'));
-      }
-      if (now >= uploadCut + 60 || uploadVideo.ended) { finishUpload(); return; }
+      if (now >= uploadCut || uploadVideo.ended) { finishUpload(); return; }
       const { pulse } = uploadDemo.tick();
       uploadSamples.push({ t: rel, pulse });
       if (pulseEl) pulseEl.textContent = pulse;
@@ -484,16 +473,11 @@ async function analyzeUpload() {
   await uploadSdk.start();
   uploadVideo.currentTime = uploadStart;
   try { await uploadVideo.play(); } catch (e) { /* reprodução bloqueada — segue na mesma */ }
-  let inRecovery = false;
   uploadInterval = setInterval(() => {
     const now = uploadVideo.currentTime;
     const rel = now - uploadStart;
-    if (!inRecovery && now >= uploadCut) {
-      inRecovery = true;
-      setStatus(t('upload.statusRecovery'));
-    }
     if (bar) bar.style.width = Math.min(100, Math.max(0, rel / totalWindow) * 100) + '%';
-    if (now >= uploadCut + 60 || uploadVideo.ended) finishUpload();
+    if (now >= uploadCut || uploadVideo.ended) finishUpload();
   }, 500);
 }
 

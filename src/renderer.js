@@ -297,6 +297,31 @@ function fmtClockUpload(totalSeconds) {
   return fmtClock(Math.max(0, Math.floor(totalSeconds)));
 }
 
+function updateUploadSummary() {
+  const wEl = $('upload-summary-workout');
+  const aEl = $('upload-summary-after');
+  const anEl = $('upload-summary-analyzed');
+  const cEl = $('upload-summary-cut');
+  if (!uploadDuration) {
+    if (wEl) wEl.textContent = '0 s';
+    if (aEl) { aEl.textContent = '0 s'; aEl.classList.remove('warn'); }
+    if (anEl) anEl.textContent = '0 s';
+    if (cEl) cEl.textContent = '0 s';
+    return;
+  }
+  const workoutSec = Math.max(0, Math.round(uploadCut - uploadStart));
+  const afterSec = Math.max(0, Math.round(uploadDuration - uploadCut));
+  const analyzedSec = Math.max(0, Math.round(Math.min(uploadDuration, uploadCut + 60) - uploadStart));
+  const cutTotalSec = Math.max(0, Math.round(uploadDuration) - analyzedSec);
+  if (wEl) wEl.textContent = workoutSec + ' s';
+  if (aEl) {
+    aEl.textContent = afterSec + ' s' + (afterSec < 60 ? ' (< 60 s)' : '');
+    aEl.classList.toggle('warn', afterSec < 60);
+  }
+  if (anEl) anEl.textContent = analyzedSec + ' s';
+  if (cEl) cEl.textContent = cutTotalSec + ' s';
+}
+
 function setUploadStart(seconds) {
   uploadStart = Math.max(0, Math.min(uploadDuration || 0, seconds));
   if (uploadStart > uploadCut) {
@@ -313,6 +338,7 @@ function setUploadStart(seconds) {
   if (uploadVideo && Number.isFinite(uploadVideo.duration)) {
     uploadVideo.currentTime = uploadStart;
   }
+  updateUploadSummary();
 }
 
 function setUploadCut(seconds) {
@@ -331,6 +357,7 @@ function setUploadCut(seconds) {
   if (uploadVideo && Number.isFinite(uploadVideo.duration)) {
     uploadVideo.currentTime = uploadCut;
   }
+  updateUploadSummary();
 }
 
 function stopUploadAnalysis() {
@@ -487,6 +514,7 @@ function resetUpload() {
   if (analyze) analyze.disabled = true;
   const file = $('upload-file');
   if (file) file.value = '';
+  updateUploadSummary();
 }
 
 function resetAll() {

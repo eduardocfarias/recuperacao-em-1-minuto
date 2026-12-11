@@ -29,7 +29,7 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
 3. Revisar e publicar o post no DEV (`DEV-POST-DRAFT.md`, tag `#presagechallenge`) até 27/12/2026 23:59 PST (28/12 04:59 BRT).
 
 ## 2026-12-10 — Marcadores de início e fim do treino no upload de vídeo
-- **Upload (`#screen-upload`):** adicionados `#upload-start-range`, `#upload-start-time` e `#btn-upload-mark-start` ao lado do marcador de fim do treino (`#upload-cut-range`).
+- **Upload (`#screen-upload`):** adicionados `#upload-start-range`, `#upload-start-time` e `#btn-upload-mark-start` ao lado do marcador de fim do treino (`#upload-cut-range`), além do painel ao lado do vídeo (`.upload-cut-summary`) mostrando em tempo real segundos de treino, segundos disponíveis após o corte (com alerta se `< 60 s`), total analisado e total cortado fora.
 - **Análise (`src/renderer.js`):** o vídeo agora é analisado desde o início do treino até 60 s após o fim do treino, permitindo que o SDK estabilize durante o esforço para capturar o pico real e depois acompanhe os 60 s de recuperação.
 - **Idiomas:** chaves `upload.startLabel`, `upload.btnMarkStart`, `upload.statusExercise`, `upload.statusRecovery` adicionadas nos 4 idiomas (`pt`, `en`, `es`, `zh`).
 - **Testes:** `npm run build:renderer` e `npm run smoke` passaram após as edições.

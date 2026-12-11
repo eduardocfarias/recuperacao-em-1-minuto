@@ -179,7 +179,15 @@
     </details>
     <label class="upload-label" for="upload-file" data-i18n="upload.fileLabel">Escolher vídeo (mp4, mov ou webm)</label>
     <input type="file" id="upload-file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm">
-    <video id="upload-preview" controls muted playsinline preload="metadata"></video>
+    <div class="upload-preview-row">
+      <video id="upload-preview" controls muted playsinline preload="metadata"></video>
+      <div class="upload-cut-summary" id="upload-cut-summary">
+        <div><span data-i18n="upload.summaryWorkout">Treino selecionado</span><strong id="upload-summary-workout">0 s</strong></div>
+        <div><span data-i18n="upload.summaryAfter">Disponível após o corte</span><strong id="upload-summary-after">0 s</strong></div>
+        <div><span data-i18n="upload.summaryAnalyzed">Total analisado (treino + 60 s)</span><strong id="upload-summary-analyzed">0 s</strong></div>
+        <div><span data-i18n="upload.summaryCut">Total cortado fora</span><strong id="upload-summary-cut">0 s</strong></div>
+      </div>
+    </div>
     <p class="hint" data-i18n="upload.cutHint">Marque quando o treino começa e quando você para e fica de frente para a câmera. O vídeo precisa de ter pelo menos 60 segundos após o fim do treino.</p>
     <div class="upload-markers">
       <div class="upload-marker-box">

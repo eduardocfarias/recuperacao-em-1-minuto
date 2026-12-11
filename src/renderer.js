@@ -290,6 +290,7 @@ let uploadDuration = 0;      // segundos: duração total do vídeo
 let uploadSamples = [];      // { t, pulse } — t em segundos desde o corte
 let uploadSdk = null;
 let uploadInterval = null;
+let uploadPumpId = null;
 let uploadDemo = null;
 let uploadObjectUrl = null;
 
@@ -362,6 +363,7 @@ function setUploadCut(seconds) {
 
 function stopUploadAnalysis() {
   if (uploadInterval) { clearInterval(uploadInterval); uploadInterval = null; }
+  if (uploadPumpId) { clearInterval(uploadPumpId); uploadPumpId = null; }
   if (uploadSdk) {
     try { uploadSdk.stop(); } catch (e) { /* já parado */ }
     try { uploadSdk.destroy(); } catch (e) { /* ignorar */ }
@@ -444,12 +446,41 @@ async function analyzeUpload() {
     return;
   }
 
-  // MODO REAL: o vídeo gravado alimenta o SDK como um MediaStream.
+  // MODO REAL: desenha o vídeo num <canvas> a 30 fps e alimenta o SDK com
+  // canvas.captureStream(30) — caminho recomendado pelos docs do SDK, pois
+  // <video>.captureStream() no Chromium pode entregar trilha vazia ou travar
+  // após seek + clone().
+  uploadVideo.currentTime = uploadStart;
+  await new Promise((resolve) => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; resolve(); } };
+    uploadVideo.addEventListener('seeked', finish, { once: true });
+    setTimeout(finish, 400);
+  });
+  try { await uploadVideo.play(); } catch (e) { /* reprodução bloqueada — segue na mesma */ }
+
+  const w = uploadVideo.videoWidth || 640;
+  const h = uploadVideo.videoHeight || 480;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(uploadVideo, 0, 0, w, h);
+  uploadPumpId = setInterval(() => {
+    if (uploadVideo && !uploadVideo.paused && !uploadVideo.ended) {
+      ctx.drawImage(uploadVideo, 0, 0, w, h);
+    }
+  }, 33);
+
   const { SmartSpectraSDK, breathingMetrics, cardioMetrics } = await import('@smartspectra/node-sdk/renderer');
   const { decodeMetrics } = await import('@smartspectra/node-sdk/messages');
   uploadSdk = new SmartSpectraSDK({
     apiKey: config.apiKey,
     requestedMetrics: [...breathingMetrics, ...cardioMetrics],
+  });
+  let framesSent = 0;
+  uploadSdk.on('frameSentThrough', (sent) => {
+    if (sent) framesSent += 1;
   });
   uploadSdk.on('metrics', (buf) => {
     const m = decodeMetrics(buf);
@@ -466,17 +497,18 @@ async function analyzeUpload() {
     if (hint) setStatus(hint);
   });
   uploadSdk.on('error', (_code, message) => {
-    setStatus(t('sdkError') + message);
+    showUploadError(t('sdkError') + message);
   });
-  const stream = uploadVideo.captureStream();
+  const stream = canvas.captureStream(30);
   uploadSdk.useMediaStream(stream);
   await uploadSdk.start();
-  uploadVideo.currentTime = uploadStart;
-  try { await uploadVideo.play(); } catch (e) { /* reprodução bloqueada — segue na mesma */ }
   uploadInterval = setInterval(() => {
     const now = uploadVideo.currentTime;
     const rel = now - uploadStart;
     if (bar) bar.style.width = Math.min(100, Math.max(0, rel / totalWindow) * 100) + '%';
+    if (framesSent > 0 && uploadSamples.length === 0) {
+      setStatus(t('upload.statusRecovery') + ' (' + framesSent + ' frames)');
+    }
     if (now >= uploadCut || uploadVideo.ended) finishUpload();
   }, 500);
 }

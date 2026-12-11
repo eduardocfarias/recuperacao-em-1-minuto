@@ -34,6 +34,7 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
 - **Idiomas:** chaves `upload.startLabel`, `upload.btnMarkStart`, `upload.statusExercise`, `upload.statusRecovery` adicionadas nos 4 idiomas (`pt`, `en`, `es`, `zh`).
 - **Ajuda `?` no upload:** instruções de gravação, aviso médico, aquecimento e checklist movidos para o painel `#upload-help-panel` aberto pelo botão `?` (`#btn-upload-help`) ao lado do título, deixando o seletor de vídeo, marcadores e botão de análise logo no topo sem scroll.
 - **Preload / Modo real (`main.js` e `src/renderer.js`):** alterado `sandbox: false` no `BrowserWindow` (mantendo `contextIsolation: true`) porque `@smartspectra/node-sdk/preload` requer acesso a `node_modules` e `process.env`; erros no upload agora aparecem inline abaixo do botão Analisar (`showUploadError`).
+- **Upload em modo real (`src/renderer.js`):** substituído `<video>.captureStream()` por `<canvas>.captureStream(30)` (após `seeked` + `play()`), evitando trilha vazia no Chromium após seek e mostrando contagem de frames enviados e erros inline caso o SDK não receba sinal.
 - **Testes:** `npm run build:renderer` e `npm run smoke` passaram após as edições.
 
 ## 2026-12-10 — Nova seção "Sobre o desenvolvedor" no menu
@@ -46,6 +47,7 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
 - **Arquivos:** `index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`, `midia/`, `dist/renderer.bundle.js`.
 - **Ajuda `?` no upload:** instruções de gravação, aviso médico, aquecimento e checklist movidos para o painel `#upload-help-panel` aberto pelo botão `?` (`#btn-upload-help`) ao lado do título, deixando o seletor de vídeo, marcadores e botão de análise logo no topo sem scroll.
 - **Preload / Modo real (`main.js` e `src/renderer.js`):** alterado `sandbox: false` no `BrowserWindow` (mantendo `contextIsolation: true`) porque `@smartspectra/node-sdk/preload` requer acesso a `node_modules` e `process.env`; erros no upload agora aparecem inline abaixo do botão Analisar (`showUploadError`).
+- **Upload em modo real (`src/renderer.js`):** substituído `<video>.captureStream()` por `<canvas>.captureStream(30)` (após `seeked` + `play()`), evitando trilha vazia no Chromium após seek e mostrando contagem de frames enviados e erros inline caso o SDK não receba sinal.
 - **Testes:** `npm run build:renderer` e `npm run smoke` passaram após as edições.
 
 ## 2026-12-10 — Tela inicial compacta em 2 colunas (sem scroll)
@@ -55,4 +57,5 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
 - **Arquivos:** `index.html`, `styles.css`, `src/i18n.js`, `dist/renderer.bundle.js`.
 - **Ajuda `?` no upload:** instruções de gravação, aviso médico, aquecimento e checklist movidos para o painel `#upload-help-panel` aberto pelo botão `?` (`#btn-upload-help`) ao lado do título, deixando o seletor de vídeo, marcadores e botão de análise logo no topo sem scroll.
 - **Preload / Modo real (`main.js` e `src/renderer.js`):** alterado `sandbox: false` no `BrowserWindow` (mantendo `contextIsolation: true`) porque `@smartspectra/node-sdk/preload` requer acesso a `node_modules` e `process.env`; erros no upload agora aparecem inline abaixo do botão Analisar (`showUploadError`).
+- **Upload em modo real (`src/renderer.js`):** substituído `<video>.captureStream()` por `<canvas>.captureStream(30)` (após `seeked` + `play()`), evitando trilha vazia no Chromium após seek e mostrando contagem de frames enviados e erros inline caso o SDK não receba sinal.
 - **Testes:** `npm run build:renderer` e `npm run smoke` passaram após as edições.

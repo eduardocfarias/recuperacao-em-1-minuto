@@ -820,10 +820,10 @@ window.addEventListener('DOMContentLoaded', () => {
     if (config.demoMode) {
       els.badge.textContent = t('badgeDemo');
       els.badge.classList.add('demo');
-      els.badge.classList.remove('real');
+      els.badge.classList.remove('real', 'hidden');
     } else {
       els.badge.textContent = t('badgeReal');
-      els.badge.classList.add('real');
+      els.badge.classList.add('real', 'hidden');
       els.badge.classList.remove('demo');
     }
     if (phase === 'consent') setStatus(t('welcome'));

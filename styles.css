@@ -53,6 +53,7 @@ header { background: #ffffff; border-bottom: 1px solid #e2e8f0; box-shadow: 0 1p
 .lang-select:hover { border-color: #94a3b8; }
 .lang-select:focus { outline: none; border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15); }
 .badge { padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; }
+.badge.hidden { display: none; }
 h1 { font-size: 24px; margin: 0; font-weight: 800; letter-spacing: -0.02em; }
 h2 { font-size: 30px; margin: 0 0 8px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
 h3 { font-size: 19px; margin: 28px 0 8px; font-weight: 700; }

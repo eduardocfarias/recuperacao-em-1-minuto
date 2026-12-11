@@ -1079,6 +1079,19 @@ window.addEventListener('DOMContentLoaded', () => {
   on('btn-upload-help', 'click', () => toggleUploadHelp());
   on('btn-upload-help-close', 'click', () => toggleUploadHelp(false));
 
+  const consentHelpPanel = $('consent-help-panel');
+  const consentHelpBtn = $('btn-consent-help');
+  function toggleConsentHelp(forceOpen) {
+    if (!consentHelpPanel || !consentHelpBtn) return;
+    const shouldOpen = typeof forceOpen === 'boolean'
+      ? forceOpen
+      : consentHelpPanel.classList.contains('hidden');
+    consentHelpPanel.classList.toggle('hidden', !shouldOpen);
+    consentHelpBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+  }
+  on('btn-consent-help', 'click', () => toggleConsentHelp());
+  on('btn-consent-help-close', 'click', () => toggleConsentHelp(false));
+
   on('btn-stop-exercise', 'click', () => startRecovery());
   on('btn-restart', 'click', resetAll);
   on('btn-clear-history', 'click', () => {

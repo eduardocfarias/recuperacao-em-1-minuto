@@ -53,6 +53,7 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
   - Corrigido o bug que descartava `res.samples` quando tinha menos pontos que `uploadSamples` não filtrados.
   - Adicionada verificação de consistência (`isSignalConsistent`, mediana dos 3 últimos pontos confiáveis e trava para quedas irreais `> 45 bpm` / `> 40%` ou pulso final `< 48 bpm`): se houver oscilação forte ou leitura instável, o app recusa exibir o resultado e pede para refazer o teste (`upload.errUnstable`), sem gravar no histórico.
 - **Selo de modo no topo (`styles.css`, `src/renderer.js`):** `#mode-badge` agora só é exibido quando o app está em modo de teste/simulação (`DEMO_MODE=1`); em modo real, fica oculto para manter o cabeçalho limpo.
+- **Tela inicial com botão `?` (`index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`):** cartões de privacidade/regras movidos para o painel `#consent-help-panel` aberto pelo botão `?` (`#btn-consent-help`), liberando toda a largura da tela inicial para perfil, aceite e botões de ação.
 - **Testes:** `node --check scripts/analyze-file.js`, `npm run build:renderer` e `npm run smoke` passaram após as edições.
 
 ## 2026-12-10 — Nova seção "Sobre o desenvolvedor" no menu
@@ -84,6 +85,7 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
   - Corrigido o bug que descartava `res.samples` quando tinha menos pontos que `uploadSamples` não filtrados.
   - Adicionada verificação de consistência (`isSignalConsistent`, mediana dos 3 últimos pontos confiáveis e trava para quedas irreais `> 45 bpm` / `> 40%` ou pulso final `< 48 bpm`): se houver oscilação forte ou leitura instável, o app recusa exibir o resultado e pede para refazer o teste (`upload.errUnstable`), sem gravar no histórico.
 - **Selo de modo no topo (`styles.css`, `src/renderer.js`):** `#mode-badge` agora só é exibido quando o app está em modo de teste/simulação (`DEMO_MODE=1`); em modo real, fica oculto para manter o cabeçalho limpo.
+- **Tela inicial com botão `?` (`index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`):** cartões de privacidade/regras movidos para o painel `#consent-help-panel` aberto pelo botão `?` (`#btn-consent-help`), liberando toda a largura da tela inicial para perfil, aceite e botões de ação.
 - **Testes:** `node --check scripts/analyze-file.js`, `npm run build:renderer` e `npm run smoke` passaram após as edições.
 
 ## 2026-12-10 — Tela inicial compacta em 2 colunas (sem scroll)
@@ -112,4 +114,5 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
   - Corrigido o bug que descartava `res.samples` quando tinha menos pontos que `uploadSamples` não filtrados.
   - Adicionada verificação de consistência (`isSignalConsistent`, mediana dos 3 últimos pontos confiáveis e trava para quedas irreais `> 45 bpm` / `> 40%` ou pulso final `< 48 bpm`): se houver oscilação forte ou leitura instável, o app recusa exibir o resultado e pede para refazer o teste (`upload.errUnstable`), sem gravar no histórico.
 - **Selo de modo no topo (`styles.css`, `src/renderer.js`):** `#mode-badge` agora só é exibido quando o app está em modo de teste/simulação (`DEMO_MODE=1`); em modo real, fica oculto para manter o cabeçalho limpo.
+- **Tela inicial com botão `?` (`index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`):** cartões de privacidade/regras movidos para o painel `#consent-help-panel` aberto pelo botão `?` (`#btn-consent-help`), liberando toda a largura da tela inicial para perfil, aceite e botões de ação.
 - **Testes:** `node --check scripts/analyze-file.js`, `npm run build:renderer` e `npm run smoke` passaram após as edições.

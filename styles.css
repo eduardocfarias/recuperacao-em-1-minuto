@@ -156,6 +156,13 @@ main { max-width: 1060px; margin: 0 auto; padding: 16px 24px 24px; }
   background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
   padding: 20px 22px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
 }
+.consent-single { padding: 26px 30px; }
+.consent-single .screen-head { margin-bottom: 8px; }
+.consent-single h2 { font-size: 30px; }
+.consent-single .hero-sub { font-size: 17px; margin-bottom: 20px; }
+.consent-single .profile-card { padding: 16px 14px; font-size: 16px; }
+.consent-single .consent-check { margin: 18px 0; padding: 16px 18px; font-size: 15px; }
+.consent-single .cta-row button { padding: 15px 22px; font-size: 16px; }
 .consent-main h2 { font-size: 26px; margin-bottom: 6px; }
 .hero-sub { font-size: 15px; color: #475569; margin: 0 0 14px; line-height: 1.45; }
 .compact-h3 { font-size: 15px; margin: 0 0 8px; font-weight: 700; color: #0f172a; }

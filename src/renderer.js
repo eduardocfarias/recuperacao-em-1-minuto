@@ -408,7 +408,14 @@ async function analyzeUpload() {
   const errEl = $('upload-inline-error');
   if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
   if (uploadCut + 60 > uploadDuration + 0.5) {
-    showUploadError(t('upload.errShort'));
+    const rest = Math.max(0, Math.round(uploadDuration - uploadCut));
+    const maxCut = fmtClockUpload(Math.max(0, Math.floor(uploadDuration - 60)));
+    const msg = t('upload.errShortDetail')
+      .replace('{cut}', fmtClockUpload(uploadCut))
+      .replace('{dur}', fmtClockUpload(uploadDuration))
+      .replace('{rest}', String(rest))
+      .replace('{maxCut}', maxCut);
+    showUploadError(msg);
     return;
   }
   uploadSamples = [];

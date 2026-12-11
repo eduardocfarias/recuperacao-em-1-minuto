@@ -2,11 +2,12 @@
 // Lê a chave da API do .env (nunca embutida no código nem no bundle do renderer)
 // e entrega-a ao renderer apenas em memória, via IPC, depois do consentimento.
 // Sem chave (ou com DEMO_MODE=1) a app corre em modo SIMULAÇÃO.
-const { app, BrowserWindow, ipcMain, session } = require('electron');
+const { app, BrowserWindow, ipcMain, session, safeStorage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { fork } = require('child_process');
 const { bindSmartSpectraIpc } = require('@smartspectra/node-sdk/main');
+const { FirebaseCloudSync } = require('./src/cloud-sync');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const API_KEY = (process.env.SMARTSPECTRA_API_KEY || '').trim();
@@ -109,7 +110,76 @@ ipcMain.handle('recuperacao:analyze-video-file', async (_ev, opts) => {
   });
 });
 
-app.whenReady().then(createWindow);
+function encryptTokenSafe(plain) {
+  try {
+    if (safeStorage && safeStorage.isEncryptionAvailable()) {
+      return 'safe:' + safeStorage.encryptString(String(plain)).toString('base64');
+    }
+  } catch (_) {}
+  return 'raw:' + Buffer.from(String(plain), 'utf8').toString('base64');
+}
+
+function decryptTokenSafe(stored) {
+  if (!stored || typeof stored !== 'string') return '';
+  if (stored.startsWith('safe:') && safeStorage && safeStorage.isEncryptionAvailable()) {
+    return safeStorage.decryptString(Buffer.from(stored.slice(5), 'base64'));
+  }
+  if (stored.startsWith('raw:')) {
+    return Buffer.from(stored.slice(4), 'base64').toString('utf8');
+  }
+  return stored;
+}
+
+let cloudSync = null;
+function initCloudSync() {
+  if (cloudSync) return cloudSync;
+  cloudSync = new FirebaseCloudSync({
+    userDataDir: app.getPath('userData'),
+    analyzeScriptPath: path.join(__dirname, 'scripts', 'analyze-file.js'),
+    getApiKey: () => API_KEY,
+    isDemoMode: () => DEMO_MODE,
+    encryptSecret: encryptTokenSafe,
+    decryptSecret: decryptTokenSafe,
+    onEvent: (ev) => {
+      if (win && !win.isDestroyed()) {
+        win.webContents.send('recuperacao:cloud-event', ev);
+      }
+    },
+  });
+  return cloudSync;
+}
+
+ipcMain.handle('recuperacao:cloud-status', () => initCloudSync().getStatusSnapshot());
+ipcMain.handle('recuperacao:cloud-signin', async (_ev, creds) => {
+  try {
+    const snap = await initCloudSync().signIn(creds && creds.email, creds && creds.password);
+    return { ok: true, status: snap };
+  } catch (e) {
+    return { ok: false, error: e && e.message ? e.message : String(e) };
+  }
+});
+ipcMain.handle('recuperacao:cloud-signup', async (_ev, creds) => {
+  try {
+    const snap = await initCloudSync().signUp(creds && creds.email, creds && creds.password);
+    return { ok: true, status: snap };
+  } catch (e) {
+    return { ok: false, error: e && e.message ? e.message : String(e) };
+  }
+});
+ipcMain.handle('recuperacao:cloud-signout', () => ({ ok: true, status: initCloudSync().signOut() }));
+ipcMain.handle('recuperacao:cloud-check', async () => {
+  const snap = await initCloudSync().checkNow();
+  return { ok: true, status: snap };
+});
+
+app.whenReady().then(() => {
+  createWindow();
+  initCloudSync().restoreSession().catch(() => {});
+});
+
+app.on('before-quit', () => {
+  if (cloudSync) cloudSync.stopPolling();
+});
 
 // Verificação de arranque sem interação: SMOKE_WINDOW=1 fecha a app ao fim
 // de 5 s com saída limpa (só para testes automatizados).

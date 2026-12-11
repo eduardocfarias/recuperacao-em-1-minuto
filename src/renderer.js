@@ -28,6 +28,7 @@ const els = {
   roadmap: $('screen-roadmap'),
   activities: $('screen-activities'),
   about: $('screen-about'),
+  cloud: $('screen-cloud'),
   badge: $('mode-badge'),
   pulse: $('pulse-value'),
   hrv: $('hrv-value'),
@@ -68,6 +69,8 @@ let currentHistoryAt = null;
 let importedSession = null;
 let checkinRpe = null;
 let checkinWeatherSource = null;
+let cloudStatusState = { signedIn: false, email: null, syncState: 'idle', items: [], lastError: null };
+let latestDoneTreino = null;
 
 let lastFlowScreen = 'consent';
 const FLOW_SCREENS = new Set(['consent', 'exercise', 'recovery', 'result', 'upload']);
@@ -81,10 +84,11 @@ const NAV_KEY_FOR_SCREEN = {
   'screen-faq': 'faq',
   'screen-roadmap': 'roadmap',
   'screen-about': 'about',
+  'screen-cloud': 'cloud',
 };
 
 function show(screen) {
-  const all = [els.consent, els.exercise, els.recovery, els.result, els.upload, els.faq, els.roadmap, els.activities, els.about];
+  const all = [els.consent, els.exercise, els.recovery, els.result, els.upload, els.faq, els.roadmap, els.activities, els.about, els.cloud];
   for (const s of all) {
     if (s) s.classList.add('hidden');
   }
@@ -732,12 +736,190 @@ function fillResult(peak, last, opts = {}) {
   renderImportedSession(opts.session || null);
   applyCheckinInputs(opts.session || null, opts.uploadWeather || null);
   const checkin = buildCheckinPayload();
-  updatePerformanceCard(peak, last, drop, true, {
+  const recordEntry = opts.recordEntry !== false;
+  updatePerformanceCard(peak, last, drop, recordEntry, {
     breathing: currentBreathing,
     session: opts.session || null,
     checkin,
   });
   return drop;
+}
+
+function saveCloudHistoryEntry(treino) {
+  if (!treino || !treino.result || !Number.isFinite(treino.result.peak)) return null;
+  const sessionId = treino.id || treino.sessionId;
+  const hist = loadHistory();
+  if (sessionId && hist.some((it) => it.sessionId === sessionId)) {
+    const existing = hist.find((it) => it.sessionId === sessionId);
+    return existing ? existing.at : null;
+  }
+  const at = treino.result.analyzedAt ? Date.parse(treino.result.analyzedAt) : Date.now();
+  const safeAt = Number.isFinite(at) ? at : Date.now();
+  const weatherSrc = treino.weather || {};
+  const entry = {
+    sessionId,
+    source: 'hr60play-sync',
+    peak: treino.result.peak,
+    end: treino.result.end,
+    drop: treino.result.drop,
+    at: safeAt,
+    breathing: treino.result.breathing || null,
+    weather: {
+      temperatureC: treino.result.temperatureC ?? weatherSrc.temperatureC ?? null,
+      humidityPct: treino.result.humidityPct ?? weatherSrc.humidityPct ?? null,
+      source: weatherSrc.source || null,
+    },
+    rpe: treino.result.rpe ?? treino.rpe ?? null,
+    feeling: treino.feeling || null,
+    symptoms: Array.isArray(treino.symptoms) ? treino.symptoms : [],
+    activity: treino.activity || null,
+    gps: treino.gps || null,
+  };
+  hist.push(entry);
+  saveHistory(hist);
+  renderHistoryLogList(hist);
+  return safeAt;
+}
+
+function buildSessionFromTreino(tr) {
+  if (!tr) return null;
+  let durationSec = Number.isFinite(tr.durationSec) ? tr.durationSec : null;
+  if (durationSec === null && tr.startedAt && tr.endedAt) {
+    const diff = Math.round((Date.parse(tr.endedAt) - Date.parse(tr.startedAt)) / 1000);
+    if (Number.isFinite(diff) && diff >= 0) durationSec = diff;
+  }
+  return {
+    app: 'HR60Play',
+    version: 1,
+    activity: tr.activity || null,
+    startedAt: tr.startedAt || null,
+    endedAt: tr.endedAt || null,
+    durationSec,
+    gps: tr.gps || { distanceKm: null, avgSpeedKmh: null, maxAltitudeM: null },
+    weather: tr.weather || {
+      temperatureC: tr.result ? tr.result.temperatureC : null,
+      humidityPct: tr.result ? tr.result.humidityPct : null,
+      source: null,
+    },
+    rpe: tr.rpe ?? (tr.result ? tr.result.rpe : null),
+    feeling: tr.feeling || null,
+    symptoms: Array.isArray(tr.symptoms) ? tr.symptoms : [],
+    videoFile: tr.videoFile || null,
+  };
+}
+
+function openSyncedResult(tr) {
+  if (!tr || !tr.result) return;
+  const sess = buildSessionFromTreino(tr);
+  importedSession = sess;
+  peakPulse = tr.result.peak;
+  recoveryEndPulse = tr.result.end;
+  samples = [
+    { t: 0, pulse: tr.result.peak },
+    { t: 60, pulse: tr.result.end },
+  ];
+  drawChart();
+  const savedAt = saveCloudHistoryEntry(tr);
+  fillResult(tr.result.peak, tr.result.end, {
+    breathing: tr.result.breathing || null,
+    session: sess,
+    recordEntry: false,
+  });
+  currentHistoryAt = savedAt;
+  phase = 'result';
+  const toast = $('cloud-toast');
+  if (toast) toast.classList.add('hidden');
+  show(els.result);
+}
+
+function renderCloudUi(status) {
+  if (status) cloudStatusState = { ...cloudStatusState, ...status };
+  const loggedOutEl = $('cloud-auth-logged-out');
+  const loggedInEl = $('cloud-auth-logged-in');
+  const emailEl = $('cloud-user-email');
+  const stateEl = $('cloud-sync-state');
+  const syncErrEl = $('cloud-sync-error');
+  const listEl = $('cloud-treinos-list');
+
+  const signedIn = Boolean(cloudStatusState.signedIn);
+  if (loggedOutEl) loggedOutEl.classList.toggle('hidden', signedIn);
+  if (loggedInEl) loggedInEl.classList.toggle('hidden', !signedIn);
+  if (emailEl) emailEl.textContent = cloudStatusState.email || '—';
+  if (stateEl) stateEl.textContent = t('cloud.state.' + (cloudStatusState.syncState || 'idle'));
+  if (syncErrEl) {
+    if (cloudStatusState.lastError) {
+      syncErrEl.textContent = cloudStatusState.lastError;
+      syncErrEl.classList.remove('hidden');
+    } else {
+      syncErrEl.classList.add('hidden');
+    }
+  }
+  if (!listEl || typeof document.createElement !== 'function') return;
+  while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+  const items = Array.isArray(cloudStatusState.items) ? cloudStatusState.items : [];
+  if (!items.length) {
+    const empty = document.createElement('li');
+    empty.className = 'hint';
+    empty.textContent = t('cloud.listEmpty');
+    listEl.appendChild(empty);
+    return;
+  }
+  for (const tr of items) {
+    if (tr.status === 'done' && tr.result) saveCloudHistoryEntry(tr);
+    const li = document.createElement('li');
+    li.className = 'cloud-treino-item';
+    const meta = document.createElement('div');
+    meta.className = 'cloud-treino-meta';
+
+    const title = document.createElement('div');
+    title.className = 'cloud-treino-title';
+    const actText = tr.activity ? t('activity.' + tr.activity) : t('session.notInformed');
+    title.textContent = (tr.id || tr.sessionId || '') + ' · ' + actText;
+    meta.appendChild(title);
+
+    const sub = document.createElement('div');
+    sub.className = 'cloud-treino-sub';
+    if (tr.status === 'done' && tr.result) {
+      const sign = tr.result.drop >= 0 ? '−' : '+';
+      const brTxt = tr.result.breathing && Number.isFinite(tr.result.breathing.drop)
+        ? ' · Resp ' + (tr.result.breathing.drop >= 0 ? '−' : '+') + fmtNum(Math.abs(tr.result.breathing.drop)) + ' ' + t('unit.brMin')
+        : ' · Resp: ' + t('breathing.notMeasured');
+      sub.textContent = tr.result.peak + ' → ' + tr.result.end + ' bpm (' + sign + Math.abs(tr.result.drop) + ' bpm)' + brTxt;
+    } else if (tr.gps && Number.isFinite(tr.gps.distanceKm)) {
+      sub.textContent = fmtNum(tr.gps.distanceKm, 2) + ' km';
+    } else {
+      sub.textContent = tr.videoFile || '';
+    }
+    meta.appendChild(sub);
+
+    if (tr.status === 'failed' && tr.errorReason) {
+      const errDiv = document.createElement('div');
+      errDiv.className = 'cloud-treino-err';
+      errDiv.textContent = tr.errorReason;
+      meta.appendChild(errDiv);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'cloud-treino-actions';
+    const pill = document.createElement('span');
+    const stKey = ['uploaded', 'processing', 'done', 'failed'].includes(tr.status) ? tr.status : 'uploaded';
+    pill.className = 'cloud-status-pill ' + stKey;
+    pill.textContent = t('cloud.status.' + stKey);
+    actions.appendChild(pill);
+
+    if (tr.status === 'done' && tr.result) {
+      const viewBtn = document.createElement('button');
+      viewBtn.type = 'button';
+      viewBtn.className = 'secondary btn-mini';
+      viewBtn.textContent = t('cloud.btnViewResult');
+      viewBtn.addEventListener('click', () => openSyncedResult(tr));
+      actions.appendChild(viewBtn);
+    }
+
+    li.appendChild(meta);
+    li.appendChild(actions);
+    listEl.appendChild(li);
+  }
 }
 
 async function finishRecovery() {
@@ -1311,6 +1493,7 @@ window.addEventListener('DOMContentLoaded', () => {
       renderHistoryLogList(loadHistory());
     }
     updateUploadJsonBadge();
+    renderCloudUi();
     try {
       const savedFile = window.localStorage.getItem(LS_FILE);
       const fileInfoEl = document.getElementById('context-file-info');
@@ -1372,6 +1555,9 @@ window.addEventListener('DOMContentLoaded', () => {
         show(els.roadmap);
       } else if (target === 'about') {
         show(els.about);
+      } else if (target === 'cloud') {
+        show(els.cloud);
+        renderCloudUi();
       }
     });
   });
@@ -1615,6 +1801,7 @@ window.addEventListener('DOMContentLoaded', () => {
         const clearBtn = $('btn-upload-json-clear');
         if (clearBtn) clearBtn.classList.remove('hidden');
         updateUploadJsonBadge();
+    renderCloudUi();
         if (importedSession.weather) {
           const upTemp = $('upload-temp');
           const upHum = $('upload-humidity');
@@ -1690,6 +1877,83 @@ window.addEventListener('DOMContentLoaded', () => {
       savedMsg.classList.remove('hidden');
     }
   });
+
+  // Sincronização em nuvem (HR60Play -> HR60 desktop)
+  on('btn-cloud-signin', 'click', async () => {
+    const email = ($('cloud-email') && $('cloud-email').value || '').trim();
+    const password = ($('cloud-password') && $('cloud-password').value) || '';
+    const errEl = $('cloud-auth-error');
+    if (errEl) errEl.classList.add('hidden');
+    if (!window.recuperacao || typeof window.recuperacao.cloudSignIn !== 'function') return;
+    const res = await window.recuperacao.cloudSignIn({ email, password });
+    if (!res || !res.ok) {
+      if (errEl) {
+        errEl.textContent = (res && res.error) || 'Falha no login.';
+        errEl.classList.remove('hidden');
+      }
+      return;
+    }
+    renderCloudUi(res.status);
+  });
+  on('btn-cloud-signup', 'click', async () => {
+    const email = ($('cloud-email') && $('cloud-email').value || '').trim();
+    const password = ($('cloud-password') && $('cloud-password').value) || '';
+    const errEl = $('cloud-auth-error');
+    if (errEl) errEl.classList.add('hidden');
+    if (!window.recuperacao || typeof window.recuperacao.cloudSignUp !== 'function') return;
+    const res = await window.recuperacao.cloudSignUp({ email, password });
+    if (!res || !res.ok) {
+      if (errEl) {
+        errEl.textContent = (res && res.error) || 'Falha ao criar conta.';
+        errEl.classList.remove('hidden');
+      }
+      return;
+    }
+    renderCloudUi(res.status);
+  });
+  on('btn-cloud-signout', 'click', async () => {
+    if (!window.recuperacao || typeof window.recuperacao.cloudSignOut !== 'function') return;
+    const res = await window.recuperacao.cloudSignOut();
+    if (res && res.status) renderCloudUi(res.status);
+  });
+  on('btn-cloud-check', 'click', async () => {
+    if (!window.recuperacao || typeof window.recuperacao.cloudCheck !== 'function') return;
+    const res = await window.recuperacao.cloudCheck();
+    if (res && res.status) renderCloudUi(res.status);
+  });
+  on('btn-cloud-toast-open', 'click', () => {
+    if (latestDoneTreino) openSyncedResult(latestDoneTreino);
+  });
+  on('btn-cloud-toast-close', 'click', () => {
+    const toast = $('cloud-toast');
+    if (toast) toast.classList.add('hidden');
+  });
+
+  if (window.recuperacao && typeof window.recuperacao.onCloudEvent === 'function') {
+    window.recuperacao.onCloudEvent((ev) => {
+      if (!ev) return;
+      if (ev.type === 'auth' || ev.type === 'treinos-list' || ev.type === 'sync-error') {
+        renderCloudUi(ev);
+      } else if (ev.type === 'sync-state') {
+        renderCloudUi({ syncState: ev.syncState });
+      } else if (ev.type === 'treino-done' && ev.treino) {
+        latestDoneTreino = ev.treino;
+        saveCloudHistoryEntry(ev.treino);
+        const toast = $('cloud-toast');
+        const toastTxt = $('cloud-toast-text');
+        if (toastTxt && ev.result) {
+          const dropStr = (ev.result.drop >= 0 ? '−' : '+') + Math.abs(ev.result.drop);
+          toastTxt.textContent = t('cloud.toastReady')
+            .replace('{id}', ev.sessionId || '')
+            .replace('{drop}', dropStr);
+        }
+        if (toast) toast.classList.remove('hidden');
+      }
+    });
+  }
+  if (window.recuperacao && typeof window.recuperacao.cloudStatus === 'function') {
+    window.recuperacao.cloudStatus().then((st) => renderCloudUi(st)).catch(() => {});
+  }
 
   // 3. Config em segundo plano, com timeout (5 s) e fallback para simulação.
   getConfigSafe().then((cfg) => {

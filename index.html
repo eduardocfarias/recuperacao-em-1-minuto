@@ -50,6 +50,13 @@
       <span class="nav-item-text" data-i18n="nav.upload">Subir vídeo gravado</span>
       <span class="nav-item-arrow" aria-hidden="true">›</span>
     </button>
+    <button type="button" class="nav-item" data-nav="cloud">
+      <span class="nav-item-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="m12 12-3 3m3-3 3 3m-3-3v6" stroke="#dc2626"/></svg>
+      </span>
+      <span class="nav-item-text" data-i18n="nav.cloud">Sincronização HR60Play</span>
+      <span class="nav-item-arrow" aria-hidden="true">›</span>
+    </button>
     <div class="nav-group-label" data-i18n="nav.groupExplore">Guias &amp; Ciência</div>
     <button type="button" class="nav-item" data-nav="activities">
       <span class="nav-item-icon" aria-hidden="true">
@@ -85,6 +92,13 @@
   </div>
 </aside>
 <p id="status-line" class="status" data-i18n="welcome">Bem-vindo.</p>
+<div id="cloud-toast" class="cloud-toast hidden" role="status">
+  <span id="cloud-toast-text"></span>
+  <div class="cloud-toast-actions">
+    <button type="button" id="btn-cloud-toast-open" class="secondary btn-mini" data-i18n="cloud.btnViewResult">Ver resultado</button>
+    <button type="button" id="btn-cloud-toast-close" class="nav-close" aria-label="Fechar">✕</button>
+  </div>
+</div>
 
 <main>
   <ol class="steps" aria-label="Passos">
@@ -648,6 +662,58 @@
     </details>
 
     <p class="warning" data-i18n-html="about.warning"><strong>Aviso importante:</strong> esta é a trajetória pessoal do desenvolvedor, acompanhada por equipe médica e exames periódicos. Não é recomendação nem protocolo médico. Nunca inicie exercícios ou altere medicações sem liberação do seu cardiologista.</p>
+  </section>
+
+  <!-- 9. SINCRONIZAÇÃO HR60PLAY -->
+  <section id="screen-cloud" class="screen hidden">
+    <div class="screen-head">
+      <h2 data-i18n="cloud.title">Sincronização automática — HR60Play</h2>
+      <button type="button" class="secondary btn-back-flow" data-i18n="nav.backToTest">← Voltar ao teste</button>
+    </div>
+    <p class="hero-sub" data-i18n="cloud.subtitle">Conecte a mesma conta usada no HR60Play (celular) para baixar automaticamente o vídeo e o JSON, analisar no seu computador a cada 30 s e devolver a prévia ao celular.</p>
+
+    <div class="cloud-card">
+      <div id="cloud-auth-logged-out">
+        <h3 data-i18n="cloud.loginTitle">Entrar na conta HR60Play</h3>
+        <div class="cloud-auth-form">
+          <label>
+            <span data-i18n="cloud.emailLabel">E-mail</span>
+            <input type="email" id="cloud-email" autocomplete="email" data-i18n-placeholder="cloud.emailPlaceholder" placeholder="seu@email.com">
+          </label>
+          <label>
+            <span data-i18n="cloud.passwordLabel">Senha</span>
+            <input type="password" id="cloud-password" autocomplete="current-password" data-i18n-placeholder="cloud.passwordPlaceholder" placeholder="Mínimo 6 caracteres">
+          </label>
+        </div>
+        <div class="cta-row">
+          <button type="button" id="btn-cloud-signin" class="primary" data-i18n="cloud.btnSignIn">Entrar e ativar escuta</button>
+          <button type="button" id="btn-cloud-signup" class="secondary" data-i18n="cloud.btnSignUp">Criar conta nova</button>
+        </div>
+        <p id="cloud-auth-error" class="inline-error hidden" role="alert"></p>
+      </div>
+
+      <div id="cloud-auth-logged-in" class="hidden">
+        <div class="cloud-connected-head">
+          <div>
+            <span class="perf-eyebrow" data-i18n="cloud.connectedLabel">CONECTADO AO PROJETO HR60PLAY</span>
+            <div class="cloud-user-row"><strong id="cloud-user-email">—</strong> · <span id="cloud-sync-state" class="hint">—</span></div>
+          </div>
+          <div class="cloud-connected-actions">
+            <button type="button" id="btn-cloud-check" class="primary btn-mini" data-i18n="cloud.btnCheckNow">Verificar novos treinos</button>
+            <button type="button" id="btn-cloud-signout" class="secondary btn-mini" data-i18n="cloud.btnSignOut">Sair</button>
+          </div>
+        </div>
+        <p class="hint" data-i18n="cloud.pollingHint">Verificação automática a cada 30 segundos enquanto o HR60 estiver aberto. Os vídeos baixados ficam na pasta local de treinos e o resultado vai só para o seu usuário.</p>
+        <p id="cloud-sync-error" class="inline-error hidden" role="alert"></p>
+      </div>
+    </div>
+
+    <div class="cloud-card">
+      <h3 data-i18n="cloud.listTitle">Treinos sincronizados (HR60Play → HR60)</h3>
+      <ul id="cloud-treinos-list" class="cloud-treinos-list"></ul>
+    </div>
+
+    <p class="notice" data-i18n-html="cloud.privacyNotice"><strong>Privacidade e segurança:</strong> vídeos com rosto e dados de saúde ficam isolados na sua conta autenticada (<code>treinos/&lt;uid&gt;/</code>), protegidos por regras fechadas no Firestore e Storage. Tudo aqui é apenas informação/educação — nunca diagnóstico.</p>
   </section>
 </main>
 

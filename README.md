@@ -43,8 +43,15 @@ Grave o treino no celular (remo, esteira ou bike indoor) e analise-o depois no P
 O **HR60Play** é uma SPA leve e sem instalação (em `hr60play/`), publicada em **https://hr60play.web.app** (Firebase Hosting), feita para rodar no navegador do celular durante o treino:
 
 1. **Durante o treino:** coleta **GPS** (`watchPosition` — distância, velocidade média e altitude máxima), confirmação de movimento por **acelerômetro/giroscópio** (`devicemotion` / `deviceorientation`) e **clima ambiente** via **Open-Meteo** (sem chave de API).
-2. **Recuperação (60 s):** guia a gravação de 62 s na câmera frontal (`MediaRecorder`) e permite também seguir sem vídeo se a pessoa preferir gravar na câmera nativa do celular.
-3. **Check-in e exportação:** coleta esforço percebido (0–10), como se sentiu, sintomas (com aviso médico imediato para sinais de alerta) e temperatura/umidade (Open-Meteo ou manual), gerando o arquivo `.json` (`app: "HR60Play"`, `version: 1`) + o vídeo para importar no HR60 desktop.
+2. **Recuperação (60 s):** guia a gravação de 62 s na câmera frontal (`MediaRecorder`, preferindo MP4 com fallback WebM) e permite também seguir sem vídeo se a pessoa preferir gravar na câmera nativa do celular.
+3. **Check-in e envio automático (Firebase):** com conta autenticada e consentimento explícito para nuvem, salva uma cópia local segura em **IndexedDB** (para nunca perder o treino se cair a internet) e envia automaticamente `treinos/<uid>/<YYYY-MM-DD_HH-MM-SS>/video.mp4` + `session.json` para o **Firebase Storage**, registrando `status: "uploaded"` no **Firestore** (`treinos/<YYYY-MM-DD_HH-MM-SS>`).
+4. **Análise automática no HR60 desktop e prévia no celular:** conectado à mesma conta em **Menu → Sincronização HR60Play**, o app desktop verifica novos treinos a cada **30 segundos** (ou ao clicar em **"Verificar novos treinos"**), baixa os arquivos para a pasta local de treinos, marca `processing`, executa o mesmo pipeline `scripts/analyze-file.js` + `src/recovery-rppg.js` + `src/breathing.js`, salva no histórico local e publica `done` (ou `failed` com motivo claro, mantendo os arquivos) no Firestore. O **HR60Play** acompanha via `onSnapshot` (`enviado → analisando → pronto`) e exibe a prévia ao vivo no celular (pico, pulso aos 60 s, queda em bpm/%, respiração e botão para ver o resultado completo no HR60).
+5. **Fluxo manual preservado:** baixar `.json` + vídeo no celular e subir manualmente em **"Subir vídeo gravado"** continua funcionando 100%.
+
+**Limites honestos da sincronização e do navegador móvel:**
+- **Escuta no Electron (polling 30 s):** o processo principal do HR60 desktop consulta o Firestore via REST a cada 30 s (em vez de manter WebSocket persistente no main process), mais verificação imediata ao logar e botão manual **"Verificar novos treinos"**. O HR60 desktop precisa estar aberto com `SMARTSPECTRA_API_KEY` configurada no `.env` para analisar os treinos recebidos (`DEMO_MODE=1` recusa publicar resultados fictícios).
+- **Regras de privacidade (`firestore.rules` e `storage.rules`):** apenas o usuário autenticado lê/escreve seus próprios treinos (`ownerUid == request.auth.uid` e `treinos/<uid>/`). Nenhuma chave privada fica no repositório (`/__/firebase/init.json` é carregado dinamicamente).
+- **Ativação do Storage no Firebase:** o Firestore (`(default)`) e o Hosting já estão ativos no projeto `hr60play`; o Firebase Storage exige habilitação única no Console (`https://console.firebase.google.com/project/hr60play/storage`, cota gratuita no plano Blaze) antes de publicar `storage.rules`.
 
 Para testar localmente no PC:
 
@@ -139,8 +146,11 @@ src/renderer.js         lógica do fluxo, check-in, respiração e integração 
 src/recovery-rppg.js    fusão espectral SmartSpectra + POS/CHROM (JS puro)
 src/breathing.js        validação e resumo da frequência respiratória (sem estimar)
 src/session-json.js     parser/validador de sessões .json do HR60Play
+src/cloud-sync.js       motor REST Firebase Auth/Firestore/Storage + watcher 30 s (HR60 desktop)
 src/demo-pulse.js       simulador de pulso e respiração (modo SIMULAÇÃO)
-hr60play/               app web companheiro para celular (HTML/CSS/JS + manifest)
+hr60play/               app web companheiro para celular (inclui cloud-sync.js + fila IndexedDB)
+firestore.rules / storage.rules  regras fechadas por UID autenticado
+firebase.json / .firebaserc      configuração Hosting + Firestore + Storage (`hr60play`)
 scripts/analyze-file.js pipeline nativo ffmpeg + SmartSpectra useCustomInput()
 scripts/serve-hr60play.js servidor estático local para testar o HR60Play
 scripts/smoke-test.js   teste de fumo headless (HR60 + HR60Play)

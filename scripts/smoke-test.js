@@ -11,6 +11,7 @@ const { PROFILES, dropPercent } = require('../src/profiles');
 const { fuseRecoveryPulse } = require('../src/recovery-rppg');
 const { isReliableBreathingPoint, summarizeBreathing } = require('../src/breathing');
 const { parseSessionJson, buildSessionJson, hasRedFlagSymptoms } = require('../src/session-json');
+const { formatSessionId, toFirestoreFields, fromFirestoreDoc, evaluatePulseSamples, buildResultSummaryText } = require('../src/cloud-sync');
 
 const root = path.join(__dirname, '..');
 let failures = 0;
@@ -64,7 +65,8 @@ for (const id of ['screen-upload', 'upload-file', 'upload-preview', 'upload-cut-
   'btn-upload-back', 'btn-consent-upload', 'upload-session-json', 'result-br-peak',
   'result-br-end', 'result-br-drop', 'hr60play-summary-card', 'checkin-rpe-scale',
   'checkin-feeling', 'checkin-symptoms', 'symptom-redflag-alert', 'checkin-temp',
-  'checkin-humidity', 'btn-save-checkin']) {
+  'checkin-humidity', 'btn-save-checkin', 'screen-cloud', 'btn-cloud-check',
+  'cloud-treinos-list', 'cloud-toast']) {
   check('HTML tem #' + id, html.includes('id="' + id + '"'));
 }
 check('seletor de idioma HR60 mantém BR/US/ES/CN',
@@ -160,6 +162,34 @@ check('Sintomas de alerta médico acionam aviso',
   hasRedFlagSymptoms(['falta_de_ar']) && hasRedFlagSymptoms(['palpitacao']) &&
   !hasRedFlagSymptoms(['cansaco']) && !hasRedFlagSymptoms(['nenhum']));
 
+// 1h. Sincronização HR60Play -> HR60 desktop (Parte 1, 2 e 3).
+const sid = formatSessionId(new Date(2026, 11, 20, 10, 5, 7));
+check('cloud: formatSessionId gera YYYY-MM-DD_HH-MM-SS', sid === '2026-12-20_10-05-07', sid);
+const rawDocObj = {
+  ownerUid: 'u1',
+  status: 'done',
+  rpe: 7,
+  gps: { distanceKm: 1.5, maxAltitudeM: null },
+  symptoms: ['cansaco'],
+  hasRedFlagSymptoms: false,
+};
+const roundTrip = fromFirestoreDoc({ name: 'projects/hr60play/databases/(default)/documents/treinos/' + sid, fields: toFirestoreFields(rawDocObj) });
+check('cloud: Firestore REST toFirestoreFields/fromFirestoreDoc preserva objetos, arrays e null',
+  roundTrip && roundTrip.id === sid && roundTrip.ownerUid === 'u1' &&
+  roundTrip.gps.distanceKm === 1.5 && roundTrip.gps.maxAltitudeM === null &&
+  roundTrip.symptoms[0] === 'cansaco' && roundTrip.hasRedFlagSymptoms === false);
+const goodPulse = evaluatePulseSamples([
+  { pulse: 155 }, { pulse: 152 }, { pulse: 146 }, { pulse: 138 },
+  { pulse: 129 }, { pulse: 121 }, { pulse: 117 }, { pulse: 117 },
+]);
+const badPulse = evaluatePulseSamples([{ pulse: 150 }, { pulse: 90 }, { pulse: 145 }, { pulse: 85 }, { pulse: 140 }]);
+check('cloud: evaluatePulseSamples aceita queda válida e rejeita leitura instável',
+  goodPulse.ok && goodPulse.peak === 155 && goodPulse.end === 117 && goodPulse.drop === 38 &&
+  !badPulse.ok && !evaluatePulseSamples([{ pulse: 120 }]).ok);
+const sumNoBr = buildResultSummaryText({ peak: 155, end: 117, drop: 38, dropPct: 24.5, breathing: null, rpe: 6 });
+check('cloud: buildResultSummaryText mostra "não medido" quando respiração é null e não diagnostica',
+  /155 bpm/.test(sumNoBr) && /não medido/.test(sumNoBr) && /não é diagnóstico/.test(sumNoBr));
+
 // 1e. Fusão espectral rPPG (honestidade: pulso constante fica plano, queda real é rastreada).
 function synthRgb(bpmFn, durSec = 60, fps = 30) {
   const N = durSec * fps;
@@ -186,7 +216,7 @@ check('rPPG fusão: rampa 162→117 bpm rastreia queda real mesmo com artefato 1
   rFirst + '→' + rLast + ' bpm');
 
 // 2. Syntax check dos ficheiros Node e HR60Play.
-for (const f of ['main.js', 'preload.js', 'src/demo-pulse.js', 'src/profiles.js', 'src/recovery-rppg.js', 'src/breathing.js', 'src/session-json.js', 'scripts/analyze-file.js', 'scripts/serve-hr60play.js', 'hr60play/app.js']) {
+for (const f of ['main.js', 'preload.js', 'src/demo-pulse.js', 'src/profiles.js', 'src/recovery-rppg.js', 'src/breathing.js', 'src/session-json.js', 'src/cloud-sync.js', 'scripts/analyze-file.js', 'scripts/serve-hr60play.js', 'hr60play/app.js']) {
   try {
     execSync('node --check ' + path.join(root, f), { stdio: 'pipe' });
     check('syntax OK: ' + f, true);
@@ -194,6 +224,18 @@ for (const f of ['main.js', 'preload.js', 'src/demo-pulse.js', 'src/profiles.js'
     check('syntax OK: ' + f, false, e.message);
   }
 }
+
+// 2a. Regras Firebase fechadas e zero segredos/chaves Firebase hardcoded.
+const fsRules = fs.readFileSync(path.join(root, 'firestore.rules'), 'utf8');
+const stRules = fs.readFileSync(path.join(root, 'storage.rules'), 'utf8');
+const fbJson = JSON.parse(fs.readFileSync(path.join(root, 'firebase.json'), 'utf8'));
+check('Firebase rules fechadas por autenticação (firestore.rules + storage.rules + firebase.json)',
+  fsRules.includes('request.auth != null') && fsRules.includes('ownerUid == request.auth.uid') &&
+  stRules.includes('request.auth.uid == uid') && fbJson.firestore && fbJson.storage && fbJson.hosting);
+const cloudModuleSrc = fs.readFileSync(path.join(root, 'hr60play', 'cloud-sync.js'), 'utf8');
+const nodeCloudSrc = fs.readFileSync(path.join(root, 'src', 'cloud-sync.js'), 'utf8');
+check('Nenhum segredo ou chave AIzaSy embutida nos clientes cloud',
+  !/AIza[0-9A-Za-z_-]{20,}/.test(cloudModuleSrc) && !/AIza[0-9A-Za-z_-]{20,}/.test(nodeCloudSrc));
 
 // 2b. HR60Play: todas as chaves HTML existem nos 4 idiomas e seletor mantém BR/US/ES/CN.
 const hpHtml = fs.readFileSync(path.join(root, 'hr60play', 'index.html'), 'utf8');
@@ -210,6 +252,9 @@ check('HR60Play mantém seletor BR/US/ES/CN',
   /<option value="en">US<\/option>/.test(hpHtml) &&
   /<option value="es">ES<\/option>/.test(hpHtml) &&
   /<option value="zh">CN<\/option>/.test(hpHtml));
+for (const id of ['hp-cloud-card', 'hp-cloud-consent', 'hp-preview-box']) {
+  check('HR60Play HTML tem #' + id, hpHtml.includes('id="' + id + '"'));
+}
 
 // 3. package.json: scripts e dependências.
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));

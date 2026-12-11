@@ -2,6 +2,32 @@
 
 Registro de atualizações entre agentes para manter o `main` sincronizado.
 
+## 2026-12-11 — Fase 3: Sincronização automática HR60Play → HR60 desktop (Firebase)
+### O que mudou
+- **Arquitetura & Segurança (`firebase.json`, `firestore.rules`, `firestore.indexes.json`, `storage.rules`):**
+  - Criado Web App `HR60Play` (`1:152783099337:web:eb6182faafc39a744ec418`) no projeto Firebase `hr60play`.
+  - Configuradas regras fechadas por dono autenticado (`request.auth != null && ownerUid == request.auth.uid` no Firestore; `request.auth.uid == uid` e limite 120 MB em `treinos/<uid>/<sessao>/` no Storage). Nenhuma chave privada ou `AIzaSy...` foi colocada no código: o app web e o desktop leem a config pública via `/__/firebase/init.json`.
+- **HR60Play — Upload automático, fila offline e prévia ao vivo (`hr60play/cloud-sync.js`, `hr60play/index.html`, `hr60play/styles.css`, `hr60play/app.js`):**
+  - Autenticação Firebase (E-mail/Senha) na tela inicial + lista **"Meus treinos na nuvem"**.
+  - Checkbox de consentimento explícito na etapa de check-in antes de enviar vídeo com rosto e dados de saúde para a nuvem.
+  - Fila offline em **IndexedDB** (`hr60play-offline-db`) guarda vídeo + JSON antes do envio e só remove após confirmação `status: "uploaded"` no Firestore; reenvia automaticamente ao reconectar (`online`) ou com backoff (`5 s → 15 s → 30 s`) e botão manual.
+  - Upload para `treinos/<uid>/<YYYY-MM-DD_HH-MM-SS>/video.mp4` (ou `.webm` fallback) e `session.json` + documento `treinos/<YYYY-MM-DD_HH-MM-SS>` com barra de progresso.
+  - Escuta em tempo real (`onSnapshot`) exibindo progresso (`1. Enviado → 2. Analisando → 3. Pronto`) e a prévia completa (pico, pulso aos 60 s, queda bpm/%, respiração ou `"não medido"`, resumo educativo e aviso médico), mantendo o download/compartilhamento manual funcionando. Traduzido nos 4 idiomas (`pt`, `en`, `es`, `zh`).
+- **HR60 desktop — Observador 30 s e análise automática (`src/cloud-sync.js`, `main.js`, `preload.js`, `index.html`, `styles.css`, `src/i18n.js`, `src/renderer.js`):**
+  - Motor REST Node (`FirebaseCloudSync`) usando `safeStorage` do Electron para cifrar o `refreshToken` localmente, verificando a cada 30 s (mais botão **"Verificar novos treinos"**) documentos com `status: "uploaded"`.
+  - Baixa `video.*` e `session.json` para `<userData>/treinos/<sessao>/`, marca `processing`, roda `scripts/analyze-file.js` + portão de qualidade honesto (`evaluatePulseSamples`), grava `done` (com pulso, queda bpm/%, respiração, clima, RPE e resumo em texto simples) ou `failed` com motivo claro sem apagar os arquivos, e salva automaticamente no `localStorage` (`recuperacao:historico`, deduplicado por `sessionId`) com toast + tela **Menu → Sincronização HR60Play**.
+
+### Deploy e limitações honestas
+- **Hosting (`https://hr60play.web.app`) e `/__/firebase/init.json`:** publicados e respondendo HTTP `200`.
+- **Firestore (`(default)` + `firestore.rules`):** habilitado, banco criado e regras publicadas com sucesso (`firebase deploy --only firestore:rules --project hr60play`).
+- **Pendente no Console do Firebase (ação única do dono da conta):**
+  1. Ativar provedor **E-mail/Senha** em Authentication (`https://console.firebase.google.com/project/hr60play/authentication/providers`).
+  2. Ativar o **Firebase Storage** em `https://console.firebase.google.com/project/hr60play/storage` (exige plano Blaze, gratuito dentro da cota de 5 GB) e rodar `firebase deploy --only storage --project hr60play`.
+- **Limitação do Electron:** usa polling REST a cada 30 s no processo principal em vez de `onSnapshot` gRPC para evitar dependências nativas extras; o HR60 desktop precisa estar aberto com chave real no `.env` (`DEMO_MODE=1` recusa publicar resultados simulados).
+
+### Testes após as edições
+- `npm run build:renderer` (`587.8 kb`) + `esbuild hr60play/cloud-sync.js` + `npm run smoke` passaram **100%** (cobrindo `src/cloud-sync.js`, regras fechadas, zero segredos no código, todas as chaves HTML/i18n nos 4 idiomas no HR60 e no HR60Play, e `boot-test.js`).
+
 ## 2026-12-11 — Publicação do HR60Play no Firebase Hosting
 - Criado o projeto Firebase **`hr60play`** e configurados `firebase.json` e `.firebaserc` apontando para `hr60play/`.
 - **URL pública HTTPS (pronta para celular):** https://hr60play.web.app (`firebase deploy --only hosting --project hr60play`).

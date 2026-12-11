@@ -48,6 +48,39 @@
       <strong>O que o celular mede de verdade:</strong> GPS (distância, velocidade e altitude quando há sinal), acelerômetro/giroscópio (movimento), câmera frontal (vídeo de 60 s) e clima pela internet via Open-Meteo (o celular não tem sensor de temperatura/umidade do ar). <strong>Não mede:</strong> suor, temperatura corporal nem batimento direto sem sensor.
     </div>
 
+    <div class="hp-cloud-account" id="hp-cloud-account-box">
+      <div class="hp-row-head">
+        <strong class="hp-label" style="margin:0" data-i18n="cloud.accountTitle">Sincronização automática (Firebase)</strong>
+        <span id="hp-cloud-badge" class="hp-status-pill" data-i18n="cloud.loggedOut">Desconectado</span>
+      </div>
+      <div id="hp-cloud-logged-out">
+        <p class="hp-hint" data-i18n="cloud.accountHint">Entre com sua conta para enviar o vídeo (.mp4) e o JSON direto ao HR60 desktop e receber a prévia aqui no celular.</p>
+        <div class="hp-auth-inputs">
+          <input type="email" id="hp-auth-email" class="hp-input" autocomplete="email" data-i18n-placeholder="cloud.emailPlaceholder" placeholder="seu@email.com">
+          <input type="password" id="hp-auth-password" class="hp-input" autocomplete="current-password" data-i18n-placeholder="cloud.passwordPlaceholder" placeholder="Senha (mín. 6 caracteres)">
+        </div>
+        <div class="hp-btn-row">
+          <button id="hp-btn-signin" type="button" class="hp-btn-mini hp-btn-mini-red" data-i18n="cloud.btnSignIn">Entrar</button>
+          <button id="hp-btn-signup" type="button" class="hp-btn-mini" data-i18n="cloud.btnSignUp">Criar conta</button>
+        </div>
+        <p id="hp-auth-error" class="hp-inline-err hidden" role="alert"></p>
+      </div>
+      <div id="hp-cloud-logged-in" class="hidden">
+        <div class="hp-row-head" style="margin-top:6px">
+          <span id="hp-auth-user-email" class="hp-user-email">—</span>
+          <button id="hp-btn-signout" type="button" class="hp-btn-mini" data-i18n="cloud.btnSignOut">Sair</button>
+        </div>
+        <div id="hp-pending-box" class="hp-notice hidden" style="margin:8px 0 0">
+          <span id="hp-pending-text"></span>
+          <button id="hp-btn-retry-pending" type="button" class="hp-btn-mini" style="margin-left:8px" data-i18n="cloud.btnRetryPending">Reenviar pendentes</button>
+        </div>
+        <details class="hp-json-details" id="hp-my-treinos-details" style="margin-top:8px">
+          <summary data-i18n="cloud.myWorkoutsTitle">Meus treinos na nuvem</summary>
+          <ul id="hp-my-treinos-list" class="hp-cloud-list"></ul>
+        </details>
+      </div>
+    </div>
+
     <div class="hp-field">
       <span class="hp-label" data-i18n="setup.chooseActivity">Escolha a atividade</span>
       <div class="hp-activity-grid" role="radiogroup" aria-label="Atividade">
@@ -184,6 +217,11 @@
       <p id="hp-weather-note" class="hp-hint" data-i18n="checkin.weatherHint">O celular não possui sensor de clima. Buscamos via Open-Meteo pelo GPS ou você pode digitar manualmente. O calor pode dificultar a recuperação.</p>
     </div>
 
+    <label class="hp-consent" id="hp-cloud-consent-wrap">
+      <input type="checkbox" id="hp-cloud-consent">
+      <span data-i18n-html="checkin.cloudConsent"><strong>Envio automático para análise no HR60:</strong> autorizo enviar o vídeo do rosto e os dados desta sessão para minha conta privada no Firebase, para o meu HR60 desktop analisar e exibir a prévia aqui. Sem esta autorização, nada é enviado (você ainda pode baixar os arquivos).</span>
+    </label>
+
     <button id="hp-btn-generate" type="button" class="hp-btn hp-btn-primary" data-i18n="checkin.btnGenerate">Gerar arquivos da sessão</button>
   </section>
 
@@ -197,6 +235,35 @@
     </div>
 
     <div id="hp-export-summary" class="hp-summary-grid"></div>
+
+    <div id="hp-cloud-card" class="hp-cloud-card">
+      <div class="hp-row-head">
+        <strong data-i18n="cloud.syncCardTitle">Sincronização &amp; prévia do HR60</strong>
+        <span id="hp-cloud-stage-pill" class="hp-status-pill">—</span>
+      </div>
+      <div class="hp-stage-steps" id="hp-stage-steps">
+        <span data-stage="uploaded" data-i18n="cloud.stageUploaded">1. Enviado</span>
+        <span data-stage="processing" data-i18n="cloud.stageProcessing">2. Analisando</span>
+        <span data-stage="done" data-i18n="cloud.stageDone">3. Pronto</span>
+      </div>
+      <div class="hp-progress" id="hp-upload-progress-wrap"><div id="hp-upload-bar"></div></div>
+      <p id="hp-cloud-status-msg" class="hp-hint" style="margin:6px 0"></p>
+      <p id="hp-cloud-error-msg" class="hp-inline-err hidden" role="alert"></p>
+      <button id="hp-btn-cloud-send" type="button" class="hp-btn hp-btn-secondary hidden" data-i18n="cloud.btnSendRetry">Enviar agora / Tentar novamente</button>
+
+      <div id="hp-preview-box" class="hp-preview-box hidden">
+        <h3 data-i18n="cloud.previewTitle">Prévia do resultado (HR60)</h3>
+        <div class="hp-summary-grid" id="hp-preview-grid">
+          <div class="hp-summary-tile"><span data-i18n="cloud.prevPeak">Pulso máximo</span><strong id="hp-prev-peak">—</strong></div>
+          <div class="hp-summary-tile"><span data-i18n="cloud.prevEnd">Pulso aos 60 s</span><strong id="hp-prev-end">—</strong></div>
+          <div class="hp-summary-tile"><span data-i18n="cloud.prevDrop">Queda em 1 min</span><strong id="hp-prev-drop">—</strong></div>
+          <div class="hp-summary-tile"><span data-i18n="cloud.prevBreathing">Respiração</span><strong id="hp-prev-breathing">—</strong></div>
+        </div>
+        <p id="hp-prev-summary-text" class="hp-hint"></p>
+        <button id="hp-btn-open-hr60" type="button" class="hp-btn hp-btn-primary" data-i18n="cloud.btnOpenHr60">Ver resultado completo no HR60</button>
+        <p id="hp-open-hr60-note" class="hp-ok hidden" data-i18n="cloud.openHr60Note">Resultado salvo e disponível na tela Resultado / Sincronização do seu app HR60 no computador.</p>
+      </div>
+    </div>
 
     <div class="hp-btn-stack">
       <button id="hp-btn-dl-json" type="button" class="hp-btn hp-btn-primary" data-i18n="export.btnJson">Baixar sessão (.json)</button>
@@ -218,6 +285,7 @@
   <p data-i18n="footer">HR60Play — apenas informação/educação, não é diagnóstico. A interpretação é com seu cardiologista.</p>
 </footer>
 
+<script type="module" src="cloud-sync.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

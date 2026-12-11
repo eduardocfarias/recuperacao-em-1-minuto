@@ -415,31 +415,39 @@
       <h2 data-i18n="activities.title">Exemplos de atividades</h2>
       <button type="button" class="secondary btn-back-flow" data-i18n="nav.backToTest">← Voltar ao teste</button>
     </div>
-    <p class="hint" data-i18n="activities.hint">O mesmo teste em 3 aparelhos: esforço com a câmera a medir o pulso ao vivo, depois 60 segundos parado para medir a recuperação. Só faça se o seu médico já liberou exercício leve a moderado. Pare imediatamente se sentir dor no peito, falta de ar fora do normal ou palpitações, e procure o seu médico.</p>
+    <p class="hint" data-i18n="activities.hint">O mesmo teste em 3 aparelhos: ~1 a 2 minutos de esforço moderado a forte com o rosto visível na câmera, seguido de 60 segundos parado para medir a recuperação. Só faça com liberação médica; pare imediatamente se sentir dor no peito, tontura ou palpitações.</p>
     <p class="hint" data-i18n-html="activities.warmup"><strong>Aquecimento:</strong> antes do esforço forte, faça 3 a 5 minutos leves no mesmo aparelho (percepção de esforço 2 a 3 de 0 a 10, consegue conversar normal). Nunca comece direto no esforço forte sem aquecer. Zona 2 não serve para este teste — é leve demais para subir o pulso o suficiente.</p>
 
-    <details>
-      <summary data-i18n="activities.rowSummary">Remo indoor</summary>
-      <div data-i18n-html="activities.rowHow"><p><strong>Como fazer:</strong> 2 minutos de remo em ritmo forte, mas controlado, com a câmera a ver o seu rosto. Depois pare, sente-se e fique parado 60 segundos.</p></div>
-      <div data-i18n-html="activities.rowShow"><p><strong>O que mostrar no vídeo:</strong> o pulso a subir durante o remo, o pico ao parar e a queda nos 60 segundos.</p></div>
-      <div data-i18n-html="activities.rowScript"><p><strong>Roteiro (55–60 s):</strong> “Será que o remo derruba o pulso mais rápido que a esteira? Hoje eu testo. Dois minutos de remo, câmera lendo meu pulso ao vivo. Olha o pico. Agora 60 segundos parado. Caiu tanto em um minuto. Salva esse vídeo e comenta: remo ou esteira?”</p></div>
-    </details>
+    <div class="activities-grid">
+      <figure class="activity-video-card">
+        <div class="activity-card-head">
+          <strong data-i18n="activities.rowSummary">Remo indoor</strong>
+          <span class="activity-badge" data-i18n="activities.durationTag">~1 min esforço + 60 s rec.</span>
+        </div>
+        <video controls muted playsinline preload="metadata" src="midia/remo.mp4"></video>
+        <figcaption data-i18n="activities.rowCaption">Câmera frontal na altura do rosto com luz difusa. Ao parar de remar, permaneça sentado e imóvel por 60 s.</figcaption>
+      </figure>
 
-    <details>
-      <summary data-i18n="activities.treadSummary">Esteira</summary>
-      <div data-i18n-html="activities.treadHow"><p><strong>Como fazer:</strong> 2 minutos de caminhada rápida ou corrida leve na esteira, com a câmera a ver o seu rosto. Depois pare, desça e fique parado 60 segundos.</p></div>
-      <div data-i18n-html="activities.treadShow"><p><strong>O que mostrar no vídeo:</strong> o pulso a subir na esteira, o pico ao parar e a queda nos 60 segundos — para comparar com o remo e a bike.</p></div>
-      <div data-i18n-html="activities.treadScript"><p><strong>Roteiro (55–60 s):</strong> “A esteira é o teste mais conhecido de todos, mas será que a recuperação é a melhor? Dois minutos aqui, câmera no meu rosto lendo o pulso. Pico. Agora 60 segundos parado. Essa foi a minha queda. Comenta: qual aparelho você quer ver no próximo?”</p></div>
-    </details>
+      <figure class="activity-video-card">
+        <div class="activity-card-head">
+          <strong data-i18n="activities.treadSummary">Esteira</strong>
+          <span class="activity-badge" data-i18n="activities.durationTag">~1 min esforço + 60 s rec.</span>
+        </div>
+        <video controls muted playsinline preload="metadata" src="midia/Esteira.mp4"></video>
+        <figcaption data-i18n="activities.treadCaption">Posicione o celular firme em frente ao painel. Ao parar a esteira, fique parado olhando para a câmera por 60 s.</figcaption>
+      </figure>
 
-    <details>
-      <summary data-i18n="activities.bikeSummary">Bike indoor</summary>
-      <div data-i18n-html="activities.bikeHow"><p><strong>Como fazer:</strong> 2 minutos de bike indoor em ritmo forte, mas controlado, com a câmera a ver o seu rosto. Depois pare de pedalar e fique parado 60 segundos.</p></div>
-      <div data-i18n-html="activities.bikeShow"><p><strong>O que mostrar no vídeo:</strong> o pulso a subir na bike, o pico ao parar e a queda nos 60 segundos — a bike costuma ser mais leve para as articulações, e o teste mostra se a recuperação acompanha.</p></div>
-      <div data-i18n-html="activities.bikeScript"><p><strong>Roteiro (55–60 s):</strong> “A bike é mais leve para o joelho, mas será que o coração recupera igual? Dois minutos pedalando, câmera lendo meu pulso. Pico. Agora 60 segundos parado. Essa foi a queda na bike. Salva e me diz: remo, esteira ou bike?”</p></div>
-    </details>
+      <figure class="activity-video-card">
+        <div class="activity-card-head">
+          <strong data-i18n="activities.bikeSummary">Bike indoor</strong>
+          <span class="activity-badge" data-i18n="activities.durationTag">~1 min esforço + 60 s rec.</span>
+        </div>
+        <video controls muted playsinline preload="metadata" src="midia/bike.mp4"></video>
+        <figcaption data-i18n="activities.bikeCaption">Use luz frontal difusa (evite reflexo direto de suor na testa) e fique imóvel por 60 s após parar de pedalar.</figcaption>
+      </figure>
+    </div>
 
-    <p class="hint" data-i18n="activities.tip">Dica de gravação: filme o aparelho e a tela do app ao mesmo tempo, para o público ver o pulso subindo e caindo. Os números são só informação — a interpretação é com o seu cardiologista.</p>
+    <p class="hint" data-i18n="activities.tip">Dica: ao subir seu vídeo em "Subir vídeo gravado", marque o ponto exato em que parou o exercício (início da recuperação) e deixe 60 s até o final. Os números são apenas informativos — a interpretação é sempre com o seu cardiologista.</p>
   </section>
 
   <!-- 8. SOBRE O DESENVOLVEDOR -->

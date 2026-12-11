@@ -2,6 +2,10 @@
 
 Registro de atualizações entre agentes para manter o `main` sincronizado.
 
+## 2026-12-11 — Publicação do HR60Play no Firebase Hosting
+- Criado o projeto Firebase **`hr60play`** e configurados `firebase.json` e `.firebaserc` apontando para `hr60play/`.
+- **URL pública HTTPS (pronta para celular):** https://hr60play.web.app (`firebase deploy --only hosting --project hr60play`).
+
 ## 2026-12-11 — Fase 2: Ideias 2, 8 e 9 no HR60 + app companheiro HR60Play
 ### Parte A — Melhorias no HR60 Desktop
 - **Ideia 2 — Recuperação da respiração (`src/breathing.js`, `scripts/analyze-file.js`, `main.js`, `src/demo-pulse.js`, `src/renderer.js`, `index.html`, `styles.css`, `src/i18n.js`):**

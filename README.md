@@ -40,7 +40,7 @@ Grave o treino no celular (remo, esteira ou bike indoor) e analise-o depois no P
 
 ## HR60Play — app web companheiro de celular (`hr60play/`)
 
-O **HR60Play** é uma SPA leve e sem instalação (em `hr60play/`) feita para rodar no navegador do celular durante o treino:
+O **HR60Play** é uma SPA leve e sem instalação (em `hr60play/`), publicada em **https://hr60play.web.app** (Firebase Hosting), feita para rodar no navegador do celular durante o treino:
 
 1. **Durante o treino:** coleta **GPS** (`watchPosition` — distância, velocidade média e altitude máxima), confirmação de movimento por **acelerômetro/giroscópio** (`devicemotion` / `deviceorientation`) e **clima ambiente** via **Open-Meteo** (sem chave de API).
 2. **Recuperação (60 s):** guia a gravação de 62 s na câmera frontal (`MediaRecorder`) e permite também seguir sem vídeo se a pessoa preferir gravar na câmera nativa do celular.

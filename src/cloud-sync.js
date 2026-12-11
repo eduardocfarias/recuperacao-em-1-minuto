@@ -8,6 +8,7 @@ const { dropPercent } = require('./profiles');
 const { parseSessionJson } = require('./session-json');
 
 const DEFAULT_CONFIG_URL = 'https://hr60play.web.app/__/firebase/init.json';
+const DEFAULT_POLL_MS = 5 * 60 * 1000;
 
 function formatSessionId(date = new Date()) {
   const d = date instanceof Date ? date : new Date(date);
@@ -167,6 +168,7 @@ class FirebaseCloudSync {
     this.config = null;
     this.auth = null; // { email, uid, refreshToken, idToken, expiresAtMs }
     this.busy = false;
+    this.autoSync = true;
     this.pollTimer = null;
     this.recentItems = [];
     this.lastError = null;
@@ -183,7 +185,9 @@ class FirebaseCloudSync {
       email: this.auth ? this.auth.email : null,
       uid: this.auth ? this.auth.uid : null,
       busy: this.busy,
+      autoSync: this.autoSync,
       polling: Boolean(this.pollTimer),
+      pollIntervalMin: Math.round(DEFAULT_POLL_MS / 60000),
       syncState: this.syncState,
       items: this.recentItems,
       configReady: Boolean(this.config),
@@ -229,6 +233,7 @@ class FirebaseCloudSync {
       const payload = {
         email: this.auth.email,
         uid: this.auth.uid,
+        autoSync: this.autoSync,
         encryptedToken: this.encryptSecret(this.auth.refreshToken),
       };
       fs.writeFileSync(this.sessionFile, JSON.stringify(payload), 'utf8');
@@ -264,7 +269,7 @@ class FirebaseCloudSync {
     this.lastError = null;
     this.saveSessionToDisk();
     this.emit({ type: 'auth', ...this.getStatusSnapshot() });
-    this.startPolling();
+    if (this.autoSync) this.startPolling();
     this.checkNow().catch(() => {});
     return this.getStatusSnapshot();
   }
@@ -325,6 +330,7 @@ class FirebaseCloudSync {
     if (!fs.existsSync(this.sessionFile)) return false;
     try {
       const raw = JSON.parse(fs.readFileSync(this.sessionFile, 'utf8'));
+      if (typeof raw.autoSync === 'boolean') this.autoSync = raw.autoSync;
       const refreshToken = this.decryptSecret(raw.encryptedToken);
       if (!refreshToken || !raw.uid) return false;
       this.auth = {
@@ -336,7 +342,7 @@ class FirebaseCloudSync {
       };
       await this.refreshIdToken();
       this.emit({ type: 'auth', ...this.getStatusSnapshot() });
-      this.startPolling();
+      if (this.autoSync) this.startPolling();
       this.checkNow().catch(() => {});
       return true;
     } catch (e) {
@@ -652,8 +658,23 @@ class FirebaseCloudSync {
     }
   }
 
-  startPolling(intervalMs = 30_000) {
+  setAutoSync(enabled) {
+    this.autoSync = Boolean(enabled);
+    if (this.auth && this.auth.uid) {
+      this.saveSessionToDisk();
+      if (this.autoSync) this.startPolling();
+      else this.stopPolling();
+    } else if (!this.autoSync) {
+      this.stopPolling();
+    }
+    const snap = this.getStatusSnapshot();
+    this.emit({ type: 'auth', ...snap });
+    return snap;
+  }
+
+  startPolling(intervalMs = DEFAULT_POLL_MS) {
     this.stopPolling();
+    if (!this.autoSync) return;
     this.pollTimer = setInterval(() => {
       this.checkNow().catch(() => {});
     }, intervalMs);

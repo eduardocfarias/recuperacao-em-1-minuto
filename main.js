@@ -171,6 +171,10 @@ ipcMain.handle('recuperacao:cloud-check', async () => {
   const snap = await initCloudSync().checkNow();
   return { ok: true, status: snap };
 });
+ipcMain.handle('recuperacao:cloud-set-autosync', (_ev, enabled) => {
+  const snap = initCloudSync().setAutoSync(Boolean(enabled));
+  return { ok: true, status: snap };
+});
 
 app.whenReady().then(() => {
   createWindow();

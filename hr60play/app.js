@@ -112,6 +112,13 @@
       'cloud.stageDone': '3. Pronto',
       'cloud.btnSendRetry': 'Enviar agora / Tentar novamente',
       'cloud.btnSignInAndSend': 'Entrar e enviar agora',
+      'cloud.btnEnableNotif': 'Ativar alertas',
+      'cloud.notifActive': 'Alertas ativos',
+      'cloud.stageFailed': 'Falhou',
+      'cloud.notifyFailedTitle': 'HR60Play — Falha na leitura do vídeo',
+      'cloud.notifyDoneTitle': 'HR60Play — Resultado pronto',
+      'cloud.notifyFailedBanner': 'Erro na leitura de {id}: {reason}',
+      'cloud.notifyDoneBanner': 'Resultado pronto para {id}: {peak} → {end} bpm.',
       'cloud.previewTitle': 'Prévia do resultado (HR60)',
       'cloud.prevPeak': 'Pulso máximo',
       'cloud.prevEnd': 'Pulso aos 60 s',
@@ -234,6 +241,13 @@
       'cloud.stageDone': '3. Ready',
       'cloud.btnSendRetry': 'Upload now / Retry',
       'cloud.btnSignInAndSend': 'Sign in and upload now',
+      'cloud.btnEnableNotif': 'Enable alerts',
+      'cloud.notifActive': 'Alerts on',
+      'cloud.stageFailed': 'Failed',
+      'cloud.notifyFailedTitle': 'HR60Play — Video reading failed',
+      'cloud.notifyDoneTitle': 'HR60Play — Result ready',
+      'cloud.notifyFailedBanner': 'Reading error on {id}: {reason}',
+      'cloud.notifyDoneBanner': 'Result ready for {id}: {peak} → {end} bpm.',
       'cloud.previewTitle': 'Result preview (HR60)',
       'cloud.prevPeak': 'Peak pulse',
       'cloud.prevEnd': 'Pulse at 60 s',
@@ -356,6 +370,13 @@
       'cloud.stageDone': '3. Listo',
       'cloud.btnSendRetry': 'Enviar ahora / Reintentar',
       'cloud.btnSignInAndSend': 'Entrar y enviar ahora',
+      'cloud.btnEnableNotif': 'Activar alertas',
+      'cloud.notifActive': 'Alertas activas',
+      'cloud.stageFailed': 'Falló',
+      'cloud.notifyFailedTitle': 'HR60Play — Error al leer el vídeo',
+      'cloud.notifyDoneTitle': 'HR60Play — Resultado listo',
+      'cloud.notifyFailedBanner': 'Error de lectura en {id}: {reason}',
+      'cloud.notifyDoneBanner': 'Resultado listo para {id}: {peak} → {end} bpm.',
       'cloud.previewTitle': 'Vista previa del resultado (HR60)',
       'cloud.prevPeak': 'Pulso máximo',
       'cloud.prevEnd': 'Pulso a los 60 s',
@@ -478,6 +499,13 @@
       'cloud.stageDone': '3. 已完成',
       'cloud.btnSendRetry': '立即发送 / 重试',
       'cloud.btnSignInAndSend': '登录并立即发送',
+      'cloud.btnEnableNotif': '开启提醒',
+      'cloud.notifActive': '提醒已开启',
+      'cloud.stageFailed': '失败',
+      'cloud.notifyFailedTitle': 'HR60Play — 视频读取失败',
+      'cloud.notifyDoneTitle': 'HR60Play — 分析已完成',
+      'cloud.notifyFailedBanner': '{id} 读取失败：{reason}',
+      'cloud.notifyDoneBanner': '{id} 分析完成：{peak} → {end} bpm。',
       'cloud.previewTitle': '结果预览（HR60）',
       'cloud.prevPeak': '峰值心率',
       'cloud.prevEnd': '60 秒心率',
@@ -616,6 +644,9 @@
   let currentSessionId = null;
   let currentVideoExt = 'mp4';
   let unsubscribeDoc = null;
+  let unsubscribeList = null;
+  let knownTreinoStatuses = new Map();
+  let initialTreinosLoaded = false;
   let retryTimerId = null;
   let retryAttempt = 0;
 
@@ -1289,6 +1320,101 @@
     });
 
     // ---- Sincronização Firebase + Fila Offline + Prévia ao Vivo ----------
+    function showNotifyBanner(isOk, text) {
+      const banner = $('hp-cloud-notify-banner');
+      const txt = $('hp-cloud-notify-text');
+      if (!banner || !txt) return;
+      txt.textContent = text;
+      banner.classList.toggle('ok', Boolean(isOk));
+      banner.classList.remove('hidden');
+    }
+
+    function pushBrowserNotification(title, body) {
+      try {
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+          new Notification(title, { body });
+        }
+      } catch (_) {}
+    }
+
+    function updateNotifButtonUi() {
+      const btn = $('hp-btn-enable-notif');
+      if (!btn) return;
+      if (typeof Notification === 'undefined') {
+        btn.classList.add('hidden');
+        return;
+      }
+      const granted = Notification.permission === 'granted';
+      btn.textContent = t(granted ? 'cloud.notifActive' : 'cloud.btnEnableNotif');
+      btn.disabled = granted;
+    }
+
+    function renderCloudWorkoutsList(items) {
+      const ul = $('hp-my-treinos-list');
+      if (!ul) return;
+      while (ul.firstChild) ul.removeChild(ul.firstChild);
+      if (!items.length) {
+        const li = document.createElement('li');
+        li.textContent = t('cloud.myWorkoutsEmpty');
+        ul.appendChild(li);
+        return;
+      }
+      for (const tr of items.slice(0, 8)) {
+        const sid = tr.id || tr.sessionId;
+        const li = document.createElement('li');
+        const row = document.createElement('div');
+        row.className = 'hp-cloud-list-row';
+        const left = document.createElement('span');
+        left.textContent = sid + ' · ' + (tr.activity ? t('activity.' + tr.activity) : '');
+        const right = document.createElement('strong');
+        if (tr.status === 'done' && tr.result) {
+          right.textContent = tr.result.peak + '→' + tr.result.end + ' bpm';
+          right.style.color = '#166534';
+        } else if (tr.status === 'failed') {
+          right.textContent = t('cloud.stageFailed');
+          right.style.color = '#b91c1c';
+        } else {
+          right.textContent = t('cloud.stage' + (tr.status === 'processing' ? 'Processing' : 'Uploaded'));
+        }
+        row.appendChild(left);
+        row.appendChild(right);
+        li.appendChild(row);
+        if (tr.status === 'failed' && tr.errorReason) {
+          const errLine = document.createElement('div');
+          errLine.className = 'hp-cloud-list-err';
+          errLine.textContent = tr.errorReason;
+          li.appendChild(errLine);
+        }
+        ul.appendChild(li);
+      }
+    }
+
+    function handleTreinosSnapshot(items) {
+      renderCloudWorkoutsList(items);
+      for (const tr of items) {
+        const sid = tr.id || tr.sessionId;
+        const prevStatus = knownTreinoStatuses.get(sid);
+        knownTreinoStatuses.set(sid, tr.status);
+        const transitioned = initialTreinosLoaded && prevStatus && prevStatus !== tr.status;
+        if (!transitioned) continue;
+        if (tr.status === 'failed') {
+          const reason = tr.errorReason || t('cloud.msgFailed');
+          showNotifyBanner(false, t('cloud.notifyFailedBanner').replace('{id}', sid).replace('{reason}', reason));
+          pushBrowserNotification(t('cloud.notifyFailedTitle'), sid + ': ' + reason);
+        } else if (tr.status === 'done' && tr.result) {
+          showNotifyBanner(
+            true,
+            t('cloud.notifyDoneBanner')
+              .replace('{id}', sid)
+              .replace('{peak}', String(tr.result.peak))
+              .replace('{end}', String(tr.result.end)),
+          );
+          pushBrowserNotification(t('cloud.notifyDoneTitle'), tr.result.summaryText || (sid + ': ' + tr.result.peak + '→' + tr.result.end + ' bpm'));
+        }
+      }
+      initialTreinosLoaded = true;
+    }
+
     function updateCloudAuthUi(user) {
       const badge = $('hp-cloud-badge');
       const outBox = $('hp-cloud-logged-out');
@@ -1302,7 +1428,17 @@
       if (outBox) outBox.classList.toggle('hidden', signedIn);
       if (inBox) inBox.classList.toggle('hidden', !signedIn);
       if (uEmail) uEmail.textContent = signedIn ? (user.email || user.uid) : '—';
-      if (signedIn) refreshMyCloudWorkouts();
+      updateNotifButtonUi();
+      if (unsubscribeList) { try { unsubscribeList(); } catch (_) {} unsubscribeList = null; }
+      knownTreinoStatuses = new Map();
+      initialTreinosLoaded = false;
+      if (signedIn) {
+        refreshMyCloudWorkouts();
+        const cloud = window.HR60PlayCloud;
+        if (cloud && typeof cloud.subscribeMyTreinos === 'function') {
+          unsubscribeList = cloud.subscribeMyTreinos(handleTreinosSnapshot);
+        }
+      }
     }
 
     async function refreshMyCloudWorkouts() {
@@ -1318,29 +1454,7 @@
       if (!cloud.getUser()) return;
       try {
         const items = await cloud.listMyTreinos();
-        const ul = $('hp-my-treinos-list');
-        if (!ul) return;
-        while (ul.firstChild) ul.removeChild(ul.firstChild);
-        if (!items.length) {
-          const li = document.createElement('li');
-          li.textContent = t('cloud.myWorkoutsEmpty');
-          ul.appendChild(li);
-          return;
-        }
-        for (const tr of items.slice(0, 8)) {
-          const li = document.createElement('li');
-          const left = document.createElement('span');
-          left.textContent = (tr.id || tr.sessionId) + ' · ' + (tr.activity ? t('activity.' + tr.activity) : '');
-          const right = document.createElement('strong');
-          if (tr.status === 'done' && tr.result) {
-            right.textContent = tr.result.peak + '→' + tr.result.end + ' bpm';
-          } else {
-            right.textContent = t('cloud.stage' + (tr.status === 'processing' ? 'Processing' : (tr.status === 'done' ? 'Done' : 'Uploaded')));
-          }
-          li.appendChild(left);
-          li.appendChild(right);
-          ul.appendChild(li);
-        }
+        renderCloudWorkoutsList(items);
       } catch (_) {}
     }
 
@@ -1375,9 +1489,13 @@
       if (st === 'processing' && msgEl) msgEl.textContent = t('cloud.msgProcessing');
       if (st === 'failed') {
         if (msgEl) msgEl.textContent = t('cloud.msgFailed');
+        const reason = docData.errorReason || t('cloud.msgFailed');
         if (errEl) {
-          errEl.textContent = docData.errorReason || t('cloud.msgFailed');
+          errEl.textContent = reason;
           errEl.classList.remove('hidden');
+        }
+        if (currentSessionId) {
+          showNotifyBanner(false, t('cloud.notifyFailedBanner').replace('{id}', currentSessionId).replace('{reason}', reason));
         }
       }
       if (st === 'done' && docData.result) {
@@ -1596,6 +1714,21 @@
     $('hp-btn-open-hr60').addEventListener('click', () => {
       if ($('hp-open-hr60-note')) $('hp-open-hr60-note').classList.remove('hidden');
     });
+    if ($('hp-btn-notify-close')) {
+      $('hp-btn-notify-close').addEventListener('click', () => {
+        if ($('hp-cloud-notify-banner')) $('hp-cloud-notify-banner').classList.add('hidden');
+      });
+    }
+    if ($('hp-btn-enable-notif')) {
+      $('hp-btn-enable-notif').addEventListener('click', async () => {
+        try {
+          if (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function') {
+            await Notification.requestPermission();
+            updateNotifButtonUi();
+          }
+        } catch (_) {}
+      });
+    }
     window.addEventListener('online', async () => {
       const cloud = window.HR60PlayCloud;
       if (!cloud || !cloud.getUser()) return;

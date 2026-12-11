@@ -29,6 +29,10 @@
   </div>
 </header>
 <p id="hp-status-line" class="status" data-i18n="hp.companion">Companheiro móvel HR60</p>
+<div id="hp-cloud-notify-banner" class="hp-notify-banner hidden" role="alert">
+  <span id="hp-cloud-notify-text"></span>
+  <button id="hp-btn-notify-close" type="button" class="nav-close" aria-label="Fechar">✕</button>
+</div>
 
 <main class="hp-main">
   <ol class="steps hp-steps" aria-label="Etapas">
@@ -94,7 +98,10 @@
           <div id="hp-cloud-logged-in" class="hidden">
             <div class="hp-row-head" style="margin-top:6px">
               <span id="hp-auth-user-email" class="hp-user-email">—</span>
-              <button id="hp-btn-signout" type="button" class="hp-btn-mini" data-i18n="cloud.btnSignOut">Sair</button>
+              <div class="hp-btn-row">
+                <button id="hp-btn-enable-notif" type="button" class="hp-btn-mini" data-i18n="cloud.btnEnableNotif">Ativar alertas</button>
+                <button id="hp-btn-signout" type="button" class="hp-btn-mini" data-i18n="cloud.btnSignOut">Sair</button>
+              </div>
             </div>
             <div id="hp-pending-box" class="hp-notice hidden" style="margin:8px 0 0">
               <span id="hp-pending-text"></span>

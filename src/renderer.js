@@ -284,6 +284,7 @@ async function finishRecovery() {
 // do corte; o pico é o maior pulso medido na janela de 60 s, e pode ficar
 // um pouco abaixo do pico real no instante em que a pessoa parou.
 let uploadVideo = null;      // elemento <video> de pré-visualização
+let uploadStart = 0;         // segundos: início do treino
 let uploadCut = 0;           // segundos: momento em que saiu do treino
 let uploadDuration = 0;      // segundos: duração total do vídeo
 let uploadSamples = [];      // { t, pulse } — t em segundos desde o corte
@@ -296,8 +297,33 @@ function fmtClockUpload(totalSeconds) {
   return fmtClock(Math.max(0, Math.floor(totalSeconds)));
 }
 
+function setUploadStart(seconds) {
+  uploadStart = Math.max(0, Math.min(uploadDuration || 0, seconds));
+  if (uploadStart > uploadCut) {
+    uploadCut = uploadStart;
+    const cutRange = $('upload-cut-range');
+    if (cutRange) cutRange.value = String(uploadCut);
+    const cutLabel = $('upload-cut-time');
+    if (cutLabel) cutLabel.textContent = fmtClockUpload(uploadCut);
+  }
+  const range = $('upload-start-range');
+  if (range) range.value = String(uploadStart);
+  const label = $('upload-start-time');
+  if (label) label.textContent = fmtClockUpload(uploadStart);
+  if (uploadVideo && Number.isFinite(uploadVideo.duration)) {
+    uploadVideo.currentTime = uploadStart;
+  }
+}
+
 function setUploadCut(seconds) {
   uploadCut = Math.max(0, Math.min(uploadDuration || 0, seconds));
+  if (uploadCut < uploadStart) {
+    uploadStart = uploadCut;
+    const startRange = $('upload-start-range');
+    if (startRange) startRange.value = String(uploadStart);
+    const startLabel = $('upload-start-time');
+    if (startLabel) startLabel.textContent = fmtClockUpload(uploadStart);
+  }
   const range = $('upload-cut-range');
   if (range) range.value = String(uploadCut);
   const label = $('upload-cut-time');
@@ -347,7 +373,8 @@ async function analyzeUpload() {
   }
   uploadSamples = [];
   phase = 'upload-analyzing';
-  setStatus(t('upload.statusAnalyzing'));
+  const totalWindow = Math.max(60, (uploadCut - uploadStart) + 60);
+  setStatus(uploadCut > uploadStart ? t('upload.statusExercise') : t('upload.statusAnalyzing'));
   const pulseEl = $('upload-pulse-value');
   const bar = $('upload-bar');
   if (pulseEl) pulseEl.textContent = '—';
@@ -356,17 +383,27 @@ async function analyzeUpload() {
   if (config.demoMode) {
     // SIMULAÇÃO: curva plausível — sobe até ao pico e cai na recuperação.
     uploadDemo = makeDemoPulse();
-    for (let i = 0; i < 45; i++) uploadDemo.tick();
-    uploadDemo.startRecovery();
-    uploadVideo.currentTime = uploadCut;
+    let switchedToRecovery = false;
+    if (uploadCut <= uploadStart) {
+      for (let i = 0; i < 45; i++) uploadDemo.tick();
+      uploadDemo.startRecovery();
+      switchedToRecovery = true;
+    }
+    uploadVideo.currentTime = uploadStart;
     try { await uploadVideo.play(); } catch (e) { /* reprodução bloqueada — segue na mesma */ }
     uploadInterval = setInterval(() => {
-      const rel = uploadVideo.currentTime - uploadCut;
-      if (rel >= 60 || uploadVideo.ended) { finishUpload(); return; }
+      const now = uploadVideo.currentTime;
+      const rel = now - uploadStart;
+      if (!switchedToRecovery && now >= uploadCut) {
+        uploadDemo.startRecovery();
+        switchedToRecovery = true;
+        setStatus(t('upload.statusRecovery'));
+      }
+      if (now >= uploadCut + 60 || uploadVideo.ended) { finishUpload(); return; }
       const { pulse } = uploadDemo.tick();
       uploadSamples.push({ t: rel, pulse });
       if (pulseEl) pulseEl.textContent = pulse;
-      if (bar) bar.style.width = Math.min(100, (rel / 60) * 100) + '%';
+      if (bar) bar.style.width = Math.min(100, Math.max(0, rel / totalWindow) * 100) + '%';
     }, 1000);
     return;
   }
@@ -384,7 +421,7 @@ async function analyzeUpload() {
       ? m.cardio.pulseRate[m.cardio.pulseRate.length - 1].value
       : null;
     if (!pulse) return;
-    const rel = uploadVideo.currentTime - uploadCut;
+    const rel = uploadVideo.currentTime - uploadStart;
     if (rel < 0) return;
     uploadSamples.push({ t: rel, pulse: Math.round(pulse) });
     if (pulseEl) pulseEl.textContent = Math.round(pulse);
@@ -398,12 +435,18 @@ async function analyzeUpload() {
   const stream = uploadVideo.captureStream();
   uploadSdk.useMediaStream(stream);
   await uploadSdk.start();
-  uploadVideo.currentTime = uploadCut;
+  uploadVideo.currentTime = uploadStart;
   try { await uploadVideo.play(); } catch (e) { /* reprodução bloqueada — segue na mesma */ }
+  let inRecovery = false;
   uploadInterval = setInterval(() => {
-    const rel = uploadVideo.currentTime - uploadCut;
-    if (bar) bar.style.width = Math.min(100, Math.max(0, rel / 60) * 100) + '%';
-    if (rel >= 60 || uploadVideo.ended) finishUpload();
+    const now = uploadVideo.currentTime;
+    const rel = now - uploadStart;
+    if (!inRecovery && now >= uploadCut) {
+      inRecovery = true;
+      setStatus(t('upload.statusRecovery'));
+    }
+    if (bar) bar.style.width = Math.min(100, Math.max(0, rel / totalWindow) * 100) + '%';
+    if (now >= uploadCut + 60 || uploadVideo.ended) finishUpload();
   }, 500);
 }
 
@@ -417,10 +460,17 @@ function resetUpload() {
     uploadVideo.removeAttribute('src');
     uploadVideo.load();
   }
+  uploadStart = 0;
   uploadCut = 0;
   uploadDuration = 0;
   uploadSamples = [];
   uploadDemo = null;
+  const startRange = $('upload-start-range');
+  if (startRange) { startRange.max = '0'; startRange.value = '0'; startRange.disabled = true; }
+  const startTime = $('upload-start-time');
+  if (startTime) startTime.textContent = '00:00';
+  const markStart = $('btn-upload-mark-start');
+  if (markStart) markStart.disabled = true;
   const range = $('upload-cut-range');
   if (range) { range.max = '0'; range.value = '0'; range.disabled = true; }
   const dur = $('upload-duration');
@@ -665,6 +715,13 @@ window.addEventListener('DOMContentLoaded', () => {
       uploadVideo.load();
       uploadVideo.onloadedmetadata = () => {
         uploadDuration = uploadVideo.duration || 0;
+        const startRange = $('upload-start-range');
+        if (startRange) {
+          startRange.max = String(uploadDuration);
+          startRange.step = '0.1';
+          startRange.value = '0';
+          startRange.disabled = false;
+        }
         const range = $('upload-cut-range');
         if (range) {
           range.max = String(uploadDuration);
@@ -674,15 +731,28 @@ window.addEventListener('DOMContentLoaded', () => {
         }
         const dur = $('upload-duration');
         if (dur) dur.textContent = fmtClockUpload(uploadDuration);
+        const markStart = $('btn-upload-mark-start');
+        if (markStart) markStart.disabled = false;
         const mark = $('btn-upload-mark');
         if (mark) mark.disabled = false;
         const analyze = $('btn-upload-analyze');
         if (analyze) analyze.disabled = false;
+        setUploadStart(0);
         setUploadCut(0);
         setStatus(t('upload.statusIdle'));
       };
     });
   }
+  const uploadStartRange = $('upload-start-range');
+  if (uploadStartRange) {
+    uploadStartRange.addEventListener('input', () => {
+      setUploadStart(parseFloat(uploadStartRange.value) || 0);
+    });
+  }
+  on('btn-upload-mark-start', 'click', () => {
+    if (!uploadVideo || !Number.isFinite(uploadVideo.currentTime)) return;
+    setUploadStart(uploadVideo.currentTime);
+  });
   const uploadRange = $('upload-cut-range');
   if (uploadRange) {
     uploadRange.addEventListener('input', () => {

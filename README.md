@@ -6,6 +6,14 @@ A webcam lê o seu pulso durante um treino moderado a forte (por exemplo, 2 minu
 
 > **Apenas informação/educação.** Isto não é um diagnóstico nem aconselhamento médico. Interprete o resultado com o seu cardiologista e nunca altere nem pare medicação por conta própria.
 
+## Como foi construído
+
+Este app foi construído por **duas IAs e uma pessoa**: Eduardo Farias, com a ajuda dos assistentes de IA Bossa (Muse) e um segundo agente de IA.
+
+O conhecimento por trás dele não veio das IAs — veio da experiência vivida do Eduardo, que sofreu um infarto, tem 3 stents e hoje corre maratonas. Foi esse conhecimento, adquirido muito antes das IAs, que deu origem à ferramenta: uma forma de nos monitorizarmos com o que temos mais próximo — a câmara do computador ou do celular que já carregamos connosco.
+
+As IAs foram as ferramentas. A ideia, a história e o teste real são humanos.
+
 ## O que faz
 
 1. **Consentimento** — explica o uso da câmara, o processamento local, a ausência de gravação/armazenamento e a ausência de diagnóstico. A câmara só liga depois de aceitar. Aqui escolhe-se também o **perfil** (sedentário / cardiopata / atleta), guardado apenas neste computador: muda só o texto e a sugestão de ritmo do exercício — nunca thresholds nem conselhos médicos personalizados.

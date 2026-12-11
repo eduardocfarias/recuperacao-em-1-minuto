@@ -75,7 +75,13 @@ The project keeps evolving — newest first.
 - After each test, the app asks **how you felt**: perceived exertion (0–10), feeling, and symptoms (including chest pain, unusual breathlessness, dizziness and palpitations — with a highlighted warning to seek a doctor).
 - Each result now records **temperature (°C) and humidity (%)** as context — heat makes recovery harder.
 - **HR60Play**, a companion web app for your phone: https://hr60play.web.app — follow your workout on the phone, record the 60 seconds of recovery, and export the session (.json + video) to analyse in HR60.
-- **In progress — automatic sync:** HR60Play will send the video and JSON straight to the server (`treinos/<date-time>/`), HR60 desktop will watch, download and analyse automatically, and the result preview will come back to HR60Play on the phone. Uploads only happen with your explicit consent; the desktop app still processes everything locally.
+
+### Dec 11, 2026 — Phase 3: automatic HR60Play → HR60 sync (built)
+
+- HR60Play now uploads the video and JSON automatically to the server (`treinos/<date-time>/`), with an offline queue that retries when the connection returns.
+- HR60 desktop watches for new workouts (every 30 s), downloads them, runs the same analysis with the same honest quality gate, and writes the result back.
+- The result preview (peak, 60 s pulse, drop in bpm and %, breathing) appears in HR60Play on the phone, with the status Enviado → Analisando → Pronto.
+- Uploads only happen with your explicit consent; the desktop app still processes everything locally. First end-to-end test with a real login is still pending.
 
 ## How to run it
 

@@ -3,282 +3,305 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#020b16">
   <title>HR60Play</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="hp-header">
-  <div class="hp-brand">
-    <span class="hp-dot" aria-hidden="true"></span>
-    <strong>HR60Play</strong>
-    <span class="hp-subpill" data-i18n="hp.companion">Companheiro móvel HR60</span>
+<header class="hp-top-header">
+  <img class="brand-banner" src="assets/hr60-banner.png" alt="HR60 — Heart Rate Recovery. One Minute. One Heart. One Metric.">
+  <div class="header-tools">
+    <span class="hp-brand-pill">
+      <span class="hp-dot" aria-hidden="true"></span>
+      <strong>HR60Play</strong>
+    </span>
+    <span id="hp-current-step-pill" class="nav-current-pill" data-i18n="step.setup">Preparar</span>
+    <label class="lang-selector" for="hp-lang-select">
+      <span class="lang-selector-label" aria-hidden="true">🌐</span>
+      <select id="hp-lang-select" class="lang-select" aria-label="BR / US / ES / CN">
+        <option value="pt">BR</option>
+        <option value="en">US</option>
+        <option value="es">ES</option>
+        <option value="zh">CN</option>
+      </select>
+    </label>
   </div>
-  <label class="hp-lang-wrap" for="hp-lang-select">
-    <span aria-hidden="true">🌐</span>
-    <select id="hp-lang-select" class="hp-lang-select" aria-label="BR / US / ES / CN">
-      <option value="pt">BR</option>
-      <option value="en">US</option>
-      <option value="es">ES</option>
-      <option value="zh">CN</option>
-    </select>
-  </label>
 </header>
+<p id="hp-status-line" class="status" data-i18n="hp.companion">Companheiro móvel HR60</p>
 
 <main class="hp-main">
-  <ol class="hp-steps" aria-label="Etapas">
-    <li class="active" data-step="setup">1</li>
-    <li data-step="workout">2</li>
-    <li data-step="recovery">3</li>
-    <li data-step="checkin">4</li>
-    <li data-step="export">5</li>
+  <ol class="steps hp-steps" aria-label="Etapas">
+    <li class="active" data-step="setup"><span class="step-num">1</span><span data-i18n="step.setup">Preparar</span></li>
+    <li data-step="workout"><span class="step-num">2</span><span data-i18n="step.workout">Treino</span></li>
+    <li data-step="recovery"><span class="step-num">3</span><span data-i18n="step.recovery">60 s</span></li>
+    <li data-step="checkin"><span class="step-num">4</span><span data-i18n="step.checkin">Sentiu</span></li>
+    <li data-step="export"><span class="step-num">5</span><span data-i18n="step.export">Enviar</span></li>
   </ol>
 
-  <!-- 1. SETUP -->
-  <section id="hp-setup" class="hp-card">
-    <h1 data-i18n="setup.title">Preparar sessão</h1>
-    <p class="hp-lead" data-i18n="setup.subtitle">Acompanhe seu treino no celular, grave os 60 segundos de recuperação e exporte o pacote (.json + vídeo) para analisar no HR60.</p>
+  <div class="consent-hero hp-hero-shell">
+    <div class="consent-hero-body hp-hero-body">
+      <!-- 1. SETUP -->
+      <section id="hp-setup" class="hp-screen">
+        <div class="screen-head">
+          <div class="title-with-help">
+            <h1 data-i18n="setup.title">Preparar sessão</h1>
+            <button id="btn-hp-help" class="help-btn" type="button" aria-expanded="false" aria-controls="hp-help-panel" title="Cuidados e limites">?</button>
+          </div>
+        </div>
+        <p class="hero-sub" data-i18n="setup.subtitle">Acompanhe seu treino no celular, grave os 60 segundos de recuperação e exporte o pacote (.json + vídeo) para analisar no HR60.</p>
 
-    <div class="hp-warning" data-i18n-html="setup.medicalWarning">
-      <strong>Só faça com liberação médica:</strong> nunca inicie esforço moderado a forte sem autorização do seu médico. Se sentir dor no peito, falta de ar incomum, tontura ou palpitação, pare imediatamente. Nunca altere medicações por conta própria.
-    </div>
+        <div id="hp-help-panel" class="help-panel hidden" role="region" aria-label="Cuidados e limites">
+          <div class="help-panel-head">
+            <strong data-i18n="setup.helpTitle">Segurança médica e limites dos sensores</strong>
+            <button id="btn-hp-help-close" class="nav-close" type="button" aria-label="Fechar">✕</button>
+          </div>
+          <div class="hp-warning" data-i18n-html="setup.medicalWarning">
+            <strong>Só faça com liberação médica:</strong> nunca inicie esforço moderado a forte sem autorização do seu médico. Se sentir dor no peito, falta de ar incomum, tontura ou palpitação, pare imediatamente. Nunca altere medicações por conta própria.
+          </div>
+          <div class="hp-notice" style="margin-bottom:0" data-i18n-html="setup.honestLimits">
+            <strong>O que o celular mede de verdade:</strong> GPS (distância, velocidade e altitude quando há sinal), acelerômetro/giroscópio (movimento), câmera frontal (vídeo de 60 s) e clima pela internet via Open-Meteo (o celular não tem sensor de temperatura/umidade do ar). <strong>Não mede:</strong> suor, temperatura corporal nem batimento direto sem sensor.
+          </div>
+        </div>
 
-    <div class="hp-notice" data-i18n-html="setup.honestLimits">
-      <strong>O que o celular mede de verdade:</strong> GPS (distância, velocidade e altitude quando há sinal), acelerômetro/giroscópio (movimento), câmera frontal (vídeo de 60 s) e clima pela internet via Open-Meteo (o celular não tem sensor de temperatura/umidade do ar). <strong>Não mede:</strong> suor, temperatura corporal nem batimento direto sem sensor.
-    </div>
+        <div class="hp-field">
+          <span class="hp-label" data-i18n="setup.chooseActivity">Escolha a atividade</span>
+          <div class="hp-activity-grid" role="radiogroup" aria-label="Atividade">
+            <label class="hp-act-card"><input type="radio" name="hp-activity" value="remo" checked> <span class="hp-act-icon" aria-hidden="true">🚣</span> <span data-i18n="activity.remo">Remo indoor</span></label>
+            <label class="hp-act-card"><input type="radio" name="hp-activity" value="esteira"> <span class="hp-act-icon" aria-hidden="true">🏃</span> <span data-i18n="activity.esteira">Esteira</span></label>
+            <label class="hp-act-card"><input type="radio" name="hp-activity" value="bike"> <span class="hp-act-icon" aria-hidden="true">🚴</span> <span data-i18n="activity.bike">Bike indoor</span></label>
+            <label class="hp-act-card"><input type="radio" name="hp-activity" value="outra"> <span class="hp-act-icon" aria-hidden="true">⚡</span> <span data-i18n="activity.outra">Outra</span></label>
+          </div>
+        </div>
 
-    <div class="hp-cloud-account" id="hp-cloud-account-box">
-      <div class="hp-row-head">
-        <strong class="hp-label" style="margin:0" data-i18n="cloud.accountTitle">Sincronização automática (Firebase)</strong>
-        <span id="hp-cloud-badge" class="hp-status-pill" data-i18n="cloud.loggedOut">Desconectado</span>
-      </div>
-      <div id="hp-cloud-logged-out">
-        <p class="hp-hint" data-i18n="cloud.accountHint">Entre com sua conta para enviar o vídeo (.mp4) e o JSON direto ao HR60 desktop e receber a prévia aqui no celular.</p>
-        <div class="hp-auth-inputs">
-          <input type="email" id="hp-auth-email" class="hp-input" autocomplete="email" data-i18n-placeholder="cloud.emailPlaceholder" placeholder="seu@email.com">
-          <input type="password" id="hp-auth-password" class="hp-input" autocomplete="current-password" data-i18n-placeholder="cloud.passwordPlaceholder" placeholder="Senha (mín. 6 caracteres)">
+        <div class="hp-cloud-account" id="hp-cloud-account-box">
+          <div class="hp-row-head">
+            <strong class="hp-label" style="margin:0" data-i18n="cloud.accountTitle">Sincronização automática (Firebase)</strong>
+            <span id="hp-cloud-badge" class="hp-status-pill" data-i18n="cloud.loggedOut">Desconectado</span>
+          </div>
+          <div id="hp-cloud-logged-out">
+            <p class="hp-hint" style="margin:4px 0 8px" data-i18n="cloud.accountHint">Entre com sua conta para enviar o vídeo (.mp4) e o JSON direto ao HR60 desktop e receber a prévia aqui no celular.</p>
+            <div class="hp-auth-inputs">
+              <input type="email" id="hp-auth-email" class="hp-input" autocomplete="email" data-i18n-placeholder="cloud.emailPlaceholder" placeholder="seu@email.com">
+              <input type="password" id="hp-auth-password" class="hp-input" autocomplete="current-password" data-i18n-placeholder="cloud.passwordPlaceholder" placeholder="Senha (mín. 6 caracteres)">
+            </div>
+            <div class="hp-btn-row">
+              <button id="hp-btn-signin" type="button" class="hp-btn-mini hp-btn-mini-red" data-i18n="cloud.btnSignIn">Entrar</button>
+              <button id="hp-btn-signup" type="button" class="hp-btn-mini" data-i18n="cloud.btnSignUp">Criar conta</button>
+            </div>
+            <p id="hp-auth-error" class="hp-inline-err hidden" role="alert"></p>
+          </div>
+          <div id="hp-cloud-logged-in" class="hidden">
+            <div class="hp-row-head" style="margin-top:6px">
+              <span id="hp-auth-user-email" class="hp-user-email">—</span>
+              <button id="hp-btn-signout" type="button" class="hp-btn-mini" data-i18n="cloud.btnSignOut">Sair</button>
+            </div>
+            <div id="hp-pending-box" class="hp-notice hidden" style="margin:8px 0 0">
+              <span id="hp-pending-text"></span>
+              <button id="hp-btn-retry-pending" type="button" class="hp-btn-mini" style="margin-left:8px" data-i18n="cloud.btnRetryPending">Reenviar pendentes</button>
+            </div>
+            <details class="hp-json-details" id="hp-my-treinos-details" style="margin-top:8px">
+              <summary data-i18n="cloud.myWorkoutsTitle">Meus treinos na nuvem</summary>
+              <ul id="hp-my-treinos-list" class="hp-cloud-list"></ul>
+            </details>
+          </div>
         </div>
-        <div class="hp-btn-row">
-          <button id="hp-btn-signin" type="button" class="hp-btn-mini hp-btn-mini-red" data-i18n="cloud.btnSignIn">Entrar</button>
-          <button id="hp-btn-signup" type="button" class="hp-btn-mini" data-i18n="cloud.btnSignUp">Criar conta</button>
+
+        <label class="hp-consent">
+          <input type="checkbox" id="hp-consent-check">
+          <span data-i18n="setup.consentCheck">Compreendo que isto é apenas informação/educação (não é diagnóstico), que os dados ficam no meu aparelho e que tenho liberação médica para treinar.</span>
+        </label>
+        <p id="hp-setup-error" class="hp-inline-err hidden" role="alert"></p>
+
+        <button id="hp-btn-start" type="button" class="hp-btn hp-btn-primary" data-i18n="setup.btnStart">Começar treino</button>
+      </section>
+
+      <!-- 2. TREINO -->
+      <section id="hp-workout" class="hp-screen hidden">
+        <div class="hp-row-head">
+          <h2 data-i18n="workout.title">Treino em andamento</h2>
+          <span id="hp-workout-act-pill" class="hp-pill">—</span>
         </div>
-        <p id="hp-auth-error" class="hp-inline-err hidden" role="alert"></p>
-      </div>
-      <div id="hp-cloud-logged-in" class="hidden">
-        <div class="hp-row-head" style="margin-top:6px">
-          <span id="hp-auth-user-email" class="hp-user-email">—</span>
-          <button id="hp-btn-signout" type="button" class="hp-btn-mini" data-i18n="cloud.btnSignOut">Sair</button>
+        <p class="hero-sub" data-i18n="workout.hint">Após 3–5 min de aquecimento leve, faça ~2 min de esforço moderado a forte (esforço 5–7 de 10). Quando parar, toque em "Parei" para gravar os 60 s de recuperação.</p>
+
+        <div class="hp-big-clock" id="hp-workout-clock">00:00</div>
+
+        <div class="hp-metrics-grid">
+          <div class="hp-metric-tile">
+            <span data-i18n="workout.distance">Distância (GPS)</span>
+            <strong id="hp-gps-distance">—</strong>
+          </div>
+          <div class="hp-metric-tile">
+            <span data-i18n="workout.speed">Velocidade média</span>
+            <strong id="hp-gps-speed">—</strong>
+          </div>
+          <div class="hp-metric-tile">
+            <span data-i18n="workout.altitude">Altitude máxima</span>
+            <strong id="hp-gps-altitude">—</strong>
+          </div>
         </div>
-        <div id="hp-pending-box" class="hp-notice hidden" style="margin:8px 0 0">
-          <span id="hp-pending-text"></span>
-          <button id="hp-btn-retry-pending" type="button" class="hp-btn-mini" style="margin-left:8px" data-i18n="cloud.btnRetryPending">Reenviar pendentes</button>
+
+        <div class="hp-sensor-pills">
+          <span id="hp-gps-status" class="hp-status-pill" data-i18n="status.gpsWaiting">GPS: aguardando sinal…</span>
+          <span id="hp-motion-status" class="hp-status-pill" data-i18n="status.motionWaiting">Movimento: aguardando sensor…</span>
+          <span id="hp-weather-status" class="hp-status-pill" data-i18n="status.weatherWaiting">Clima: aguardando GPS…</span>
         </div>
-        <details class="hp-json-details" id="hp-my-treinos-details" style="margin-top:8px">
-          <summary data-i18n="cloud.myWorkoutsTitle">Meus treinos na nuvem</summary>
-          <ul id="hp-my-treinos-list" class="hp-cloud-list"></ul>
+
+        <div class="hp-btn-stack">
+          <button id="hp-btn-stop-workout" type="button" class="hp-btn hp-btn-primary" data-i18n="workout.btnStop">Parei — ir para recuperação (60 s)</button>
+          <button id="hp-btn-cancel-workout" type="button" class="hp-btn hp-btn-secondary" data-i18n="workout.btnCancel">Cancelar sessão</button>
+        </div>
+      </section>
+
+      <!-- 3. GRAVAÇÃO DOS 60 s -->
+      <section id="hp-recovery" class="hp-screen hidden">
+        <div class="hp-row-head">
+          <h2 data-i18n="recovery.title">Recuperação — gravar 60 s</h2>
+          <span id="hp-rec-timer" class="hp-rec-timer">01:02</span>
+        </div>
+        <p class="hero-sub" data-i18n="recovery.instruction">Fique parado, olhando para a câmera frontal, com luz difusa no rosto (evite luz forte atrás de você). Gravamos 62 s para garantir 60 s completos no HR60.</p>
+
+        <div class="hp-video-wrap">
+          <video id="hp-cam-preview" autoplay muted playsinline></video>
+          <span id="hp-rec-badge" class="hp-rec-badge hidden" data-i18n="recovery.recBadge">● GRAVANDO</span>
+        </div>
+        <div class="hp-progress"><div id="hp-rec-bar"></div></div>
+        <p id="hp-cam-error" class="hp-inline-err hidden" role="alert"></p>
+
+        <div class="hp-btn-stack">
+          <button id="hp-btn-rec-start" type="button" class="hp-btn hp-btn-primary" data-i18n="recovery.btnRecord">Iniciar gravação (60 s)</button>
+          <button id="hp-btn-rec-stop" type="button" class="hp-btn hp-btn-danger hidden" data-i18n="recovery.btnFinish">Encerrar gravação e continuar</button>
+          <button id="hp-btn-rec-skip" type="button" class="hp-btn hp-btn-secondary" data-i18n="recovery.btnSkip">Continuar sem vídeo (gravei na câmera nativa)</button>
+        </div>
+      </section>
+
+      <!-- 4. CHECK-IN PÓS-TESTE -->
+      <section id="hp-checkin" class="hp-screen hidden">
+        <h2 data-i18n="checkin.title">Como você se sentiu e clima</h2>
+        <p class="hero-sub" data-i18n="checkin.subtitle">Campos vazios ficam como "não informado" (null) no arquivo .json — nunca inventamos valores.</p>
+
+        <div class="hp-field">
+          <div class="hp-row-head">
+            <span class="hp-label" data-i18n="checkin.rpeLabel">Esforço percebido (0–10)</span>
+            <strong id="hp-rpe-value" class="hp-rpe-readout">—</strong>
+          </div>
+          <div id="hp-rpe-scale" class="hp-rpe-grid" role="group" aria-label="RPE 0 a 10">
+            <button type="button" class="hp-rpe-btn" data-rpe="0">0</button>
+            <button type="button" class="hp-rpe-btn" data-rpe="1">1</button>
+            <button type="button" class="hp-rpe-btn" data-rpe="2">2</button>
+            <button type="button" class="hp-rpe-btn" data-rpe="3">3</button>
+            <button type="button" class="hp-rpe-btn" data-rpe="4">4</button>
+            <button type="button" class="hp-rpe-btn" data-rpe="5">5</button>
+            <button type="button" class="hp-rpe-btn" data-rpe="6">6</button>
+            <button type="button" class="hp-rpe-btn" data-rpe="7">7</button>
+            <button type="button" class="hp-rpe-btn" data-rpe="8">8</button>
+            <button type="button" class="hp-rpe-btn" data-rpe="9">9</button>
+            <button type="button" class="hp-rpe-btn" data-rpe="10">10</button>
+          </div>
+        </div>
+
+        <div class="hp-field">
+          <label class="hp-label" for="hp-feeling" data-i18n="checkin.feelingLabel">Como você se sentiu?</label>
+          <input type="text" id="hp-feeling" class="hp-input" maxlength="240" data-i18n-placeholder="checkin.feelingPlaceholder" placeholder="Ex.: esforço forte na subida, recuperei bem parado.">
+        </div>
+
+        <div class="hp-field">
+          <span class="hp-label" data-i18n="checkin.symptomsLabel">Sintomas</span>
+          <div id="hp-symptoms" class="hp-symptom-grid">
+            <label class="hp-sym-chip"><input type="checkbox" name="hp-symptom" value="cansaco"> <span data-i18n="symptom.cansaco">Cansaço</span></label>
+            <label class="hp-sym-chip redflag"><input type="checkbox" name="hp-symptom" value="falta_de_ar"> <span data-i18n="symptom.falta_de_ar">Falta de ar incomum</span></label>
+            <label class="hp-sym-chip redflag"><input type="checkbox" name="hp-symptom" value="tontura"> <span data-i18n="symptom.tontura">Tontura</span></label>
+            <label class="hp-sym-chip redflag"><input type="checkbox" name="hp-symptom" value="dor_no_peito"> <span data-i18n="symptom.dor_no_peito">Dor no peito</span></label>
+            <label class="hp-sym-chip redflag"><input type="checkbox" name="hp-symptom" value="palpitacao"> <span data-i18n="symptom.palpitacao">Palpitação</span></label>
+            <label class="hp-sym-chip"><input type="checkbox" name="hp-symptom" value="nenhum"> <span data-i18n="symptom.nenhum">Nenhum</span></label>
+          </div>
+        </div>
+
+        <div id="hp-redflag-alert" class="hp-redflag hidden" role="alert" data-i18n-html="checkin.redflagAlert">
+          <strong>Atenção médica importante:</strong> você marcou dor no peito, falta de ar incomum, tontura ou palpitação. Procure avaliação médica e <strong>não repita o teste</strong> sem liberação médica.
+        </div>
+
+        <div class="hp-field">
+          <div class="hp-row-head">
+            <span class="hp-label" data-i18n="checkin.weatherTitle">Temperatura e umidade do ambiente</span>
+            <button id="hp-btn-fetch-weather" type="button" class="hp-btn-mini" data-i18n="checkin.btnWeather">Buscar via GPS</button>
+          </div>
+          <div class="hp-weather-inputs">
+            <label><span data-i18n="checkin.tempLabel">Temperatura (°C)</span><input type="number" id="hp-temp" step="0.5" min="-20" max="60" placeholder="—"></label>
+            <label><span data-i18n="checkin.humidityLabel">Umidade (%)</span><input type="number" id="hp-humidity" step="1" min="0" max="100" placeholder="—"></label>
+          </div>
+          <p id="hp-weather-note" class="hp-hint" data-i18n="checkin.weatherHint">O celular não possui sensor de clima. Buscamos via Open-Meteo pelo GPS ou você pode digitar manualmente. O calor pode dificultar a recuperação.</p>
+        </div>
+
+        <label class="hp-consent" id="hp-cloud-consent-wrap">
+          <input type="checkbox" id="hp-cloud-consent">
+          <span data-i18n-html="checkin.cloudConsent"><strong>Envio automático para análise no HR60:</strong> autorizo enviar o vídeo do rosto e os dados desta sessão para minha conta privada no Firebase, para o meu HR60 desktop analisar e exibir a prévia aqui. Sem esta autorização, nada é enviado (você ainda pode baixar os arquivos).</span>
+        </label>
+
+        <button id="hp-btn-generate" type="button" class="hp-btn hp-btn-primary" data-i18n="checkin.btnGenerate">Gerar arquivos da sessão</button>
+      </section>
+
+      <!-- 5. EXPORTAÇÃO -->
+      <section id="hp-export" class="hp-screen hidden">
+        <span class="perf-eyebrow">HR60 RECOVERY PERFORMANCE</span>
+        <h2 data-i18n="export.title">Sessão pronta para o HR60</h2>
+        <p class="hero-sub" data-i18n="export.subtitle">Envie estes dois arquivos para o computador e abra o HR60 em "Subir vídeo gravado".</p>
+
+        <div id="hp-export-redflag" class="hp-redflag hidden" role="alert" data-i18n-html="checkin.redflagAlert">
+          <strong>Atenção médica importante:</strong> você marcou dor no peito, falta de ar incomum, tontura ou palpitação. Procure avaliação médica e <strong>não repita o teste</strong> sem liberação médica.
+        </div>
+
+        <div id="hp-export-summary" class="hp-summary-grid"></div>
+
+        <div id="hp-cloud-card" class="hp-cloud-card">
+          <div class="hp-row-head">
+            <strong data-i18n="cloud.syncCardTitle">Sincronização &amp; prévia do HR60</strong>
+            <span id="hp-cloud-stage-pill" class="hp-status-pill">—</span>
+          </div>
+          <div class="hp-stage-steps" id="hp-stage-steps">
+            <span data-stage="uploaded" data-i18n="cloud.stageUploaded">1. Enviado</span>
+            <span data-stage="processing" data-i18n="cloud.stageProcessing">2. Analisando</span>
+            <span data-stage="done" data-i18n="cloud.stageDone">3. Pronto</span>
+          </div>
+          <div class="hp-progress" id="hp-upload-progress-wrap"><div id="hp-upload-bar"></div></div>
+          <p id="hp-cloud-status-msg" class="hp-hint" style="margin:6px 0"></p>
+          <p id="hp-cloud-error-msg" class="hp-inline-err hidden" role="alert"></p>
+          <button id="hp-btn-cloud-send" type="button" class="hp-btn hp-btn-secondary hidden" data-i18n="cloud.btnSendRetry">Enviar agora / Tentar novamente</button>
+
+          <div id="hp-preview-box" class="hp-preview-box hidden">
+            <h3 data-i18n="cloud.previewTitle">Prévia do resultado (HR60)</h3>
+            <div class="hp-summary-grid" id="hp-preview-grid">
+              <div class="hp-summary-tile"><span data-i18n="cloud.prevPeak">Pulso máximo</span><strong id="hp-prev-peak">—</strong></div>
+              <div class="hp-summary-tile"><span data-i18n="cloud.prevEnd">Pulso aos 60 s</span><strong id="hp-prev-end">—</strong></div>
+              <div class="hp-summary-tile"><span data-i18n="cloud.prevDrop">Queda em 1 min</span><strong id="hp-prev-drop">—</strong></div>
+              <div class="hp-summary-tile"><span data-i18n="cloud.prevBreathing">Respiração</span><strong id="hp-prev-breathing">—</strong></div>
+            </div>
+            <p id="hp-prev-summary-text" class="hp-hint"></p>
+            <button id="hp-btn-open-hr60" type="button" class="hp-btn hp-btn-primary" data-i18n="cloud.btnOpenHr60">Ver resultado completo no HR60</button>
+            <p id="hp-open-hr60-note" class="hp-ok hidden" data-i18n="cloud.openHr60Note">Resultado salvo e disponível na tela Resultado / Sincronização do seu app HR60 no computador.</p>
+          </div>
+        </div>
+
+        <div class="hp-btn-stack">
+          <button id="hp-btn-dl-json" type="button" class="hp-btn hp-btn-primary" data-i18n="export.btnJson">Baixar sessão (.json)</button>
+          <button id="hp-btn-dl-video" type="button" class="hp-btn hp-btn-primary hidden" data-i18n="export.btnVideo">Baixar vídeo (60 s)</button>
+          <button id="hp-btn-share" type="button" class="hp-btn hp-btn-secondary hidden" data-i18n="export.btnShare">Compartilhar arquivos</button>
+          <button id="hp-btn-copy-json" type="button" class="hp-btn hp-btn-secondary" data-i18n="export.btnCopy">Copiar JSON</button>
+          <button id="hp-btn-new" type="button" class="hp-btn hp-btn-secondary" data-i18n="export.btnNew">Nova sessão</button>
+        </div>
+        <p id="hp-export-feedback" class="hp-ok hidden"></p>
+
+        <details class="hp-json-details">
+          <summary data-i18n="export.viewJson">Ver JSON da sessão</summary>
+          <pre id="hp-json-preview" class="hp-json-pre"></pre>
         </details>
-      </div>
+      </section>
     </div>
 
-    <div class="hp-field">
-      <span class="hp-label" data-i18n="setup.chooseActivity">Escolha a atividade</span>
-      <div class="hp-activity-grid" role="radiogroup" aria-label="Atividade">
-        <label class="hp-act-card"><input type="radio" name="hp-activity" value="remo" checked> <span class="hp-act-icon" aria-hidden="true">🚣</span> <span data-i18n="activity.remo">Remo indoor</span></label>
-        <label class="hp-act-card"><input type="radio" name="hp-activity" value="esteira"> <span class="hp-act-icon" aria-hidden="true">🏃</span> <span data-i18n="activity.esteira">Esteira</span></label>
-        <label class="hp-act-card"><input type="radio" name="hp-activity" value="bike"> <span class="hp-act-icon" aria-hidden="true">🚴</span> <span data-i18n="activity.bike">Bike indoor</span></label>
-        <label class="hp-act-card"><input type="radio" name="hp-activity" value="outra"> <span class="hp-act-icon" aria-hidden="true">⚡</span> <span data-i18n="activity.outra">Outra</span></label>
-      </div>
+    <div class="consent-hero-art hp-hero-art" aria-hidden="true">
+      <img src="assets/hero-runner.jpg" alt="">
     </div>
-
-    <label class="hp-consent">
-      <input type="checkbox" id="hp-consent-check">
-      <span data-i18n="setup.consentCheck">Compreendo que isto é apenas informação/educação (não é diagnóstico), que os dados ficam no meu aparelho e que tenho liberação médica para treinar.</span>
-    </label>
-    <p id="hp-setup-error" class="hp-inline-err hidden" role="alert"></p>
-
-    <button id="hp-btn-start" type="button" class="hp-btn hp-btn-primary" data-i18n="setup.btnStart">Começar treino</button>
-  </section>
-
-  <!-- 2. TREINO -->
-  <section id="hp-workout" class="hp-card hidden">
-    <div class="hp-row-head">
-      <h2 data-i18n="workout.title">Treino em andamento</h2>
-      <span id="hp-workout-act-pill" class="hp-pill">—</span>
-    </div>
-    <p class="hp-hint" data-i18n="workout.hint">Após 3–5 min de aquecimento leve, faça ~2 min de esforço moderado a forte (esforço 5–7 de 10). Quando parar, toque em "Parei" para gravar os 60 s de recuperação.</p>
-
-    <div class="hp-big-clock" id="hp-workout-clock">00:00</div>
-
-    <div class="hp-metrics-grid">
-      <div class="hp-metric-tile">
-        <span data-i18n="workout.distance">Distância (GPS)</span>
-        <strong id="hp-gps-distance">—</strong>
-      </div>
-      <div class="hp-metric-tile">
-        <span data-i18n="workout.speed">Velocidade média</span>
-        <strong id="hp-gps-speed">—</strong>
-      </div>
-      <div class="hp-metric-tile">
-        <span data-i18n="workout.altitude">Altitude máxima</span>
-        <strong id="hp-gps-altitude">—</strong>
-      </div>
-    </div>
-
-    <div class="hp-sensor-pills">
-      <span id="hp-gps-status" class="hp-status-pill" data-i18n="status.gpsWaiting">GPS: aguardando sinal…</span>
-      <span id="hp-motion-status" class="hp-status-pill" data-i18n="status.motionWaiting">Movimento: aguardando sensor…</span>
-      <span id="hp-weather-status" class="hp-status-pill" data-i18n="status.weatherWaiting">Clima: aguardando GPS…</span>
-    </div>
-
-    <div class="hp-btn-stack">
-      <button id="hp-btn-stop-workout" type="button" class="hp-btn hp-btn-primary" data-i18n="workout.btnStop">Parei — ir para recuperação (60 s)</button>
-      <button id="hp-btn-cancel-workout" type="button" class="hp-btn hp-btn-secondary" data-i18n="workout.btnCancel">Cancelar sessão</button>
-    </div>
-  </section>
-
-  <!-- 3. GRAVAÇÃO DOS 60 s -->
-  <section id="hp-recovery" class="hp-card hidden">
-    <div class="hp-row-head">
-      <h2 data-i18n="recovery.title">Recuperação — gravar 60 s</h2>
-      <span id="hp-rec-timer" class="hp-rec-timer">01:02</span>
-    </div>
-    <p class="hp-hint" data-i18n="recovery.instruction">Fique parado, olhando para a câmera frontal, com luz difusa no rosto (evite luz forte atrás de você). Gravamos 62 s para garantir 60 s completos no HR60.</p>
-
-    <div class="hp-video-wrap">
-      <video id="hp-cam-preview" autoplay muted playsinline></video>
-      <span id="hp-rec-badge" class="hp-rec-badge hidden" data-i18n="recovery.recBadge">● GRAVANDO</span>
-    </div>
-    <div class="hp-progress"><div id="hp-rec-bar"></div></div>
-    <p id="hp-cam-error" class="hp-inline-err hidden" role="alert"></p>
-
-    <div class="hp-btn-stack">
-      <button id="hp-btn-rec-start" type="button" class="hp-btn hp-btn-primary" data-i18n="recovery.btnRecord">Iniciar gravação (60 s)</button>
-      <button id="hp-btn-rec-stop" type="button" class="hp-btn hp-btn-danger hidden" data-i18n="recovery.btnFinish">Encerrar gravação e continuar</button>
-      <button id="hp-btn-rec-skip" type="button" class="hp-btn hp-btn-secondary" data-i18n="recovery.btnSkip">Continuar sem vídeo (gravei na câmera nativa)</button>
-    </div>
-  </section>
-
-  <!-- 4. CHECK-IN PÓS-TESTE -->
-  <section id="hp-checkin" class="hp-card hidden">
-    <h2 data-i18n="checkin.title">Como você se sentiu e clima</h2>
-    <p class="hp-hint" data-i18n="checkin.subtitle">Campos vazios ficam como "não informado" (null) no arquivo .json — nunca inventamos valores.</p>
-
-    <div class="hp-field">
-      <div class="hp-row-head">
-        <span class="hp-label" data-i18n="checkin.rpeLabel">Esforço percebido (0–10)</span>
-        <strong id="hp-rpe-value" class="hp-rpe-readout">—</strong>
-      </div>
-      <div id="hp-rpe-scale" class="hp-rpe-grid" role="group" aria-label="RPE 0 a 10">
-        <button type="button" class="hp-rpe-btn" data-rpe="0">0</button>
-        <button type="button" class="hp-rpe-btn" data-rpe="1">1</button>
-        <button type="button" class="hp-rpe-btn" data-rpe="2">2</button>
-        <button type="button" class="hp-rpe-btn" data-rpe="3">3</button>
-        <button type="button" class="hp-rpe-btn" data-rpe="4">4</button>
-        <button type="button" class="hp-rpe-btn" data-rpe="5">5</button>
-        <button type="button" class="hp-rpe-btn" data-rpe="6">6</button>
-        <button type="button" class="hp-rpe-btn" data-rpe="7">7</button>
-        <button type="button" class="hp-rpe-btn" data-rpe="8">8</button>
-        <button type="button" class="hp-rpe-btn" data-rpe="9">9</button>
-        <button type="button" class="hp-rpe-btn" data-rpe="10">10</button>
-      </div>
-    </div>
-
-    <div class="hp-field">
-      <label class="hp-label" for="hp-feeling" data-i18n="checkin.feelingLabel">Como você se sentiu?</label>
-      <input type="text" id="hp-feeling" class="hp-input" maxlength="240" data-i18n-placeholder="checkin.feelingPlaceholder" placeholder="Ex.: esforço forte na subida, recuperei bem parado.">
-    </div>
-
-    <div class="hp-field">
-      <span class="hp-label" data-i18n="checkin.symptomsLabel">Sintomas</span>
-      <div id="hp-symptoms" class="hp-symptom-grid">
-        <label class="hp-sym-chip"><input type="checkbox" name="hp-symptom" value="cansaco"> <span data-i18n="symptom.cansaco">Cansaço</span></label>
-        <label class="hp-sym-chip redflag"><input type="checkbox" name="hp-symptom" value="falta_de_ar"> <span data-i18n="symptom.falta_de_ar">Falta de ar incomum</span></label>
-        <label class="hp-sym-chip redflag"><input type="checkbox" name="hp-symptom" value="tontura"> <span data-i18n="symptom.tontura">Tontura</span></label>
-        <label class="hp-sym-chip redflag"><input type="checkbox" name="hp-symptom" value="dor_no_peito"> <span data-i18n="symptom.dor_no_peito">Dor no peito</span></label>
-        <label class="hp-sym-chip redflag"><input type="checkbox" name="hp-symptom" value="palpitacao"> <span data-i18n="symptom.palpitacao">Palpitação</span></label>
-        <label class="hp-sym-chip"><input type="checkbox" name="hp-symptom" value="nenhum"> <span data-i18n="symptom.nenhum">Nenhum</span></label>
-      </div>
-    </div>
-
-    <div id="hp-redflag-alert" class="hp-redflag hidden" role="alert" data-i18n-html="checkin.redflagAlert">
-      <strong>Atenção médica importante:</strong> você marcou dor no peito, falta de ar incomum, tontura ou palpitação. Procure avaliação médica e <strong>não repita o teste</strong> sem liberação médica.
-    </div>
-
-    <div class="hp-field">
-      <div class="hp-row-head">
-        <span class="hp-label" data-i18n="checkin.weatherTitle">Temperatura e umidade do ambiente</span>
-        <button id="hp-btn-fetch-weather" type="button" class="hp-btn-mini" data-i18n="checkin.btnWeather">Buscar via GPS</button>
-      </div>
-      <div class="hp-weather-inputs">
-        <label><span data-i18n="checkin.tempLabel">Temperatura (°C)</span><input type="number" id="hp-temp" step="0.5" min="-20" max="60" placeholder="—"></label>
-        <label><span data-i18n="checkin.humidityLabel">Umidade (%)</span><input type="number" id="hp-humidity" step="1" min="0" max="100" placeholder="—"></label>
-      </div>
-      <p id="hp-weather-note" class="hp-hint" data-i18n="checkin.weatherHint">O celular não possui sensor de clima. Buscamos via Open-Meteo pelo GPS ou você pode digitar manualmente. O calor pode dificultar a recuperação.</p>
-    </div>
-
-    <label class="hp-consent" id="hp-cloud-consent-wrap">
-      <input type="checkbox" id="hp-cloud-consent">
-      <span data-i18n-html="checkin.cloudConsent"><strong>Envio automático para análise no HR60:</strong> autorizo enviar o vídeo do rosto e os dados desta sessão para minha conta privada no Firebase, para o meu HR60 desktop analisar e exibir a prévia aqui. Sem esta autorização, nada é enviado (você ainda pode baixar os arquivos).</span>
-    </label>
-
-    <button id="hp-btn-generate" type="button" class="hp-btn hp-btn-primary" data-i18n="checkin.btnGenerate">Gerar arquivos da sessão</button>
-  </section>
-
-  <!-- 5. EXPORTAÇÃO -->
-  <section id="hp-export" class="hp-card hidden">
-    <h2 data-i18n="export.title">Sessão pronta para o HR60</h2>
-    <p class="hp-hint" data-i18n="export.subtitle">Envie estes dois arquivos para o computador e abra o HR60 em "Subir vídeo gravado".</p>
-
-    <div id="hp-export-redflag" class="hp-redflag hidden" role="alert" data-i18n-html="checkin.redflagAlert">
-      <strong>Atenção médica importante:</strong> você marcou dor no peito, falta de ar incomum, tontura ou palpitação. Procure avaliação médica e <strong>não repita o teste</strong> sem liberação médica.
-    </div>
-
-    <div id="hp-export-summary" class="hp-summary-grid"></div>
-
-    <div id="hp-cloud-card" class="hp-cloud-card">
-      <div class="hp-row-head">
-        <strong data-i18n="cloud.syncCardTitle">Sincronização &amp; prévia do HR60</strong>
-        <span id="hp-cloud-stage-pill" class="hp-status-pill">—</span>
-      </div>
-      <div class="hp-stage-steps" id="hp-stage-steps">
-        <span data-stage="uploaded" data-i18n="cloud.stageUploaded">1. Enviado</span>
-        <span data-stage="processing" data-i18n="cloud.stageProcessing">2. Analisando</span>
-        <span data-stage="done" data-i18n="cloud.stageDone">3. Pronto</span>
-      </div>
-      <div class="hp-progress" id="hp-upload-progress-wrap"><div id="hp-upload-bar"></div></div>
-      <p id="hp-cloud-status-msg" class="hp-hint" style="margin:6px 0"></p>
-      <p id="hp-cloud-error-msg" class="hp-inline-err hidden" role="alert"></p>
-      <button id="hp-btn-cloud-send" type="button" class="hp-btn hp-btn-secondary hidden" data-i18n="cloud.btnSendRetry">Enviar agora / Tentar novamente</button>
-
-      <div id="hp-preview-box" class="hp-preview-box hidden">
-        <h3 data-i18n="cloud.previewTitle">Prévia do resultado (HR60)</h3>
-        <div class="hp-summary-grid" id="hp-preview-grid">
-          <div class="hp-summary-tile"><span data-i18n="cloud.prevPeak">Pulso máximo</span><strong id="hp-prev-peak">—</strong></div>
-          <div class="hp-summary-tile"><span data-i18n="cloud.prevEnd">Pulso aos 60 s</span><strong id="hp-prev-end">—</strong></div>
-          <div class="hp-summary-tile"><span data-i18n="cloud.prevDrop">Queda em 1 min</span><strong id="hp-prev-drop">—</strong></div>
-          <div class="hp-summary-tile"><span data-i18n="cloud.prevBreathing">Respiração</span><strong id="hp-prev-breathing">—</strong></div>
-        </div>
-        <p id="hp-prev-summary-text" class="hp-hint"></p>
-        <button id="hp-btn-open-hr60" type="button" class="hp-btn hp-btn-primary" data-i18n="cloud.btnOpenHr60">Ver resultado completo no HR60</button>
-        <p id="hp-open-hr60-note" class="hp-ok hidden" data-i18n="cloud.openHr60Note">Resultado salvo e disponível na tela Resultado / Sincronização do seu app HR60 no computador.</p>
-      </div>
-    </div>
-
-    <div class="hp-btn-stack">
-      <button id="hp-btn-dl-json" type="button" class="hp-btn hp-btn-primary" data-i18n="export.btnJson">Baixar sessão (.json)</button>
-      <button id="hp-btn-dl-video" type="button" class="hp-btn hp-btn-primary hidden" data-i18n="export.btnVideo">Baixar vídeo (60 s)</button>
-      <button id="hp-btn-share" type="button" class="hp-btn hp-btn-secondary hidden" data-i18n="export.btnShare">Compartilhar arquivos</button>
-      <button id="hp-btn-copy-json" type="button" class="hp-btn hp-btn-secondary" data-i18n="export.btnCopy">Copiar JSON</button>
-      <button id="hp-btn-new" type="button" class="hp-btn hp-btn-secondary" data-i18n="export.btnNew">Nova sessão</button>
-    </div>
-    <p id="hp-export-feedback" class="hp-ok hidden"></p>
-
-    <details class="hp-json-details">
-      <summary data-i18n="export.viewJson">Ver JSON da sessão</summary>
-      <pre id="hp-json-preview" class="hp-json-pre"></pre>
-    </details>
-  </section>
+  </div>
 </main>
 
 <footer class="hp-footer">

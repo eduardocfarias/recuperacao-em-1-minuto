@@ -10,6 +10,12 @@
   const STRINGS = {
     pt: {
       'hp.companion': 'Companheiro móvel HR60',
+      'step.setup': 'Preparar',
+      'step.workout': 'Treino',
+      'step.recovery': '60 s',
+      'step.checkin': 'Sentiu',
+      'step.export': 'Enviar',
+      'setup.helpTitle': 'Segurança médica e limites dos sensores',
       'setup.title': 'Preparar sessão',
       'setup.subtitle': 'Acompanhe seu treino no celular, grave os 60 segundos de recuperação e exporte o pacote (.json + vídeo) para analisar no HR60.',
       'setup.medicalWarning': '<strong>Só faça com liberação médica:</strong> nunca inicie esforço moderado a forte sem autorização do seu médico. Se sentir dor no peito, falta de ar incomum, tontura ou palpitação, pare imediatamente. Nunca altere medicações por conta própria.',
@@ -125,6 +131,12 @@
     },
     en: {
       'hp.companion': 'HR60 Mobile Companion',
+      'step.setup': 'Prepare',
+      'step.workout': 'Workout',
+      'step.recovery': '60 s',
+      'step.checkin': 'Check-in',
+      'step.export': 'Send',
+      'setup.helpTitle': 'Medical safety & sensor limits',
       'setup.title': 'Prepare session',
       'setup.subtitle': 'Track your workout on your phone, record the 60-second recovery video, and export the bundle (.json + video) to analyze in HR60.',
       'setup.medicalWarning': '<strong>Only with medical clearance:</strong> never start moderate-to-vigorous exercise without your doctor\'s approval. If you feel chest pain, unusual shortness of breath, dizziness, or palpitations, stop immediately. Never change medications on your own.',
@@ -240,6 +252,12 @@
     },
     es: {
       'hp.companion': 'Compañero móvil HR60',
+      'step.setup': 'Preparar',
+      'step.workout': 'Entreno',
+      'step.recovery': '60 s',
+      'step.checkin': 'Sensación',
+      'step.export': 'Enviar',
+      'setup.helpTitle': 'Seguridad médica y límites de sensores',
       'setup.title': 'Preparar sesión',
       'setup.subtitle': 'Sigue tu entrenamiento en el móvil, graba los 60 segundos de recuperación y exporta el paquete (.json + vídeo) para analizar en HR60.',
       'setup.medicalWarning': '<strong>Solo con autorización médica:</strong> nunca inicies esfuerzo moderado a intenso sin permiso de tu médico. Si sientes dolor en el pecho, falta de aire inusual, mareo o palpitaciones, detente de inmediato. Nunca cambies medicación por tu cuenta.',
@@ -355,6 +373,12 @@
     },
     zh: {
       'hp.companion': 'HR60 手机伴侣',
+      'step.setup': '准备',
+      'step.workout': '训练',
+      'step.recovery': '60秒',
+      'step.checkin': '感受',
+      'step.export': '发送',
+      'setup.helpTitle': '医疗安全与传感器说明',
       'setup.title': '准备训练',
       'setup.subtitle': '用手机记录训练并拍摄 60 秒恢复视频，然后导出数据包（.json + 视频）在 HR60 中分析。',
       'setup.medicalWarning': '<strong>仅在获得医生许可后进行：</strong>未经医生同意切勿开始中高强度运动。若出现胸痛、异常呼吸困难、头晕或心悸请立即停止。切勿自行更改药物。',
@@ -502,6 +526,8 @@
     });
     const sel = $('hp-lang-select');
     if (sel) sel.value = lang;
+    const pill = $('hp-current-step-pill');
+    if (pill) pill.textContent = t('step.' + currentStep);
     refreshStatusText();
     if (currentStep === 'export' && generatedSession) renderExportSummary();
   }
@@ -600,6 +626,8 @@
       li.classList.toggle('active', i === idx);
       li.classList.toggle('done', i < idx);
     });
+    const pill = $('hp-current-step-pill');
+    if (pill) pill.textContent = t('step.' + step);
     window.scrollTo(0, 0);
   }
 
@@ -1062,6 +1090,17 @@
     if (langSel) {
       langSel.addEventListener('change', () => applyLang(langSel.value));
     }
+
+    const helpPanel = $('hp-help-panel');
+    const helpBtn = $('btn-hp-help');
+    function toggleHelp(forceOpen) {
+      if (!helpPanel || !helpBtn) return;
+      const open = typeof forceOpen === 'boolean' ? forceOpen : helpPanel.classList.contains('hidden');
+      helpPanel.classList.toggle('hidden', !open);
+      helpBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    if (helpBtn) helpBtn.addEventListener('click', () => toggleHelp());
+    if ($('btn-hp-help-close')) $('btn-hp-help-close').addEventListener('click', () => toggleHelp(false));
 
     $('hp-btn-start').addEventListener('click', async () => {
       const consent = $('hp-consent-check');

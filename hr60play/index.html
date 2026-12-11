@@ -266,6 +266,13 @@
           <div class="hp-progress" id="hp-upload-progress-wrap"><div id="hp-upload-bar"></div></div>
           <p id="hp-cloud-status-msg" class="hp-hint" style="margin:6px 0"></p>
           <p id="hp-cloud-error-msg" class="hp-inline-err hidden" role="alert"></p>
+          <div id="hp-export-auth" class="hidden" style="margin:8px 0">
+            <div class="hp-auth-inputs">
+              <input type="email" id="hp-export-email" class="hp-input" autocomplete="email" data-i18n-placeholder="cloud.emailPlaceholder" placeholder="seu@email.com">
+              <input type="password" id="hp-export-password" class="hp-input" autocomplete="current-password" data-i18n-placeholder="cloud.passwordPlaceholder" placeholder="Senha (mín. 6 caracteres)">
+            </div>
+            <button id="hp-btn-export-signin" type="button" class="hp-btn hp-btn-primary" data-i18n="cloud.btnSignInAndSend">Entrar e enviar agora</button>
+          </div>
           <button id="hp-btn-cloud-send" type="button" class="hp-btn hp-btn-secondary hidden" data-i18n="cloud.btnSendRetry">Enviar agora / Tentar novamente</button>
 
           <div id="hp-preview-box" class="hp-preview-box hidden">

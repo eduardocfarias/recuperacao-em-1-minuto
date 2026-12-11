@@ -111,6 +111,7 @@
       'cloud.stageProcessing': '2. Analisando',
       'cloud.stageDone': '3. Pronto',
       'cloud.btnSendRetry': 'Enviar agora / Tentar novamente',
+      'cloud.btnSignInAndSend': 'Entrar e enviar agora',
       'cloud.previewTitle': 'Prévia do resultado (HR60)',
       'cloud.prevPeak': 'Pulso máximo',
       'cloud.prevEnd': 'Pulso aos 60 s',
@@ -232,6 +233,7 @@
       'cloud.stageProcessing': '2. Analyzing',
       'cloud.stageDone': '3. Ready',
       'cloud.btnSendRetry': 'Upload now / Retry',
+      'cloud.btnSignInAndSend': 'Sign in and upload now',
       'cloud.previewTitle': 'Result preview (HR60)',
       'cloud.prevPeak': 'Peak pulse',
       'cloud.prevEnd': 'Pulse at 60 s',
@@ -353,6 +355,7 @@
       'cloud.stageProcessing': '2. Analizando',
       'cloud.stageDone': '3. Listo',
       'cloud.btnSendRetry': 'Enviar ahora / Reintentar',
+      'cloud.btnSignInAndSend': 'Entrar y enviar ahora',
       'cloud.previewTitle': 'Vista previa del resultado (HR60)',
       'cloud.prevPeak': 'Pulso máximo',
       'cloud.prevEnd': 'Pulso a los 60 s',
@@ -474,6 +477,7 @@
       'cloud.stageProcessing': '2. 分析中',
       'cloud.stageDone': '3. 已完成',
       'cloud.btnSendRetry': '立即发送 / 重试',
+      'cloud.btnSignInAndSend': '登录并立即发送',
       'cloud.previewTitle': '结果预览（HR60）',
       'cloud.prevPeak': '峰值心率',
       'cloud.prevEnd': '60 秒心率',
@@ -920,7 +924,11 @@
     const opts = mime
       ? { mimeType: mime, videoBitsPerSecond: 2500000 }
       : { videoBitsPerSecond: 2500000 };
-    mediaRecorder = new MediaRecorder(camStream, opts);
+    try {
+      mediaRecorder = new MediaRecorder(camStream, opts);
+    } catch (_) {
+      mediaRecorder = mime ? new MediaRecorder(camStream, { mimeType: mime }) : new MediaRecorder(camStream);
+    }
     const chosenType = mediaRecorder.mimeType || mime || 'video/webm';
     const ext = chosenType.includes('mp4') ? 'mp4' : 'webm';
     currentVideoExt = ext;
@@ -938,7 +946,11 @@
       showStep('checkin');
     };
 
-    mediaRecorder.start(1000);
+    try {
+      mediaRecorder.start(1000);
+    } catch (_) {
+      mediaRecorder.start();
+    }
     if ($('hp-btn-rec-start')) $('hp-btn-rec-start').classList.add('hidden');
     if ($('hp-btn-rec-stop')) $('hp-btn-rec-stop').classList.remove('hidden');
     if ($('hp-rec-badge')) $('hp-rec-badge').classList.remove('hidden');
@@ -1394,11 +1406,26 @@
 
     async function runCloudUpload(payload) {
       const cloud = window.HR60PlayCloud;
-      if (!cloud || !cloud.getUser()) return false;
       const bar = $('hp-upload-bar');
       const msgEl = $('hp-cloud-status-msg');
       const errEl = $('hp-cloud-error-msg');
       const retryBtn = $('hp-btn-cloud-send');
+      const exportAuth = $('hp-export-auth');
+      if (!cloud) {
+        if (errEl) {
+          errEl.textContent = 'Módulo Firebase indisponível no momento. Recarregue a página ou baixe os arquivos abaixo.';
+          errEl.classList.remove('hidden');
+        }
+        if (retryBtn) retryBtn.classList.remove('hidden');
+        return false;
+      }
+      if (!cloud.getUser()) {
+        if (msgEl) msgEl.textContent = t('cloud.msgNoAccount');
+        if (exportAuth) exportAuth.classList.remove('hidden');
+        if (retryBtn) retryBtn.classList.add('hidden');
+        return false;
+      }
+      if (exportAuth) exportAuth.classList.add('hidden');
       if (errEl) errEl.classList.add('hidden');
       if (retryBtn) retryBtn.classList.add('hidden');
       try {
@@ -1422,11 +1449,13 @@
         refreshMyCloudWorkouts();
         return true;
       } catch (e) {
+        console.error('[HR60Play] upload failed:', e);
         retryAttempt += 1;
         const delays = [5, 15, 30];
         const waitSec = delays[Math.min(delays.length - 1, retryAttempt - 1)];
+        const detail = e && (e.code || e.message) ? ' (' + (e.code || e.message) + ')' : '';
         if (errEl) {
-          errEl.textContent = t('cloud.msgRetryScheduled').replace('{s}', String(waitSec));
+          errEl.textContent = t('cloud.msgRetryScheduled').replace('{s}', String(waitSec)) + detail;
           errEl.classList.remove('hidden');
         }
         if (retryBtn) retryBtn.classList.remove('hidden');
@@ -1442,9 +1471,11 @@
       const msgEl = $('hp-cloud-status-msg');
       const errEl = $('hp-cloud-error-msg');
       const retryBtn = $('hp-btn-cloud-send');
+      const exportAuth = $('hp-export-auth');
       const prevBox = $('hp-preview-box');
       const bar = $('hp-upload-bar');
       if (errEl) errEl.classList.add('hidden');
+      if (exportAuth) exportAuth.classList.add('hidden');
       if (prevBox) prevBox.classList.add('hidden');
       if (bar) bar.style.width = '0%';
       if ($('hp-open-hr60-note')) $('hp-open-hr60-note').classList.add('hidden');
@@ -1465,9 +1496,18 @@
         videoExt: currentVideoExt,
       };
       if (cloud) await cloud.savePending(payload);
-      if (!cloud || !cloud.getUser()) {
-        if (msgEl) msgEl.textContent = t('cloud.msgNoAccount');
+      if (!cloud) {
+        if (errEl) {
+          errEl.textContent = 'Módulo Firebase ainda não carregou. Toque em "Enviar agora / Tentar novamente" ou baixe os arquivos abaixo.';
+          errEl.classList.remove('hidden');
+        }
         if (retryBtn) retryBtn.classList.remove('hidden');
+        return;
+      }
+      if (!cloud.getUser()) {
+        if (msgEl) msgEl.textContent = t('cloud.msgNoAccount');
+        if (exportAuth) exportAuth.classList.remove('hidden');
+        if (retryBtn) retryBtn.classList.add('hidden');
         return;
       }
       await runCloudUpload(payload);
@@ -1476,7 +1516,12 @@
     function wireCloudUi() {
       const cloud = window.HR60PlayCloud;
       if (!cloud) return;
-      cloud.onAuth((u) => updateCloudAuthUi(u));
+      cloud.onAuth((u) => {
+        updateCloudAuthUi(u);
+        if (u && u.uid && currentStep === 'export' && $('hp-export-auth') && !$('hp-export-auth').classList.contains('hidden')) {
+          $('hp-export-auth').classList.add('hidden');
+        }
+      });
     }
     if (window.HR60PlayCloud) wireCloudUi();
     else window.addEventListener('hr60play-cloud-ready', wireCloudUi, { once: true });
@@ -1485,7 +1530,10 @@
       const cloud = window.HR60PlayCloud;
       const errEl = $('hp-auth-error');
       if (errEl) errEl.classList.add('hidden');
-      if (!cloud) return;
+      if (!cloud) {
+        if (errEl) { errEl.textContent = 'Firebase ainda carregando. Aguarde 1 s e tente novamente.'; errEl.classList.remove('hidden'); }
+        return;
+      }
       try {
         await cloud.signIn($('hp-auth-email').value, $('hp-auth-password').value);
       } catch (e) {
@@ -1496,7 +1544,10 @@
       const cloud = window.HR60PlayCloud;
       const errEl = $('hp-auth-error');
       if (errEl) errEl.classList.add('hidden');
-      if (!cloud) return;
+      if (!cloud) {
+        if (errEl) { errEl.textContent = 'Firebase ainda carregando. Aguarde 1 s e tente novamente.'; errEl.classList.remove('hidden'); }
+        return;
+      }
       try {
         await cloud.signUp($('hp-auth-email').value, $('hp-auth-password').value);
       } catch (e) {
@@ -1506,15 +1557,31 @@
     $('hp-btn-signout').addEventListener('click', async () => {
       if (window.HR60PlayCloud) await window.HR60PlayCloud.signOut();
     });
+    $('hp-btn-export-signin').addEventListener('click', async () => {
+      const cloud = window.HR60PlayCloud;
+      const errEl = $('hp-cloud-error-msg');
+      if (errEl) errEl.classList.add('hidden');
+      if (!cloud) {
+        if (errEl) { errEl.textContent = 'Firebase ainda carregando. Tente novamente em instantes.'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      try {
+        await cloud.signIn($('hp-export-email').value, $('hp-export-password').value);
+        await handleExportCloudSync();
+      } catch (e) {
+        if (errEl) { errEl.textContent = e && e.message ? e.message : 'Auth error'; errEl.classList.remove('hidden'); }
+      }
+    });
     $('hp-btn-cloud-send').addEventListener('click', () => {
       if (generatedSession && recordedBlob && currentSessionId) {
         retryAttempt = 0;
-        runCloudUpload({
-          sessionId: currentSessionId,
-          session: generatedSession,
-          videoBlob: recordedBlob,
-          videoExt: currentVideoExt,
-        });
+        handleExportCloudSync();
+      } else {
+        const errEl = $('hp-cloud-error-msg');
+        if (errEl) {
+          errEl.textContent = t('cloud.msgNoVideo');
+          errEl.classList.remove('hidden');
+        }
       }
     });
     $('hp-btn-retry-pending').addEventListener('click', async () => {

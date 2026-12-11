@@ -2,6 +2,10 @@
 
 Registro de atualizações entre agentes para manter o `main` sincronizado.
 
+## 2026-12-11 — Tela de upload "Clássico Moderno" com vídeo e progresso ao vivo
+- **Layout (`index.html`, `styles.css`, `src/i18n.js`):** aplicada a moldura `.consent-hero.upload-hero` com a arte lateral `assets/hero-runner.jpg`, subtítulo `upload.subtitle` nos 4 idiomas, caixa de pulso em destaque rosado (`#fef2f2`) com coração pulsante (`@keyframes pulseBeat`) e controles deslizantes em vermelho (`#dc2626`).
+- **Feedback dinâmico durante a análise (`src/renderer.js`):** ao iniciar a análise nativa, a pré-visualização do vídeo reproduz o trecho `[Início → Fim]` em sincronia (1x, mudo) e o selo `#upload-live-badge` exibe o contador ao vivo (`A analisar… X s / Y s`) desde o segundo 0 antes mesmo do primeiro BPM estabilizar.
+
 ## 2026-12-11 — Tradução completa do seletor de arquivo e hints do SDK (`pt`/`en`/`es`/`zh`)
 - **Seletor de arquivo traduzível (`index.html`, `styles.css`, `src/renderer.js`, `src/i18n.js`):** substituído o texto nativo fixo do SO no `<input type="file">` pelo botão `#btn-upload-pick` (`upload.pickBtn`) e rótulo `#upload-file-name` (`upload.noFile`), traduzindo corretamente em `pt`, `en`, `es` e `zh`.
 - **Mensagens do SmartSpectra SDK (`src/i18n.js`, `scripts/analyze-file.js`, `src/renderer.js`):** adicionada função `translateSdkHint(code, rawHint)` com traduções para todos os `ValidationCode` (`0..17`, incluindo `"Hold still and record."`), aplicada tanto no upload quanto na webcam ao vivo.

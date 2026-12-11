@@ -189,12 +189,15 @@
 
   <!-- 2b. SUBIR VÍDEO GRAVADO -->
   <section id="screen-upload" class="screen hidden">
-    <div class="screen-head">
-      <div class="title-with-help">
-        <h2 data-i18n="upload.title">Subir vídeo gravado</h2>
-        <button id="btn-upload-help" class="help-btn" type="button" aria-expanded="false" aria-controls="upload-help-panel" title="Ajuda e cuidados">?</button>
-      </div>
-    </div>
+    <div class="consent-hero upload-hero">
+      <div class="consent-hero-body">
+        <div class="screen-head">
+          <div class="title-with-help">
+            <h2 data-i18n="upload.title">Subir vídeo gravado</h2>
+            <button id="btn-upload-help" class="help-btn" type="button" aria-expanded="false" aria-controls="upload-help-panel" title="Ajuda e cuidados">?</button>
+          </div>
+        </div>
+        <p class="hero-sub" data-i18n="upload.subtitle">Selecione o arquivo e marque o início e fim do período de recuperação para análise.</p>
 
     <div id="upload-help-panel" class="help-panel hidden" role="region" aria-label="Instruções e cuidados">
       <div class="help-panel-head">
@@ -230,8 +233,9 @@
           <div><span data-i18n="upload.summaryAnalyzed">Total analisado</span><strong id="upload-summary-analyzed">0 s</strong></div>
           <div><span data-i18n="upload.summaryCut">Total cortado fora</span><strong id="upload-summary-cut">0 s</strong></div>
         </div>
-        <div class="pulse-box upload-pulse-compact">
-          <div class="pulse-number"><span id="upload-pulse-value">—</span><small>bpm</small></div>
+        <div class="pulse-box upload-pulse-compact" id="upload-pulse-box">
+          <div class="pulse-number"><span class="upload-heart" aria-hidden="true">❤</span> <span id="upload-pulse-value">—</span><small>bpm</small></div>
+          <span id="upload-live-badge" class="upload-live-badge hidden"></span>
         </div>
       </div>
     </div>
@@ -254,6 +258,11 @@
     </div>
     <p id="upload-inline-error" class="inline-error hidden" role="alert"></p>
     <div class="bar upload-progress-bar"><div id="upload-bar"></div></div>
+      </div>
+      <div class="consent-hero-art" aria-hidden="true">
+        <img src="assets/hero-runner.jpg" alt="">
+      </div>
+    </div>
   </section>
 
   <!-- 3. RECUPERAÇÃO -->

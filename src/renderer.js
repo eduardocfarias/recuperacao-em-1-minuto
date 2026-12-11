@@ -612,6 +612,10 @@ function stopUploadAnalysis() {
     uploadSdk = null;
   }
   if (uploadVideo) uploadVideo.pause();
+  const pulseBox = $('upload-pulse-box');
+  if (pulseBox) pulseBox.classList.remove('is-analyzing');
+  const liveBadge = $('upload-live-badge');
+  if (liveBadge) liveBadge.classList.add('hidden');
 }
 
 function showUploadError(msg) {
@@ -700,9 +704,16 @@ async function analyzeUpload() {
   const totalWindow = Math.max(60, windowSec);
   setStatus(t('upload.statusRecovery'));
   const pulseEl = $('upload-pulse-value');
+  const pulseBox = $('upload-pulse-box');
+  const liveBadge = $('upload-live-badge');
   const bar = $('upload-bar');
   if (pulseEl) pulseEl.textContent = '—';
   if (bar) bar.style.width = '0%';
+  if (pulseBox) pulseBox.classList.add('is-analyzing');
+  if (liveBadge) {
+    liveBadge.textContent = t('upload.analyzingTick').replace('{t}', '0').replace('{total}', String(Math.round(totalWindow)));
+    liveBadge.classList.remove('hidden');
+  }
 
   if (config.demoMode) {
     // SIMULAÇÃO: curva plausível — sobe até ao pico e cai na recuperação.
@@ -723,18 +734,34 @@ async function analyzeUpload() {
     return;
   }
 
-  // MODO REAL (caminho rápido nativo): recorta com ffmpeg e analisa via useFile() no main.
+  // MODO REAL (caminho rápido nativo): recorta com ffmpeg e analisa via useCustomInput() no main.
   if (uploadFilePath && window.recuperacao && typeof window.recuperacao.analyzeVideoFile === 'function') {
     setStatus(t('upload.statusAnalyzing'));
-    if (bar) bar.style.width = '15%';
+    if (bar) bar.style.width = '8%';
+    // Reproduz o vídeo em sincronia (1x) na pré-visualização para dar feedback visual imediato.
+    uploadVideo.currentTime = uploadStart;
+    try { await uploadVideo.play(); } catch (e) { /* reprodução bloqueada — segue na mesma */ }
+    uploadInterval = setInterval(() => {
+      if (uploadVideo && uploadVideo.currentTime >= uploadCut) uploadVideo.pause();
+    }, 250);
     if (typeof window.recuperacao.onUploadProgress === 'function') {
       uploadUnsubscribe = window.recuperacao.onUploadProgress((ev) => {
         if (!ev) return;
         if (ev.type === 'pulse') {
           uploadSamples.push({ t: ev.t, pulse: ev.pulse });
           if (pulseEl) pulseEl.textContent = ev.pulse;
+          if (liveBadge) {
+            liveBadge.textContent = t('upload.analyzingTick')
+              .replace('{t}', String(Math.min(Math.round(totalWindow), Math.round(ev.t))))
+              .replace('{total}', String(Math.round(totalWindow)));
+          }
         } else if (ev.type === 'progress') {
           if (bar) bar.style.width = Math.min(95, Math.max(10, ev.pct || 15)) + '%';
+          if (liveBadge && typeof ev.t === 'number') {
+            liveBadge.textContent = t('upload.analyzingTick')
+              .replace('{t}', String(Math.min(Math.round(totalWindow), Math.round(ev.t))))
+              .replace('{total}', String(Math.round(totalWindow)));
+          }
         } else if (ev.type === 'hint' && (ev.hint || typeof ev.code === 'number')) {
           const msg = translateSdkHint(ev.code, ev.hint);
           if (msg) setStatus(msg);

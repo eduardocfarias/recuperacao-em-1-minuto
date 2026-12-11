@@ -3,7 +3,7 @@
 **Submission for the Presage SmartSpectra SDK Challenge — Round Two**
 **Tag:** #presagechallenge
 **Repo:** https://github.com/eduardocfarias/recuperacao-em-1-minuto
-**Demo video:** [LINK — to record in real mode on PC]
+**Demo video:** https://youtu.be/o69aQGbtBKI
 
 ## What I built
 

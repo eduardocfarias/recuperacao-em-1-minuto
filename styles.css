@@ -222,6 +222,12 @@ button.secondary:hover { border-color: #0f172a; }
 .upload-cut-summary span { display: block; font-size: 12.5px; color: #64748b; margin-bottom: 4px; font-weight: 600; }
 .upload-cut-summary strong { font-size: 22px; color: #0f172a; }
 .upload-cut-summary strong.warn { color: #dc2626; }
+.inline-error {
+  margin: 10px 0 0; padding: 12px 14px; border-radius: 10px;
+  background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;
+  font-size: 14px; font-weight: 600;
+}
+.inline-error.hidden { display: none; }
 #upload-cut-range, #upload-start-range { width: 100%; margin: 8px 0; accent-color: #dc2626; }
 #upload-cut-range:disabled, #upload-start-range:disabled { opacity: 0.5; }
 .upload-markers {

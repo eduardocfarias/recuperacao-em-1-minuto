@@ -4,9 +4,8 @@
 // Sem chave (ou com DEMO_MODE=1) a app corre em modo SIMULAÇÃO.
 const { app, BrowserWindow, ipcMain, session } = require('electron');
 const path = require('path');
-const os = require('os');
 const fs = require('fs');
-const { execFile, fork } = require('child_process');
+const { fork } = require('child_process');
 const { bindSmartSpectraIpc } = require('@smartspectra/node-sdk/main');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
@@ -58,56 +57,36 @@ ipcMain.handle('recuperacao:cancel-analyze-video-file', () => {
   }
 });
 
-// Recorta o trecho [startSec, endSec] com ffmpeg (se disponível) e analisa
-// nativamente com @smartspectra/node-sdk useFile() num processo filho.
+// Analisa o trecho [startSec, endSec] via ffmpeg rawvideo + useCustomInput()
+// num processo filho (scripts/analyze-file.js), sem bloquear a UI.
 ipcMain.handle('recuperacao:analyze-video-file', async (_ev, opts) => {
   if (DEMO_MODE || !API_KEY) return { fallback: true, reason: 'demo-mode' };
   const { filePath, startSec, endSec } = opts || {};
   if (!filePath || !fs.existsSync(filePath)) return { fallback: true, reason: 'no-file' };
-  const duration = Math.max(1, Number(endSec) - Number(startSec));
-  const tmpFile = path.join(os.tmpdir(), `hr60-cut-${Date.now()}.mp4`);
 
   const sendProgress = (data) => {
     if (win && !win.isDestroyed()) win.webContents.send('recuperacao:upload-progress', data);
   };
 
-  try {
-    await new Promise((resolve, reject) => {
-      execFile('ffmpeg', [
-        '-y',
-        '-ss', String(Math.max(0, Number(startSec) || 0)),
-        '-i', filePath,
-        '-t', String(duration),
-        '-vf', 'scale=640:-2',
-        '-r', '30',
-        '-c:v', 'libx264',
-        '-preset', 'ultrafast',
-        '-pix_fmt', 'yuv420p',
-        '-an',
-        tmpFile,
-      ], { windowsHide: true }, (err) => (err ? reject(err) : resolve()));
-    });
-  } catch (e) {
-    try { fs.unlinkSync(tmpFile); } catch (_) { /* ignorar */ }
-    return { fallback: true, reason: 'ffmpeg-unavailable' };
-  }
-
   return await new Promise((resolve) => {
-    const child = fork(path.join(__dirname, 'scripts', 'analyze-file.js'), [tmpFile], {
-      env: { ...process.env, SMARTSPECTRA_API_KEY: API_KEY },
-      stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
-    });
+    const child = fork(
+      path.join(__dirname, 'scripts', 'analyze-file.js'),
+      [filePath, String(startSec || 0), String(endSec || 60)],
+      {
+        env: { ...process.env, SMARTSPECTRA_API_KEY: API_KEY },
+        stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+      },
+    );
     activeAnalyzeChild = child;
     let settled = false;
-    const cleanup = () => {
-      activeAnalyzeChild = null;
-      try { fs.unlinkSync(tmpFile); } catch (_) { /* ignorar */ }
-    };
+    const cleanup = () => { activeAnalyzeChild = null; };
     child.on('message', (msg) => {
       if (!msg) return;
-      if (msg.type === 'pulse' || msg.type === 'hint') {
-        sendProgress(msg);
-      } else if (msg.type === 'error') {
+      if (msg.type === 'fallback' && !settled) {
+        settled = true;
+        cleanup();
+        resolve({ fallback: true, reason: msg.reason });
+      } else if (msg.type === 'pulse' || msg.type === 'hint' || msg.type === 'error') {
         sendProgress(msg);
       } else if (msg.type === 'done' && !settled) {
         settled = true;

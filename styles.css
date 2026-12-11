@@ -204,7 +204,7 @@ button.secondary:hover { border-color: #0f172a; }
 
 .upload-label { display: block; margin: 16px 0 6px; font-weight: 600; }
 #upload-file { width: 100%; background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; font-size: 15px; }
-#upload-preview { width: 100%; max-width: 640px; }
+#upload-preview { width: 100%; max-width: 340px; max-height: 280px; object-fit: contain; margin: 10px 0; }
 #upload-cut-range, #upload-start-range { width: 100%; margin: 8px 0; accent-color: #dc2626; }
 #upload-cut-range:disabled, #upload-start-range:disabled { opacity: 0.5; }
 .upload-markers {

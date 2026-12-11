@@ -275,6 +275,7 @@ button.secondary:hover { border-color: #0f172a; }
 .upload-cut-summary strong { font-size: 18px; color: #0f172a; }
 .upload-cut-summary strong.warn { color: #dc2626; }
 .upload-hero { grid-template-columns: 1.7fr 0.52fr; }
+.upload-hero .consent-hero-art img { object-position: 78% center; }
 .upload-hero .consent-hero-body { padding: 14px 20px; }
 .upload-hero .hero-sub { margin-bottom: 8px; }
 .upload-pulse-compact {

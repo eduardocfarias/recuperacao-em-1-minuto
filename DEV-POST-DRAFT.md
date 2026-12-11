@@ -11,7 +11,7 @@
 
 It also works with a recorded video: film your workout on your phone, upload the video, trim it to the exact moment you stopped the hard effort and stood still in front of the camera for one minute, and the app measures the recovery from that point.
 
-The app is for anyone — sedentary people, cardiac patients and athletes — as information to take to their doctor, never as a diagnosis. It is available in 4 languages (Portuguese, English, Spanish and Mandarin), chosen by flag.
+The app is for anyone — sedentary people, cardiac patients and athletes — as information to take to their doctor, never as a diagnosis. It is available in 4 languages (Portuguese, English, Spanish and Mandarin), chosen from a dropdown showing only the country codes BR, US, ES, CN.
 
 ## How SmartSpectra is used
 

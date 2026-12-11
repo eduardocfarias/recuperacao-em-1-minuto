@@ -18,13 +18,13 @@ A webcam lê o seu pulso durante um treino moderado a forte (por exemplo, 2 minu
 
 Grave o treino no celular (remo, esteira ou bike indoor) e analise-o depois no PC:
 
-1. **Grave:** filme o seu rosto durante o esforço moderado a forte e continue a filmar por 1 minuto parado, de frente para a câmera, depois de parar. O vídeo precisa de ter pelo menos 60 segundos a partir do momento em que parou.
+1. **Grave:** filme o seu rosto durante o esforço moderado a forte e continue a filmar por 1 minuto parado, de frente para a câmera, depois de parar. O vídeo precisa de ter pelo menos 60 segundos de recuperação.
 2. **Aceite o consentimento** no ecrã inicial e escolha **"Aceito — subir vídeo gravado"**.
-3. **Escolha o vídeo** (mp4, mov ou webm) e veja a pré-visualização.
-4. **Marque o corte:** arraste o cursor até ao momento exato em que saiu do treino forte e ficou parado de frente para a câmera — ou toque em "Marcar aqui o fim do treino" enquanto o vídeo está a tocar nesse momento.
-5. **Analise:** toque em "Analisar os 60 s a partir do corte". O app reproduz o vídeo a partir do corte e mede o pulso com o mesmo SDK da câmera ao vivo, mostrando o mesmo resultado (pico, pulso aos 60 s, queda em bpm e em %).
+3. **Escolha o vídeo** (mp4, mov, webm, mkv — ou use o vídeo de exemplo incluído em `videosTeste/exemplo-recuperacao-63s.mp4`, marcando `00:00 → 01:03`).
+4. **Marque a janela de recuperação:** defina **Início da recuperação** (quando parou o esforço) e **Fim da recuperação** (pelo menos 60 s depois).
+5. **Analise:** toque em **"Analisar recuperação selecionada"**. O app extrai o trecho selecionado e mede o pulso com o SmartSpectra SDK, mostrando o resultado (pico, pulso aos 60 s, queda em bpm e em %).
 
-**Como funciona por dentro:** o SDK SmartSpectra (renderer) aceita qualquer `MediaStream` através de `useMediaStream()` — os docs citam `<canvas>.captureStream()` como exemplo; aqui o vídeo gravado alimenta o SDK através de `<video>.captureStream()`. O SDK do processo principal também tem `useFile()`, mas o renderer não pode importar essa entrada (koffi/FFI), por isso o caminho é o `captureStream()`.
+**Como funciona por dentro:** quando `ffmpeg` e `ffprobe` estão disponíveis no sistema, o processo principal (`scripts/analyze-file.js`) detecta automaticamente a rotação do celular (`90°`/`270°`), enquadra o vídeo em `640×640` com margem (evitando erros de enquadramento em close-ups) e envia quadros RGBA a 30 fps diretamente ao SDK via `useCustomInput()` + `sendFrame()`, suportando `.mp4`, `.mov` (H.264/HEVC), `.webm` e `.mkv`. Se `ffmpeg` não estiver instalado, o app usa automaticamente o fallback `<canvas>.captureStream(30)` no renderer.
 
 **Limite honesto:** o SDK precisa de alguns segundos para estabilizar depois do corte, por isso o pico mostrado é o maior pulso medido nos 60 segundos — pode ficar um pouco abaixo do pico real no instante em que a pessoa parou. Se o SDK não conseguir medir o pulso no vídeo (rosto fora de enquadramento, luz fraca), o app avisa e não inventa um resultado. O vídeo fica só neste computador (URL local temporário) e não é enviado para lado nenhum.
 
@@ -33,8 +33,9 @@ Grave o treino no celular (remo, esteira ou bike indoor) e analise-o depois no P
 ## Requisitos
 
 - Node.js 20 LTS (ou superior)
+- `ffmpeg` e `ffprobe` no `PATH` (recomendado para o upload de vídeo em qualquer formato/rotação; ex.: `winget install Gyan.FFmpeg` no Windows, `brew install ffmpeg` no macOS, `apt install ffmpeg` no Linux)
 - Uma chave de API SmartSpectra (ver abaixo) — **não é precisa para testar em modo SIMULAÇÃO**
-- Webcam (só para o modo real)
+- Webcam (só para o modo ao vivo)
 
 ## Instalação
 

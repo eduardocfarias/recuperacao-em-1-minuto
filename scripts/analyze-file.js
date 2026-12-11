@@ -86,6 +86,7 @@ function probeSize(path) {
   });
 
   const samples = [];
+  const reliableSamples = [];
   const seenTs = new Set();
   let firstTs = null;
 
@@ -98,8 +99,13 @@ function probeSize(path) {
       if (firstTs === null) firstTs = pTs;
       const tSec = Math.max(0, (pTs - firstTs) / 1e6);
       const rounded = Math.round(p.value);
-      samples.push({ t: tSec, pulse: rounded });
-      emit({ type: 'pulse', t: tSec, pulse: rounded });
+      const isReliable = Boolean(p.stable) || (typeof p.confidence === 'number' && p.confidence >= 40);
+      const item = { t: tSec, pulse: rounded, reliable: isReliable };
+      samples.push(item);
+      if (isReliable) reliableSamples.push(item);
+      if (isReliable || reliableSamples.length === 0) {
+        emit({ type: 'pulse', t: tSec, pulse: rounded, reliable: isReliable });
+      }
     }
   }
 
@@ -167,7 +173,8 @@ function probeSize(path) {
       await new Promise((r) => setTimeout(r, 3000));
       try { await sdk.stopAsync(); } catch (e) { /* já parado */ }
       try { sdk.destroy(); } catch (e) { /* ignorar */ }
-      emit({ type: 'done', samples });
+      const finalSamples = reliableSamples.length >= 5 ? reliableSamples : samples;
+      emit({ type: 'done', samples: finalSamples });
       process.exit(0);
     }
   }, 33);

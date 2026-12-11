@@ -42,6 +42,7 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
   - Uso de `cardioMetrics` apenas (sem `breathingMetrics`) + `enableAccumulatedOutput: true` e coleta de todos os pontos de `pulseRate` dedupados por timestamp.
   - Resultado verificado em modo real: **49 amostras reais de pulso** emitidas pelo SDK SmartSpectra (pico `116 bpm`, final `65 bpm`).
 - **Documentação e vídeo de exemplo (`README.md`, `.gitignore`, `videosTeste/exemplo-recuperacao-63s.mp4`):** documentado o requisito recomendado de `ffmpeg`/`ffprobe` e o fluxo completo de rotação + `pad 640×640`; adicionado vídeo de exemplo compacto de 63 s (`~3 MB`) para testes públicos no GitHub, mantendo o arquivo bruto `VID_*.mp4` (`335 MB`) fora do Git via `.gitignore`.
+- **Tela de resultado (`index.html`):** removida a seção `Meu contexto` (notas e anexo de relatório médico) a pedido do Eduardo para manter o resultado limpo e focado apenas na medição e nos avisos educativos.
 - **Testes:** `node --check scripts/analyze-file.js`, `npm run build:renderer` e `npm run smoke` passaram após as edições.
 
 ## 2026-12-10 — Nova seção "Sobre o desenvolvedor" no menu
@@ -62,6 +63,7 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
   - Uso de `cardioMetrics` apenas (sem `breathingMetrics`) + `enableAccumulatedOutput: true` e coleta de todos os pontos de `pulseRate` dedupados por timestamp.
   - Resultado verificado em modo real: **49 amostras reais de pulso** emitidas pelo SDK SmartSpectra (pico `116 bpm`, final `65 bpm`).
 - **Documentação e vídeo de exemplo (`README.md`, `.gitignore`, `videosTeste/exemplo-recuperacao-63s.mp4`):** documentado o requisito recomendado de `ffmpeg`/`ffprobe` e o fluxo completo de rotação + `pad 640×640`; adicionado vídeo de exemplo compacto de 63 s (`~3 MB`) para testes públicos no GitHub, mantendo o arquivo bruto `VID_*.mp4` (`335 MB`) fora do Git via `.gitignore`.
+- **Tela de resultado (`index.html`):** removida a seção `Meu contexto` (notas e anexo de relatório médico) a pedido do Eduardo para manter o resultado limpo e focado apenas na medição e nos avisos educativos.
 - **Testes:** `node --check scripts/analyze-file.js`, `npm run build:renderer` e `npm run smoke` passaram após as edições.
 
 ## 2026-12-10 — Tela inicial compacta em 2 colunas (sem scroll)
@@ -79,4 +81,5 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
   - Uso de `cardioMetrics` apenas (sem `breathingMetrics`) + `enableAccumulatedOutput: true` e coleta de todos os pontos de `pulseRate` dedupados por timestamp.
   - Resultado verificado em modo real: **49 amostras reais de pulso** emitidas pelo SDK SmartSpectra (pico `116 bpm`, final `65 bpm`).
 - **Documentação e vídeo de exemplo (`README.md`, `.gitignore`, `videosTeste/exemplo-recuperacao-63s.mp4`):** documentado o requisito recomendado de `ffmpeg`/`ffprobe` e o fluxo completo de rotação + `pad 640×640`; adicionado vídeo de exemplo compacto de 63 s (`~3 MB`) para testes públicos no GitHub, mantendo o arquivo bruto `VID_*.mp4` (`335 MB`) fora do Git via `.gitignore`.
+- **Tela de resultado (`index.html`):** removida a seção `Meu contexto` (notas e anexo de relatório médico) a pedido do Eduardo para manter o resultado limpo e focado apenas na medição e nos avisos educativos.
 - **Testes:** `node --check scripts/analyze-file.js`, `npm run build:renderer` e `npm run smoke` passaram após as edições.

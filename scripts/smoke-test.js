@@ -69,11 +69,11 @@ for (const id of ['screen-upload', 'upload-file', 'upload-preview', 'upload-cut-
   'cloud-treinos-list', 'cloud-toast']) {
   check('HTML tem #' + id, html.includes('id="' + id + '"'));
 }
-check('seletor de idioma HR60 mantém BR/US/ES/CN',
-  /<option value="pt">BR<\/option>/.test(html) &&
-  /<option value="en">US<\/option>/.test(html) &&
+check('seletor de idioma HR60 mantém PT/EN/ES/中文',
+  /<option value="pt">PT<\/option>/.test(html) &&
+  /<option value="en">EN<\/option>/.test(html) &&
   /<option value="es">ES<\/option>/.test(html) &&
-  /<option value="zh">CN<\/option>/.test(html));
+  /<option value="zh">中文<\/option>/.test(html));
 check('upload: CSP permite blob: para o vídeo', /media-src[^>]*blob:/.test(html));
 check('upload: renderer tem analyzeUpload', fs.readFileSync(path.join(root, 'src/renderer.js'), 'utf8').includes('captureStream()'));
 
@@ -237,7 +237,7 @@ const nodeCloudSrc = fs.readFileSync(path.join(root, 'src', 'cloud-sync.js'), 'u
 check('Nenhum segredo ou chave AIzaSy embutida nos clientes cloud',
   !/AIza[0-9A-Za-z_-]{20,}/.test(cloudModuleSrc) && !/AIza[0-9A-Za-z_-]{20,}/.test(nodeCloudSrc));
 
-// 2b. HR60Play: todas as chaves HTML existem nos 4 idiomas e seletor mantém BR/US/ES/CN.
+// 2b. HR60Play: todas as chaves HTML existem nos 4 idiomas e seletor mantém PT/EN/ES/中文.
 const hpHtml = fs.readFileSync(path.join(root, 'hr60play', 'index.html'), 'utf8');
 const { STRINGS: HP_STRINGS } = require('../hr60play/app.js');
 const hpHtmlKeys = Array.from(new Set(
@@ -247,11 +247,11 @@ for (const lang of ['pt', 'en', 'es', 'zh']) {
   const missingHp = hpHtmlKeys.filter((k) => HP_STRINGS[lang][k] === undefined);
   check('HR60Play i18n: chaves HTML em ' + lang, missingHp.length === 0, missingHp.join(','));
 }
-check('HR60Play mantém seletor BR/US/ES/CN',
-  /<option value="pt">BR<\/option>/.test(hpHtml) &&
-  /<option value="en">US<\/option>/.test(hpHtml) &&
+check('HR60Play mantém seletor PT/EN/ES/中文',
+  /<option value="pt">PT<\/option>/.test(hpHtml) &&
+  /<option value="en">EN<\/option>/.test(hpHtml) &&
   /<option value="es">ES<\/option>/.test(hpHtml) &&
-  /<option value="zh">CN<\/option>/.test(hpHtml));
+  /<option value="zh">中文<\/option>/.test(hpHtml));
 for (const id of ['hp-cloud-card', 'hp-cloud-consent', 'hp-preview-box']) {
   check('HR60Play HTML tem #' + id, hpHtml.includes('id="' + id + '"'));
 }

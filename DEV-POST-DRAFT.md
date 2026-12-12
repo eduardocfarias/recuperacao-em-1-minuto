@@ -2,6 +2,7 @@
 
 **Submission for the Presage SmartSpectra SDK Challenge — Round Two**
 **Tag:** #presagechallenge
+**Category:** Best Accessibility or Wellbeing Use (also eligible for Best Overall Human-Sensing App)
 **Repo:** https://github.com/eduardocfarias/recuperacao-em-1-minuto
 **Demo video:**
 
@@ -13,7 +14,7 @@
 
 It also works with a recorded video: film your workout on your phone, upload the video, trim it to the exact moment you stopped the hard effort and stood still in front of the camera for one minute, and the app measures the recovery from that point.
 
-The app is for anyone — sedentary people, cardiac patients and athletes — as information to take to their doctor, never as a diagnosis. It is available in 4 languages (Portuguese, English, Spanish and Mandarin), chosen from a dropdown showing only the country codes BR, US, ES, CN.
+The app is for anyone — sedentary people, cardiac patients and athletes — as information to take to their doctor, never as a diagnosis. It is available in 4 languages (Portuguese, English, Spanish and Mandarin), chosen from a dropdown showing only the language codes PT, EN, ES, 中文.
 
 ## Screenshots
 
@@ -31,6 +32,8 @@ The app's four screens, in order: consent, exercise, 60-second recovery, and res
 
 The app uses the **SmartSpectra Node.js SDK (`@smartspectra/node-sdk`)** inside an Electron desktop app (`cardioMetrics`: `PULSE_RATE`, `ARTERIAL_PRESSURE_TRACE`, `HRV`), supporting both **live webcam** (`useMediaStream()`) and **recorded smartphone video upload** (`ffmpeg` → `useCustomInput()` + `sendFrame()`).
 
+![HR60 pipeline: Webcam / MP4 → ffprobe/ffmpeg → SmartSpectra SDK → recovery-rppg.js → HR60](PIPELINE_IMAGE_URL)
+
 ### Real-world engineering challenges solved for post-exercise recovery (HRR60)
 
 Testing on real post-exercise recordings (treadmill, indoor rower, and indoor bike) cross-referenced against a **Garmin smartwatch** revealed four real-world pitfalls that we engineered around cleanly:
@@ -38,6 +41,8 @@ Testing on real post-exercise recordings (treadmill, indoor rower, and indoor bi
 1. **Windows timer quantization (`setInterval(33)` = 21.3 fps):** On Windows, Node's `setInterval(..., 33)` runs at ~46.9 ms (~21.3 fps instead of 30 fps). Switching `scripts/analyze-file.js` to a drift-compensated `process.hrtime.bigint()` scheduler with Unix epoch microsecond timestamps restored exact **30.00 fps** frame pacing.
 2. **Smartphone portrait rotation & chest-framing validation:** Vertical phone videos store `1920×1080` with a `90°` rotation side-data tag, and close-up/rower angles can trigger `ValidationCode 7 (kChestNotVisible)`. Reading `stream_side_data=rotation` via `ffprobe` and framing upright inside `640×640` with bottom/side margin raised SmartSpectra `kOk` validation to **80–100%** across treadmill and indoor rower recordings.
 3. **Post-exercise high-HR subharmonic lock (`f/2`) & H.264 1 Hz keyframe aliasing:** Phone MP4 encoders insert I-frames every 1.00 s (60.0 bpm), and immediately after vigorous effort (135–165 bpm) resting-state pulse trackers can lock onto `f/2` (65–80 bpm) until heart rate drops below ~110 bpm. Our zero-dependency module [`src/recovery-rppg.js`](src/recovery-rppg.js) fuses SmartSpectra's own 30 Hz `arterialPressureTrace` and high-confidence `pulseRate` anchors with skin-chrominance POS/CHROM extraction (mathematically invariant to global brightness flicker) and a symmetric, subharmonic-aware Viterbi spectrogram tracker — plus automatic motion-settling trimming (discarding initial step-off seconds and the final 1–2 s reaching for the phone's Stop button).
+To be clear about the architecture: `src/recovery-rppg.js` does not replace or bypass SmartSpectra. It is a post-processing layer for one extreme scenario — the minute right after vigorous effort, at 135–165 bpm — anchored on SmartSpectra's own 30 Hz `arterialPressureTrace`, its high-confidence `pulseRate` readings and its face validation. SmartSpectra does the sensing; the layer only keeps the recovery curve honest where resting-state trackers would lock onto half the true rate. The goal is to extend the SDK's reach into post-exercise recovery, a scenario it was not tuned for — not to compete with it.
+
 4. **Honest low-SNR rejection gate (zero fabricated results):** SmartSpectra must first confirm valid human face frames and cardio signals, and the fused recovery ridge must meet spectral SNR and physiological consistency gates. When a recording suffers from heavy specular sweat glare or strong room-LED flicker (such as a sweaty close-up bike test under flickering light), the app refuses to show a number and asks the user to re-record with diffuse light instead of displaying erroneous vitals.
 
 ### Live End-to-End Validation (Real Post-Exercise Smartphone Recordings)
@@ -48,6 +53,8 @@ Testing on real post-exercise recordings (treadmill, indoor rower, and indoor bi
 | Session 2 | Treadmill | 91.7% | **140 → 94 bpm** | **−46 bpm (−32.9%)** | Smooth recovery curve (`maxLateRise = 2 bpm`), 1,914 trace pts |
 | Session 3 | Indoor Rower | 88.5% | **136 → 115 bpm** | **−21 bpm (−15.4%)** | Matches SmartSpectra end reading (`115.6 bpm`), `maxLateRise = 0 bpm` |
 | Session 4 | Indoor Bike (sweat glare + 63 bpm LED flicker) | 96.5% | *Honestly rejected* | — | Quality gate caught low SNR (`0.172`) instead of displaying erroneous vitals |
+
+Note on Session 1's peak: the app reads 155 bpm where the Garmin read 163 bpm, yet both agree exactly at 60 s (117 bpm). The difference is the motion-settling trim described above: the first seconds stepping off the treadmill are discarded, and that is precisely when heart rate falls fastest — so the app's "peak" is measured a few seconds into recovery. The 60-second value, the one HRR60 is judged on, matches the watch to the beat.
 
 ### Test videos
 

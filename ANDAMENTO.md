@@ -2,6 +2,10 @@
 
 Registro de atualizações entre agentes para manter o `main` sincronizado.
 
+## 2026-12-11 — README atualizado para jurados do concurso
+- Adicionada seção **Quick Start (English — for DEV Challenge Judges)** no topo do `README.md` com `git clone`, `npm install`, `npm run smoke`, `npm start` e os 3 modos de teste (simulação, vídeo de exemplo `videosTeste/exemplo-recuperacao-63s.mp4`/webcam e HR60Play).
+- Adicionado `git clone` na seção em português e corrigidas as notas de status do Storage (já ativo com `storage.rules`) e do intervalo de sincronização (`5 min auto/manual`).
+
 ## 2026-12-11 — Sincronização 5 min (auto/manual) + notificações de erro no HR60Play
 - **HR60 desktop (`src/cloud-sync.js`, `main.js`, `preload.js`, `index.html`, `styles.css`, `src/i18n.js`, `src/renderer.js`):**
   - Intervalo de verificação automática ajustado de 30 s para **5 minutos** (`DEFAULT_POLL_MS = 300_000 ms`).

@@ -6,6 +6,35 @@ A câmera lê o seu pulso e a sua frequência respiratória durante um treino mo
 
 > **Apenas informação/educação.** Isto não é um diagnóstico nem aconselhamento médico. Interprete o resultado com o seu cardiologista e nunca altere nem pare medicação por conta própria.
 
+## Quick Start (English — for DEV Challenge Judges)
+
+> **Educational / informational tool only** — no medical diagnosis, no treatment advice.
+
+### Prerequisites
+- **Node.js 20 LTS+**
+- **`ffmpeg` and `ffprobe`** in your `PATH` (recommended for uploaded/mobile videos: `winget install Gyan.FFmpeg` on Windows, `brew install ffmpeg` on macOS, `apt install ffmpeg` on Linux)
+
+### Install & Run
+```bash
+git clone https://github.com/eduardocfarias/recuperacao-em-1-minuto.git
+cd recuperacao-em-1-minuto
+npm install
+npm run smoke   # headless verification (no API key or camera needed)
+npm start       # builds renderer and launches HR60 desktop (Electron)
+```
+
+### 3 Ways to Test
+1. **Without an API key or webcam (Simulation mode):** run `npm start` without `.env` (or with `DEMO_MODE=1`). The app starts in `SIMULATION` mode with a realistic exercise/recovery curve so you can test the full UI flow.
+2. **With a SmartSpectra API key (Real mode — live camera or sample video):**
+   - Get a free challenge key at <https://physiology.presagetech.com> (promo code `PRESAGEDEV26`).
+   - Copy `.env.example` to `.env` and set `SMARTSPECTRA_API_KEY=...` (with `DEMO_MODE=0`).
+   - Run `npm start` and either use your live webcam or choose **"Accept — upload recorded video"** with the included sample video `videosTeste/exemplo-recuperacao-63s.mp4` (`00:00 → 01:02`).
+3. **With the HR60Play mobile companion:** open **https://hr60play.web.app** on your phone (or run `npm run hr60play` locally), create a test account, record a 60 s recovery video, and either:
+   - **Auto-sync:** sign in with the same account inside **HR60 → Menu → HR60Play Sync** (checks every 5 min or on demand via **"Check for new workouts"**), or
+   - **Manual import:** download `.json` + video on your phone and attach both in **"Upload recorded video"**.
+
+---
+
 ## Como foi construído
 
 Este app foi construído por **duas IAs e uma pessoa**: Eduardo Farias, com a ajuda dos assistentes de IA Bossa (Muse) e um segundo agente de IA.
@@ -51,7 +80,7 @@ O **HR60Play** é uma SPA leve e sem instalação (em `hr60play/`), publicada em
 **Limites honestos da sincronização e do navegador móvel:**
 - **Escuta no Electron (polling de 5 em 5 min + modo manual):** o processo principal do HR60 desktop consulta o Firestore via REST a cada 5 minutos quando a sincronização automática está ativada (em vez de manter WebSocket persistente no main process), podendo também ser alternado para modo somente manual com verificação imediata pelo botão **"Verificar novos treinos"**. O HR60 desktop precisa estar aberto com `SMARTSPECTRA_API_KEY` configurada no `.env` para analisar os treinos recebidos (`DEMO_MODE=1` recusa publicar resultados fictícios).
 - **Regras de privacidade (`firestore.rules` e `storage.rules`):** apenas o usuário autenticado lê/escreve seus próprios treinos (`ownerUid == request.auth.uid` e `treinos/<uid>/`). Nenhuma chave privada fica no repositório (`/__/firebase/init.json` é carregado dinamicamente).
-- **Ativação do Storage no Firebase:** o Firestore (`(default)`) e o Hosting já estão ativos no projeto `hr60play`; o Firebase Storage exige habilitação única no Console (`https://console.firebase.google.com/project/hr60play/storage`, cota gratuita no plano Blaze) antes de publicar `storage.rules`.
+- **Infraestrutura Firebase ativa (`hr60play`):** Authentication (E-mail/senha), Firestore (`(default)` + `firestore.rules`), Storage (`storage.rules`) e Hosting (`https://hr60play.web.app`) estão ativos no projeto `hr60play`.
 
 Para testar localmente no PC:
 
@@ -77,6 +106,8 @@ npm run hr60play   # abre servidor estático em http://localhost:4173
 ## Instalação
 
 ```bash
+git clone https://github.com/eduardocfarias/recuperacao-em-1-minuto.git
+cd recuperacao-em-1-minuto
 npm install
 ```
 
@@ -146,7 +177,7 @@ src/renderer.js         lógica do fluxo, check-in, respiração e integração 
 src/recovery-rppg.js    fusão espectral SmartSpectra + POS/CHROM (JS puro)
 src/breathing.js        validação e resumo da frequência respiratória (sem estimar)
 src/session-json.js     parser/validador de sessões .json do HR60Play
-src/cloud-sync.js       motor REST Firebase Auth/Firestore/Storage + watcher 30 s (HR60 desktop)
+src/cloud-sync.js       motor REST Firebase Auth/Firestore/Storage + watcher 5 min auto/manual (HR60 desktop)
 src/demo-pulse.js       simulador de pulso e respiração (modo SIMULAÇÃO)
 hr60play/               app web companheiro para celular (inclui cloud-sync.js + fila IndexedDB)
 firestore.rules / storage.rules  regras fechadas por UID autenticado

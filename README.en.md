@@ -1,3 +1,5 @@
+![HR60 — One Minute. One Heart. One Metric.](assets/hr60-banner-clean.png)
+
 # 1-Minute Recovery
 
 Desktop app (Electron) for the **DEV Presage SmartSpectra SDK Challenge — Round Two**.

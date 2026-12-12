@@ -1,3 +1,5 @@
+![HR60 — One Minute. One Heart. One Metric.](assets/hr60-banner-clean.png)
+
 # 1 分钟恢复
 
 桌面应用（Electron），参加 **DEV Presage SmartSpectra SDK Challenge — Round Two**。

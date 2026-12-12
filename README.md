@@ -1,3 +1,5 @@
+![HR60 — One Minute. One Heart. One Metric.](assets/hr60-banner-clean.png)
+
 # HR60
 
 App de desktop (Electron) + companheiro móvel (**HR60Play**) para o **DEV Presage SmartSpectra SDK Challenge — Round Two**.

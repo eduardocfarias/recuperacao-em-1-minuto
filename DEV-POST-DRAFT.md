@@ -3,7 +3,9 @@
 **Submission for the Presage SmartSpectra SDK Challenge — Round Two**
 **Tag:** #presagechallenge
 **Repo:** https://github.com/eduardocfarias/recuperacao-em-1-minuto
-**Demo video:** https://youtu.be/o69aQGbtBKI
+**Demo video:**
+
+{% youtube o69aQGbtBKI %}
 
 ## What I built
 
@@ -12,6 +14,18 @@
 It also works with a recorded video: film your workout on your phone, upload the video, trim it to the exact moment you stopped the hard effort and stood still in front of the camera for one minute, and the app measures the recovery from that point.
 
 The app is for anyone — sedentary people, cardiac patients and athletes — as information to take to their doctor, never as a diagnosis. It is available in 4 languages (Portuguese, English, Spanish and Mandarin), chosen from a dropdown showing only the country codes BR, US, ES, CN.
+
+## Screenshots
+
+The app's four screens, in order: consent, exercise, 60-second recovery, and result. These screenshots were taken in simulation mode (`DEMO_MODE=1`) — the "SIMULAÇÃO" badge is visible and the numbers shown are simulated, not real camera measurements. Real measurements from the demo video and the validation table below were taken with the camera.
+1. Consent — choose your profile (sedentary, cardiac patient, athlete) and accept.
+![Consent](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/su2f81qex4tywcy3onxr.png)
+2. Exercise — live pulse during the 2-minute effort.
+![Exercise](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/hs4z9s1s9hh6cw53k4jg.png)
+3. Recovery — 60-second countdown, stay still and breathe normally.
+![Recovery](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/sceqbvax3mqrkst56et0.png)
+4. Result — peak pulse, pulse at 60 s, and the drop in bpm and %.
+![Result](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/1v5vr2e8qsobs3j1z9x5.png)
 
 ## How SmartSpectra is used
 
@@ -29,11 +43,24 @@ Testing on real post-exercise recordings (treadmill, indoor rower, and indoor bi
 ### Live End-to-End Validation (Real Post-Exercise Smartphone Recordings)
 
 | Session | Modality | SmartSpectra Face `kOk` | App Reading (`Peak → 60 s`) | 1-Min Drop | Reference / Verification |
-|---|---|---:|---|---|---|
+|---|---|---|---|---|---|
 | Session 1 (Run 1 & Run 2) | Treadmill | 79.8% | **155 → 117 bpm** | **−38 bpm (−24.5%)** | **Garmin watch: 163 → 117 bpm (−46 bpm)** — 0 bpm error at 60 s; 0 bpm variance across repeated runs |
 | Session 2 | Treadmill | 91.7% | **140 → 94 bpm** | **−46 bpm (−32.9%)** | Smooth recovery curve (`maxLateRise = 2 bpm`), 1,914 trace pts |
 | Session 3 | Indoor Rower | 88.5% | **136 → 115 bpm** | **−21 bpm (−15.4%)** | Matches SmartSpectra end reading (`115.6 bpm`), `maxLateRise = 0 bpm` |
 | Session 4 | Indoor Bike (sweat glare + 63 bpm LED flicker) | 96.5% | *Honestly rejected* | — | Quality gate caught low SNR (`0.172`) instead of displaying erroneous vitals |
+
+### Test videos
+
+Real post-exercise recordings, equipment and phone camera side by side with synced HUD:
+
+**Treadmill (Sessions 1 and 2)**
+{% youtube QAcSs0zxGdg %}
+
+**Indoor rower (Session 3)**
+{% youtube 9PbTYABWuug %}
+
+**Indoor bike (Session 4 — honestly rejected by the quality gate: sweat glare + LED flicker)**
+{% youtube 6KgwMcc0XGY %}
 
 Demo mode (`DEMO_MODE=1`) simulates a plausible pulse curve for testing the flow without a key or camera, clearly badged `SIMULAÇÃO`.
 
@@ -110,4 +137,4 @@ With a key in `.env`, real mode with the camera. Without a key, or with `DEMO_MO
 
 ---
 
-*Status: published 2026-12-11 — https://dev.to/eduardocfarias/recuperacao-em-1-minuto-heart-rate-recovery-from-any-camera-4h0g — Development updates section added 2026-12-11*
+*Status: published 2026-12-11 — https://dev.to/eduardocfarias/recuperacao-em-1-minuto-heart-rate-recovery-from-any-camera-4h0g — body restored 2026-12-11 after a bad edit; Development updates + HR60Play screens included.*

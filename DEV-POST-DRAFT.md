@@ -123,7 +123,7 @@ The five steps of the companion app, captured on Dec 11, 2026 (desktop window; o
 4. Sentiu — how you felt: perceived exertion, symptoms, temperature and humidity.
 ![HR60Play — Sentiu](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/soar09abr3kps91aqkde.png)
 5. Enviar — session ready for HR60, with the sync and result preview status.
-![HR60Play — Enviar](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/y6hlnmmip3q7z871crei.png)
+![HR60Play — Enviar](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/na11bpsguvxko6ijin25.png)
 
 ## How to run it
 

@@ -255,6 +255,27 @@ async function listMyTreinos() {
   return items.slice(0, 20);
 }
 
+function subscribeMyTreinos(cb) {
+  let unsub = null;
+  let cancelled = false;
+  ensureInit().then(() => {
+    if (cancelled || !db || !currentUser || !currentUser.uid) return;
+    const q = query(collection(db, 'treinos'), where('ownerUid', '==', currentUser.uid));
+    unsub = onSnapshot(q, (snap) => {
+      const items = [];
+      snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+      items.sort((a, b) => String(b.createdAt || b.id || '').localeCompare(String(a.createdAt || a.id || '')));
+      cb(items.slice(0, 20));
+    }, () => {});
+  }).catch(() => {});
+  return () => {
+    cancelled = true;
+    if (typeof unsub === 'function') {
+      try { unsub(); } catch (_) {}
+    }
+  };
+}
+
 window.HR60PlayCloud = {
   ensureInit,
   signIn,
@@ -267,6 +288,7 @@ window.HR60PlayCloud = {
   deletePending,
   uploadTreino,
   subscribeTreino,
+  subscribeMyTreinos,
   listMyTreinos,
 };
 window.dispatchEvent(new Event('hr60play-cloud-ready'));

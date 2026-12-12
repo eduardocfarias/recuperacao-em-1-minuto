@@ -2,6 +2,14 @@
 
 Registro de atualizações entre agentes para manter o `main` sincronizado.
 
+## 2026-12-11 — Sincronização 5 min (auto/manual) + notificações de erro no HR60Play
+- **HR60 desktop (`src/cloud-sync.js`, `main.js`, `preload.js`, `index.html`, `styles.css`, `src/i18n.js`, `src/renderer.js`):**
+  - Intervalo de verificação automática ajustado de 30 s para **5 minutos** (`DEFAULT_POLL_MS = 300_000 ms`).
+  - Adicionado alternador **Sincronização automática a cada 5 minutos** (`#cloud-autosync-toggle`, persistido em `hr60-cloud-session.json`), permitindo escolher entre monitoramento automático (5 em 5 min) e somente manual via botão **"Verificar novos treinos"**, nos 4 idiomas (`pt`, `en`, `es`, `zh`).
+- **HR60Play (`hr60play/cloud-sync.js`, `hr60play/index.html`, `hr60play/styles.css`, `hr60play/app.js`):**
+  - Adicionada escuta global em tempo real (`subscribeMyTreinos`) para os treinos do usuário autenticado.
+  - Quando a leitura falha (`status: "failed"`) ou termina (`status: "done"`), exibe banner de alerta no topo (`#hp-cloud-notify-banner`), mostra o selo **`Falhou`** + motivo exato (`errorReason`) na lista **"Meus treinos na nuvem"** e dispara notificação do navegador (`Notification API`) quando o usuário ativa **"Ativar alertas"**.
+
 ## 2026-12-11 — Fase 3: Sincronização automática HR60Play → HR60 desktop (Firebase)
 ### O que mudou
 - **Arquitetura & Segurança (`firebase.json`, `firestore.rules`, `firestore.indexes.json`, `storage.rules`):**

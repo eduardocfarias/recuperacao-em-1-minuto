@@ -27,6 +27,7 @@ contextBridge.exposeInMainWorld('recuperacao', {
   cloudSignUp: (creds) => ipcRenderer.invoke('recuperacao:cloud-signup', creds),
   cloudSignOut: () => ipcRenderer.invoke('recuperacao:cloud-signout'),
   cloudCheck: () => ipcRenderer.invoke('recuperacao:cloud-check'),
+  cloudSetAutoSync: (enabled) => ipcRenderer.invoke('recuperacao:cloud-set-autosync', enabled),
   onCloudEvent: (cb) => {
     const handler = (_ev, data) => cb(data);
     ipcRenderer.on('recuperacao:cloud-event', handler);

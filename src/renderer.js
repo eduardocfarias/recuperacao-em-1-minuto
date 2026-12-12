@@ -845,7 +845,15 @@ function renderCloudUi(status) {
   if (loggedOutEl) loggedOutEl.classList.toggle('hidden', signedIn);
   if (loggedInEl) loggedInEl.classList.toggle('hidden', !signedIn);
   if (emailEl) emailEl.textContent = cloudStatusState.email || '—';
-  if (stateEl) stateEl.textContent = t('cloud.state.' + (cloudStatusState.syncState || 'idle'));
+  const autoToggle = $('cloud-autosync-toggle');
+  if (autoToggle && typeof cloudStatusState.autoSync === 'boolean') {
+    autoToggle.checked = cloudStatusState.autoSync;
+  }
+  if (stateEl) {
+    const st = cloudStatusState.syncState || 'idle';
+    const key = st === 'idle' && cloudStatusState.autoSync === false ? 'cloud.state.manual' : ('cloud.state.' + st);
+    stateEl.textContent = t(key);
+  }
   if (syncErrEl) {
     if (cloudStatusState.lastError) {
       syncErrEl.textContent = cloudStatusState.lastError;
@@ -1919,6 +1927,12 @@ window.addEventListener('DOMContentLoaded', () => {
   on('btn-cloud-check', 'click', async () => {
     if (!window.recuperacao || typeof window.recuperacao.cloudCheck !== 'function') return;
     const res = await window.recuperacao.cloudCheck();
+    if (res && res.status) renderCloudUi(res.status);
+  });
+  on('cloud-autosync-toggle', 'change', async () => {
+    const toggle = $('cloud-autosync-toggle');
+    if (!toggle || !window.recuperacao || typeof window.recuperacao.cloudSetAutoSync !== 'function') return;
+    const res = await window.recuperacao.cloudSetAutoSync(Boolean(toggle.checked));
     if (res && res.status) renderCloudUi(res.status);
   });
   on('btn-cloud-toast-open', 'click', () => {

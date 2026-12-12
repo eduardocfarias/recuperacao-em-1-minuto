@@ -711,6 +711,13 @@ footer p { margin: 0; }
 }
 .cloud-user-row { font-size: 15px; color: #0f172a; }
 .cloud-connected-actions { display: flex; gap: 8px; align-items: center; }
+.cloud-autosync-row {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  margin: 10px 0 4px; padding: 9px 12px;
+  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+  font-size: 13.5px; font-weight: 600; color: #0f172a;
+}
+.cloud-autosync-row input { accent-color: #dc2626; width: 17px; height: 17px; margin: 0; }
 .cloud-treinos-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .cloud-treino-item {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;

@@ -103,6 +103,15 @@ The app is honest about the limits: melanin absorbs more light, so the pulse sig
 
 The project keeps evolving — newest first.
 
+### Dec 13, 2026 — Two failure tests: bad reading and chest pain
+
+Today Eduardo sent two deliberate failure tests from the phone, and the system answered both honestly. First, an unstable video reading was rejected with the reason on screen — movement, glare or low signal-to-noise — and no estimated number was shown. A wrong number would be worse than no number. Second, he marked chest pain in the "how did you feel" check-in (a fictional test, he is fine), and before any result the app showed a medical warning: seek medical evaluation and do not repeat the test without medical clearance. Safety speaks before performance, in the app and in the companion agent.
+
+
+![HR60Play rejecting an unstable reading and showing a medical warning for the chest-pain check-in](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/225604dmqsgudgn05pxu.png)
+
+*The reading error on top, the medical warning below: two refusals that protect the user.*
+
 ### Dec 13, 2026 — Test the light before you sweat
 
 In a real indoor-bike test, sweat glare and a flickering LED made the reading get rejected at the end — rightly so, better no number than a false one. But imagine being a sedentary person or a cardiac patient: 2 minutes of strong effort, and only then discovering the light was wrong all along. So HR60Play's first screen now has a quiet button, "Test light and camera (5 s)". Tap it and the front camera opens with the face guide for 5 seconds — nothing is recorded or saved. The app checks three simple things: is it too dark or blown out, is there strong glare on the face, is the light flickering. Then it answers in plain words: "Good light for measuring. You can start your workout!", or "Too much glare or flickering light — move away from direct light before starting", or "Too dark — find a brighter place first", or "Face not framed — adjust the phone height". The camera is released immediately after, the test can be repeated, and it never blocks your workout if you choose to go ahead anyway. In the app's 4 languages, free, no new dependencies — just honesty moved 2 minutes earlier, before the effort instead of after it.

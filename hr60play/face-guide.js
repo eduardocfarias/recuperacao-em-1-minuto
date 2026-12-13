@@ -114,7 +114,17 @@ export function startFaceGuide(videoEl, canvasEl, onStatus) {
     ctx.restore();
 
     // Malha geométrica facial (somente exibição, nunca gravada no vídeo)
-    if (lastLandmarks && lastLandmarks.length > 455) {
+    if (lastLandmarks && lastLandmarks.length > 455 && videoEl && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+      const vw = videoEl.videoWidth;
+      const vh = videoEl.videoHeight;
+      const scale = Math.max(w / vw, h / vh);
+      const drawnW = vw * scale;
+      const drawnH = vh * scale;
+      const offX = (w - drawnW) / 2;
+      const offY = (h - drawnH) / 2;
+      const mapX = (nx) => offX + nx * drawnW;
+      const mapY = (ny) => offY + ny * drawnH;
+
       ctx.save();
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
       ctx.lineWidth = 1.25;
@@ -123,8 +133,8 @@ export function startFaceGuide(videoEl, canvasEl, onStatus) {
         const pa = lastLandmarks[a];
         const pb = lastLandmarks[b];
         if (!pa || !pb) continue;
-        ctx.moveTo(pa.x * w, pa.y * h);
-        ctx.lineTo(pb.x * w, pb.y * h);
+        ctx.moveTo(mapX(pa.x), mapY(pa.y));
+        ctx.lineTo(mapX(pb.x), mapY(pb.y));
       }
       ctx.stroke();
 
@@ -133,7 +143,7 @@ export function startFaceGuide(videoEl, canvasEl, onStatus) {
         const pt = lastLandmarks[idx];
         if (!pt) continue;
         ctx.beginPath();
-        ctx.arc(pt.x * w, pt.y * h, 2.2, 0, Math.PI * 2);
+        ctx.arc(mapX(pt.x), mapY(pt.y), 2.2, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
@@ -156,11 +166,17 @@ export function startFaceGuide(videoEl, canvasEl, onStatus) {
         const res = landmarker.detectForVideo(videoEl, now);
         const lm = res && res.faceLandmarks && res.faceLandmarks[0] ? res.faceLandmarks[0] : null;
         lastLandmarks = lm;
-        if (lm && lm[1]) {
-          const nose = lm[1];
-          const centered = Math.abs(nose.x - 0.5) < 0.14 && Math.abs(nose.y - 0.47) < 0.17;
-          const still = !lastNose || Math.hypot(nose.x - lastNose.x, nose.y - lastNose.y) < 0.015;
-          lastNose = { x: nose.x, y: nose.y };
+        if (lm && lm[1] && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+          const vw = videoEl.videoWidth;
+          const vh = videoEl.videoHeight;
+          const scale = Math.max(w / vw, h / vh);
+          const drawnW = vw * scale;
+          const drawnH = vh * scale;
+          const visX = ((w - drawnW) / 2 + lm[1].x * drawnW) / w;
+          const visY = ((h - drawnH) / 2 + lm[1].y * drawnH) / h;
+          const centered = Math.abs(visX - 0.5) < 0.14 && Math.abs(visY - 0.47) < 0.17;
+          const still = !lastNose || Math.hypot(visX - lastNose.x, visY - lastNose.y) < 0.015;
+          lastNose = { x: visX, y: visY };
           faceOk = centered && still;
           if (typeof onStatus === 'function') {
             onStatus(faceOk ? 'ok' : (centered ? 'move' : 'center'));

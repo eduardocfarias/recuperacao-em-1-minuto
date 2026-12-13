@@ -121,7 +121,10 @@
         </label>
         <p id="hp-setup-error" class="hp-inline-err hidden" role="alert"></p>
 
-        <button id="hp-btn-start" type="button" class="hp-btn hp-btn-primary" data-i18n="setup.btnStart">Começar treino</button>
+        <div class="hp-btn-stack">
+          <button id="hp-btn-light-check" type="button" class="hp-btn hp-btn-secondary" data-i18n="light.btnOpen">Testar luz e câmera (5 s)</button>
+          <button id="hp-btn-start" type="button" class="hp-btn hp-btn-primary" data-i18n="setup.btnStart">Começar treino</button>
+        </div>
       </section>
 
       <!-- 2. TREINO -->
@@ -392,9 +395,30 @@
   <div id="hp-ps-sheet" class="print-sheet"></div>
 </div>
 
+<div id="hp-light-modal" class="ps-modal hidden" role="dialog" aria-modal="true" aria-labelledby="hp-light-title">
+  <div class="ps-toolbar">
+    <div class="hp-row-head">
+      <h2 id="hp-light-title" class="ps-modal-title" data-i18n="light.title">Teste rápido de luz e câmera</h2>
+      <span id="hp-light-timer" class="hp-rec-timer">00:05</span>
+    </div>
+    <p class="hero-sub" style="margin:0" data-i18n="light.subtitle">Olhe para a câmera por 5 segundos antes de suar — nada é gravado ou salvo.</p>
+    <div class="hp-video-wrap">
+      <video id="hp-light-video" autoplay muted playsinline></video>
+      <canvas id="hp-light-overlay" class="hp-face-overlay"></canvas>
+      <span id="hp-light-face-pill" class="hp-face-guide-pill" data-i18n="recovery.faceHint">Alinhe o rosto no oval</span>
+    </div>
+    <p id="hp-light-status" class="hp-light-result" role="status" aria-live="polite"></p>
+    <div class="ps-toolbar-actions">
+      <button id="hp-btn-light-retry" type="button" class="hp-btn hp-btn-secondary hidden" data-i18n="light.btnRetry">Refazer teste (5 s)</button>
+      <button id="hp-btn-light-close" type="button" class="hp-btn hp-btn-primary" data-i18n="light.btnClose">Fechar e continuar</button>
+    </div>
+  </div>
+</div>
+
 <script type="module" src="cloud-sync.js"></script>
 <script src="speech-guide.js?v=1"></script>
+<script src="light-check.js?v=1"></script>
 <script src="print-summary.js?v=3"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

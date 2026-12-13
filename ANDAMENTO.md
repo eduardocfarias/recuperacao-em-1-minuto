@@ -197,3 +197,11 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
 - **Altura:** banner superior limitado a `88px` (`object-fit: cover`) e espaçamentos ajustados nas telas de consentimento, upload e medição ao vivo.
 - **Texto de consentimento:** atualizado nos 4 idiomas (`pt`, `en`, `es`, `zh`) para incluir explicitamente o envio de vídeo gravado (upload) além da webcam ao vivo (`consent.intro`, `consent.liLocal`, `consent.liConsent`, `consent.check`).
 - **Arquivos:** `index.html`, `styles.css`, `src/i18n.js`, `dist/renderer.bundle.js`.
+
+
+## 2026-12-13 — Teste rápido de "Luz e Câmera (5 s)" no HR60Play
+- **Pré-checagem antes do treino (`hr60play/light-check.js`, `hr60play/index.html`, `hr60play/app.js`, `hr60play/styles.css`):**
+  - Adicionado botão secundário **"Testar luz e câmera (5 s)"** (`#hp-btn-light-check`) na tela inicial `#hp-setup`, antes de iniciar o treino.
+  - Durante 5 segundos (sem gravar vídeo nem salvar nada), analisa quadros em `<canvas>` oculto verificando luminosidade média, pixels estourados/reflexo especular na região central do rosto, oscilação rápida entre quadros (flicker de LED) e detecção facial pelo `FaceLandmarker` (`hr60play/face-guide.js`) quando ativo.
+  - Ao terminar (ou ao fechar/refazer), para e libera imediatamente todas as trilhas da câmera (`stream.getTracks().forEach(tr => tr.stop())`), exibindo o resultado traduzido nos 4 idiomas (`pt`, `en`, `es`, `zh`) sem bloquear o treino.
+- **Testes:** `npm run smoke` passou 100%, incluindo novos testes unitários de `hr60play/light-check.js`.

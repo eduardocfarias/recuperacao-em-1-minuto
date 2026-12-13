@@ -258,7 +258,7 @@ for (const id of ['hp-cloud-card', 'hp-cloud-consent', 'hp-preview-box', 'hp-voi
 for (const id of ['voice-banner', 'voice-caption', 'voice-unavailable', 'btn-voice-repeat', 'btn-print-summary', 'print-summary-modal', 'ps-sheet', 'btn-ps-share-img', 'btn-ps-dl-img', 'btn-ps-wa', 'btn-ps-email', 'btn-ps-copy-img']) {
   check('HR60 HTML tem #' + id, html.includes('id="' + id + '"'));
 }
-for (const id of ['hp-btn-print-summary', 'hp-print-summary-modal', 'hp-ps-sheet', 'hp-btn-ps-share-img', 'hp-btn-ps-dl-img', 'hp-btn-ps-wa', 'hp-btn-ps-email', 'hp-btn-ps-copy-img']) {
+for (const id of ['hp-btn-print-summary', 'hp-print-summary-modal', 'hp-ps-sheet', 'hp-btn-ps-share-img', 'hp-btn-ps-dl-img', 'hp-btn-ps-wa', 'hp-btn-ps-email', 'hp-btn-ps-copy-img', 'hp-btn-light-check', 'hp-light-modal', 'hp-light-video']) {
   check('HR60Play HTML tem #' + id, hpHtml.includes('id="' + id + '"'));
 }
 
@@ -320,6 +320,18 @@ check('speechGuide: marcos 60/30/10/0 mapeados e silencioso entre marcos',
   speechGuide.getMilestoneKey(10) === 'rest.voice.10s' &&
   speechGuide.getMilestoneKey(0) === 'rest.voice.done' &&
   speechGuide.getMilestoneKey(45) === null);
+
+// 2f. lightCheck (teste rápido de 5 s de luz e câmera no HR60Play)
+const lightCheck = require('../hr60play/light-check');
+const darkFrame = new Uint8Array(10 * 10 * 4).fill(20);
+const darkStats = lightCheck.analyzeFrameData(darkFrame, 10, 10);
+check('lightCheck: detecta ambiente escuro, reflexo/flicker, rosto ausente e boa luz',
+  darkStats.meanLuma < 30 &&
+  lightCheck.evaluateLightSamples([{ meanLuma: 25, clippedRatio: 0 }, { meanLuma: 26, clippedRatio: 0 }], 5).status === 'dark' &&
+  lightCheck.evaluateLightSamples([{ meanLuma: 140, clippedRatio: 0.25 }, { meanLuma: 142, clippedRatio: 0.22 }], 5).status === 'glare_flicker' &&
+  lightCheck.evaluateLightSamples([{ meanLuma: 110, clippedRatio: 0 }, { meanLuma: 140, clippedRatio: 0 }], 5).status === 'glare_flicker' &&
+  lightCheck.evaluateLightSamples([{ meanLuma: 130, clippedRatio: 0 }, { meanLuma: 131, clippedRatio: 0 }], 0).status === 'no_face' &&
+  lightCheck.evaluateLightSamples([{ meanLuma: 130, clippedRatio: 0.01 }, { meanLuma: 131, clippedRatio: 0.01 }], 5).status === 'ok');
 
 // 3. package.json: scripts e dependências.
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));

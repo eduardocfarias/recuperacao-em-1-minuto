@@ -24,6 +24,17 @@
       'setup.consentCheck': 'Compreendo que isto é apenas informação/educação (não é diagnóstico), que os dados ficam no meu aparelho e que tenho liberação médica para treinar.',
       'setup.consentError': 'Confirme a caixa de consentimento acima para iniciar.',
       'setup.btnStart': 'Começar treino',
+      'light.btnOpen': 'Testar luz e câmera (5 s)',
+      'light.title': 'Teste rápido de luz e câmera',
+      'light.subtitle': 'Olhe para a câmera por 5 segundos antes de suar — nada é gravado ou salvo.',
+      'light.testing': 'Analisando iluminação… {s} s',
+      'light.btnRetry': 'Refazer teste (5 s)',
+      'light.btnClose': 'Fechar e continuar',
+      'light.resOk': 'Iluminação boa para medir. Pode iniciar seu treino!',
+      'light.resGlareFlicker': 'Muito reflexo ou luz piscando — mude de posição ou afaste da luz direta antes de começar.',
+      'light.resDark': 'Ambiente muito escuro — vá para um local mais iluminado antes de começar.',
+      'light.resNoFace': 'Rosto não enquadrado — ajuste a altura do celular.',
+      'light.resNoFrames': 'Não foi possível ler quadros da câmera — verifique a permissão e tente novamente.',
       'activity.remo': 'Remo indoor',
       'activity.esteira': 'Esteira',
       'activity.bike': 'Bike indoor',
@@ -204,6 +215,17 @@
       'setup.consentCheck': 'I understand this is information/education only (not a diagnosis), data stays on my device, and I have medical clearance to exercise.',
       'setup.consentError': 'Please confirm the consent checkbox above to begin.',
       'setup.btnStart': 'Start workout',
+      'light.btnOpen': 'Test light & camera (5 s)',
+      'light.title': 'Quick light & camera check',
+      'light.subtitle': 'Look at the camera for 5 seconds before working out — nothing is recorded or saved.',
+      'light.testing': 'Checking lighting… {s} s',
+      'light.btnRetry': 'Test again (5 s)',
+      'light.btnClose': 'Close & continue',
+      'light.resOk': 'Lighting looks good for measurement. You can start your workout!',
+      'light.resGlareFlicker': 'Too much glare or flickering light — change position or move away from direct light before starting.',
+      'light.resDark': 'Environment too dark — move to a brighter spot before starting.',
+      'light.resNoFace': 'Face not framed — adjust your phone height.',
+      'light.resNoFrames': 'Could not read camera frames — check permissions and try again.',
       'activity.remo': 'Indoor rower',
       'activity.esteira': 'Treadmill',
       'activity.bike': 'Indoor bike',
@@ -384,6 +406,17 @@
       'setup.consentCheck': 'Entiendo que esto es solo información/educación (no es diagnóstico), que los datos permanecen en mi dispositivo y que tengo autorización médica.',
       'setup.consentError': 'Confirma la casilla de consentimiento arriba para comenzar.',
       'setup.btnStart': 'Comenzar entrenamiento',
+      'light.btnOpen': 'Probar luz y cámara (5 s)',
+      'light.title': 'Prueba rápida de luz y cámara',
+      'light.subtitle': 'Mira a la cámara durante 5 segundos antes de empezar — no se graba ni guarda nada.',
+      'light.testing': 'Analizando iluminación… {s} s',
+      'light.btnRetry': 'Repetir prueba (5 s)',
+      'light.btnClose': 'Cerrar y continuar',
+      'light.resOk': 'Buena iluminación para medir. ¡Ya puedes iniciar tu entrenamiento!',
+      'light.resGlareFlicker': 'Demasiado reflejo o luz parpadeante — cambia de posición o aléjate de la luz directa antes de empezar.',
+      'light.resDark': 'Ambiente muy oscuro — ve a un lugar más iluminado antes de empezar.',
+      'light.resNoFace': 'Rostro no encuadrado — ajusta la altura del móvil.',
+      'light.resNoFrames': 'No se pudieron leer fotogramas de la cámara — revisa los permisos e inténtalo de nuevo.',
       'activity.remo': 'Remo indoor',
       'activity.esteira': 'Cinta',
       'activity.bike': 'Bici estática',
@@ -564,6 +597,17 @@
       'setup.consentCheck': '我理解本工具仅供参考与科普（非医疗诊断），数据仅保存在本地设备，且我已获得医生运动许可。',
       'setup.consentError': '请先勾选上方同意框再开始。',
       'setup.btnStart': '开始训练',
+      'light.btnOpen': '测试光线与摄像头 (5 秒)',
+      'light.title': '光线与摄像头快速测试',
+      'light.subtitle': '运动前请面向摄像头 5 秒——不会录制或保存任何内容。',
+      'light.testing': '正在检测光线… {s} 秒',
+      'light.btnRetry': '重新测试 (5 秒)',
+      'light.btnClose': '关闭并继续',
+      'light.resOk': '光线良好，适合测量。可以开始训练了！',
+      'light.resGlareFlicker': '反光过强或灯光闪烁——开始前请调整位置或避开直射光。',
+      'light.resDark': '环境过暗——开始前请移至光线更充足的地方。',
+      'light.resNoFace': '未检测到面部——请调整手机高度。',
+      'light.resNoFrames': '无法读取摄像头画面——请检查权限后重试。',
       'activity.remo': '室内划船机',
       'activity.esteira': '跑步机',
       'activity.bike': '室内单车',
@@ -2134,6 +2178,81 @@
         });
       }
     }
+    let stopLightCheck = null;
+    const closeLightCheck = () => {
+      if (stopLightCheck) { try { stopLightCheck(); } catch (_) {} stopLightCheck = null; }
+      if ($('hp-light-modal')) $('hp-light-modal').classList.add('hidden');
+    };
+    const startLightCheckRun = () => {
+      const modal = $('hp-light-modal');
+      const videoEl = $('hp-light-video');
+      const overlayEl = $('hp-light-overlay');
+      const timerEl = $('hp-light-timer');
+      const statusEl = $('hp-light-status');
+      const facePill = $('hp-light-face-pill');
+      const retryBtn = $('hp-btn-light-retry');
+      if (!modal || !window.HR60PlayLightCheck) return;
+      if (stopLightCheck) { try { stopLightCheck(); } catch (_) {} stopLightCheck = null; }
+      if (retryBtn) retryBtn.classList.add('hidden');
+      if (statusEl) {
+        statusEl.classList.remove('ok', 'warn');
+        statusEl.textContent = t('light.testing').replace('{s}', '5');
+      }
+      if (timerEl) timerEl.textContent = '00:05';
+      if (facePill) {
+        facePill.classList.remove('ok');
+        facePill.textContent = t('recovery.faceHint');
+      }
+      modal.classList.remove('hidden');
+      stopLightCheck = window.HR60PlayLightCheck.startSession({
+        videoEl,
+        overlayEl,
+        durationSec: 5,
+        onTick: (sec) => {
+          if (timerEl) timerEl.textContent = fmtClock(sec);
+          if (sec > 0 && statusEl) {
+            statusEl.textContent = t('light.testing').replace('{s}', String(sec));
+          }
+        },
+        onFaceState: (state) => {
+          if (!facePill) return;
+          facePill.classList.toggle('ok', state === 'ok');
+          facePill.textContent = t(
+            state === 'ok' ? 'recovery.faceOk'
+              : (state === 'move' ? 'recovery.faceMove'
+                : (state === 'center' ? 'recovery.faceCenter' : 'recovery.faceHint'))
+          );
+        },
+        onComplete: (res) => {
+          stopLightCheck = null;
+          if (statusEl) {
+            statusEl.textContent = t(res.key);
+            statusEl.classList.toggle('ok', Boolean(res.ok));
+            statusEl.classList.toggle('warn', !res.ok);
+          }
+          if (retryBtn) retryBtn.classList.remove('hidden');
+        },
+        onError: () => {
+          stopLightCheck = null;
+          if (statusEl) {
+            statusEl.textContent = t('recovery.camError');
+            statusEl.classList.remove('ok');
+            statusEl.classList.add('warn');
+          }
+          if (retryBtn) retryBtn.classList.remove('hidden');
+        },
+      });
+    };
+    if ($('hp-btn-light-check')) {
+      $('hp-btn-light-check').addEventListener('click', startLightCheckRun);
+    }
+    if ($('hp-btn-light-retry')) {
+      $('hp-btn-light-retry').addEventListener('click', startLightCheckRun);
+    }
+    if ($('hp-btn-light-close')) {
+      $('hp-btn-light-close').addEventListener('click', closeLightCheck);
+    }
+
     if ($('hp-btn-enable-notif')) {
       $('hp-btn-enable-notif').addEventListener('click', async () => {
         try {

@@ -103,6 +103,16 @@ The app is honest about the limits: melanin absorbs more light, so the pulse sig
 
 The project keeps evolving — newest first.
 
+### Dec 12, 2026 — Real outdoor test on the phone, failures included
+
+Tonight I tested HR60Play outside, in real life, not in a studio: I trained, stopped, faced the phone camera for the 60-second recovery, said how I felt and sent the session. It synced automatically to HR60 on my PC, which analysed the video with the SmartSpectra SDK. Result: peak 89 bpm, 71 bpm after 60 seconds — a drop of 18 bpm, with temperature (23.7 °C), humidity (97%) and perceived effort (5/10) recorded as context.
+
+{% youtube eLuTy2d_lKY %}
+
+*Screen recording of the real test, audio removed. The language selector still shows BR because this was recorded before the update to language codes PT, EN, ES and 中文.*
+
+Real life also means failures, and I want them on record: the same evening, another session (18:48) and an indoor-rower session the day before were rejected by the app as unstable readings — low light and vehicles passing behind me. When the signal is not trustworthy, HR60 shows no estimated number instead of inventing one. That refusal is part of the design: information you can trust enough to take to your cardiologist, never a diagnosis.
+
 ### Dec 11, 2026 — Phase 2: breathing, check-in and weather context
 
 - **Breathing-rate recovery** is now measured alongside heart-rate recovery: peak breathing rate, rate at 60 s, and the drop.

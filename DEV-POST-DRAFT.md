@@ -111,6 +111,16 @@ Tonight I tested HR60Play outside, in real life, not in a studio: I trained, sto
 
 *Screen recording of the real test, audio removed. The language selector still shows BR because this was recorded before the update to language codes PT, EN, ES and 中文.*
 
+
+![HR60 result screen from the real test: peak 89 bpm, 71 bpm at 60 seconds, drop of 18 bpm](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/aucfaunyrulpizdwek0l.png)
+
+*The result on HR60 after automatic sync: drop of 18 bpm (−20.2%), personal average −30 bpm across 9 recorded tests, temperature and humidity as context, perceived effort 5/10, no symptoms. Breathing recovery honestly shows "not measured" when the signal is not reliable enough.*
+
+
+![Synced sessions list: one ready, two honestly rejected as unstable readings](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/tcxakh03tapos0wa83u1.png)
+
+*The synced sessions list: tonight's test ready (89 → 71 bpm), and two sessions honestly rejected as unstable readings instead of showing an invented number.*
+
 Real life also means failures, and I want them on record: the same evening, another session (18:48) and an indoor-rower session the day before were rejected by the app as unstable readings — low light and vehicles passing behind me. When the signal is not trustworthy, HR60 shows no estimated number instead of inventing one. That refusal is part of the design: information you can trust enough to take to your cardiologist, never a diagnosis.
 
 ### Dec 11, 2026 — Phase 2: breathing, check-in and weather context

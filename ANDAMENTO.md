@@ -205,3 +205,13 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
   - Durante 5 segundos (sem gravar vídeo nem salvar nada), analisa quadros em `<canvas>` oculto verificando luminosidade média, pixels estourados/reflexo especular na região central do rosto, oscilação rápida entre quadros (flicker de LED) e detecção facial pelo `FaceLandmarker` (`hr60play/face-guide.js`) quando ativo.
   - Ao terminar (ou ao fechar/refazer), para e libera imediatamente todas as trilhas da câmera (`stream.getTracks().forEach(tr => tr.stop())`), exibindo o resultado traduzido nos 4 idiomas (`pt`, `en`, `es`, `zh`) sem bloquear o treino.
 - **Testes:** `npm run smoke` passou 100%, incluindo novos testes unitários de `hr60play/light-check.js`.
+
+## 2026-12-13 — Botão de ajuda no alerta médico + Contato de confiança (HR60 e HR60Play)
+- **Módulo compartilhado (`src/trusted-contact.js`, `hr60play/trusted-contact.js`):** normalização de telefone com DDD/DDI, persistência local (`localStorage`), montagem da mensagem de alerta nos 4 idiomas (`pt`, `en`, `es`, `zh`, sem diagnóstico e sem números de batimento) e geração de URL `wa.me` (celular) / `web.whatsapp.com/send` (desktop), sempre exigindo confirmação manual no WhatsApp.
+- **HR60 Desktop (`index.html`, `src/renderer.js`, `src/i18n.js`):**
+  - Novo item **Contato de confiança** no menu lateral e tela `#screen-trusted` para cadastrar, editar e remover o parente próximo.
+  - Dentro do alerta médico `#symptom-redflag-alert`, exibe o botão **"Avisar [nome]"** (quando cadastrado) ou o convite discreto **"Cadastrar um contato de confiança para avisar com um toque"**.
+- **HR60Play (`hr60play/index.html`, `hr60play/app.js`):**
+  - Bloco expansível **Contato de confiança (ajuda em alerta)** (`#hp-trusted-details`) na tela inicial `#hp-setup`.
+  - Dentro do alerta `#hp-redflag-alert`, exibe o botão **"Avisar [nome]"** abrindo `wa.me` ou o botão discreto para ir ao cadastro.
+- **Testes:** `npm run smoke` e `firebase deploy --only hosting --project hr60play` executados após as alterações. Sem pendências.

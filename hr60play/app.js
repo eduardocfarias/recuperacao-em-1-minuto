@@ -24,6 +24,21 @@
       'setup.consentCheck': 'Compreendo que isto é apenas informação/educação (não é diagnóstico), que os dados ficam no meu aparelho e que tenho liberação médica para treinar.',
       'setup.consentError': 'Confirme a caixa de consentimento acima para iniciar.',
       'setup.btnStart': 'Começar treino',
+      'trusted.title': 'Contato de confiança (ajuda em alerta)',
+      'trusted.hint': 'Usado apenas se você marcar um sintoma de alerta no teste. Nada é enviado sem você confirmar.',
+      'trusted.nameLabel': 'Nome do parente próximo',
+      'trusted.namePlaceholder': 'Ex.: Maria, minha esposa',
+      'trusted.phoneLabel': 'Telefone com DDD (WhatsApp)',
+      'trusted.phonePlaceholder': 'Ex.: (21) 99999-8888',
+      'trusted.btnSave': 'Salvar contato',
+      'trusted.btnClear': 'Remover',
+      'trusted.savedOk': 'Contato salvo apenas neste aparelho.',
+      'trusted.clearedOk': 'Contato removido.',
+      'trusted.errInvalid': 'Informe o nome e um telefone válido com DDD.',
+      'trusted.notSet': 'Não cadastrado',
+      'trusted.btnNotify': 'Avisar {name}',
+      'trusted.setupInvite': 'Cadastrar um contato de confiança para avisar com um toque',
+      'trusted.waMessage': 'Oi, {contact}. Estou fazendo meu teste de recuperação no HR60 e marquei um sintoma de alerta ({symptoms}). Pode me ligar agora, por favor?{user}',
       'light.btnOpen': 'Testar luz e câmera (5 s)',
       'light.title': 'Teste rápido de luz e câmera',
       'light.subtitle': 'Olhe para a câmera por 5 segundos antes de suar — nada é gravado ou salvo.',
@@ -219,6 +234,21 @@
       'setup.consentCheck': 'I understand this is information/education only (not a diagnosis), data stays on my device, and I have medical clearance to exercise.',
       'setup.consentError': 'Please confirm the consent checkbox above to begin.',
       'setup.btnStart': 'Start workout',
+      'trusted.title': 'Trusted contact (alert help)',
+      'trusted.hint': 'Used only if you mark a warning symptom in the test. Nothing is sent without your confirmation.',
+      'trusted.nameLabel': 'Close family member / contact name',
+      'trusted.namePlaceholder': 'E.g.: Maria, my wife',
+      'trusted.phoneLabel': 'Phone number with area code (WhatsApp)',
+      'trusted.phonePlaceholder': 'E.g.: +1 415 555 1234',
+      'trusted.btnSave': 'Save contact',
+      'trusted.btnClear': 'Remove',
+      'trusted.savedOk': 'Contact saved locally on this device only.',
+      'trusted.clearedOk': 'Contact removed.',
+      'trusted.errInvalid': 'Enter a name and a valid phone number with area code.',
+      'trusted.notSet': 'Not set',
+      'trusted.btnNotify': 'Notify {name}',
+      'trusted.setupInvite': 'Add a trusted contact to notify with one tap',
+      'trusted.waMessage': 'Hi, {contact}. I am doing my recovery test on HR60 and marked a warning symptom ({symptoms}). Could you call me now, please?{user}',
       'light.btnOpen': 'Test light & camera (5 s)',
       'light.title': 'Quick light & camera check',
       'light.subtitle': 'Look at the camera for 5 seconds before working out — nothing is recorded or saved.',
@@ -414,6 +444,21 @@
       'setup.consentCheck': 'Entiendo que esto es solo información/educación (no es diagnóstico), que los datos permanecen en mi dispositivo y que tengo autorización médica.',
       'setup.consentError': 'Confirma la casilla de consentimiento arriba para comenzar.',
       'setup.btnStart': 'Comenzar entrenamiento',
+      'trusted.title': 'Contacto de confianza (ayuda en alerta)',
+      'trusted.hint': 'Se usa solo si marcas un síntoma de alerta en la prueba. Nada se envía sin tu confirmación.',
+      'trusted.nameLabel': 'Nombre del familiar cercano',
+      'trusted.namePlaceholder': 'Ej.: María, mi esposa',
+      'trusted.phoneLabel': 'Teléfono con código de área (WhatsApp)',
+      'trusted.phonePlaceholder': 'Ej.: +34 600 123 456',
+      'trusted.btnSave': 'Guardar contacto',
+      'trusted.btnClear': 'Eliminar',
+      'trusted.savedOk': 'Contacto guardado solo en este dispositivo.',
+      'trusted.clearedOk': 'Contacto eliminado.',
+      'trusted.errInvalid': 'Ingresa el nombre y un teléfono válido con código de área.',
+      'trusted.notSet': 'No registrado',
+      'trusted.btnNotify': 'Avisar a {name}',
+      'trusted.setupInvite': 'Registrar un contacto de confianza para avisar con un toque',
+      'trusted.waMessage': 'Hola, {contact}. Estoy haciendo mi prueba de recuperación en HR60 y marqué un síntoma de alerta ({symptoms}). ¿Puedes llamarme ahora, por favor?{user}',
       'light.btnOpen': 'Probar luz y cámara (5 s)',
       'light.title': 'Prueba rápida de luz y cámara',
       'light.subtitle': 'Mira a la cámara durante 5 segundos antes de empezar — no se graba ni guarda nada.',
@@ -609,6 +654,21 @@
       'setup.consentCheck': '我理解本工具仅供参考与科普（非医疗诊断），数据仅保存在本地设备，且我已获得医生运动许可。',
       'setup.consentError': '请先勾选上方同意框再开始。',
       'setup.btnStart': '开始训练',
+      'trusted.title': '紧急联系人（警示求助）',
+      'trusted.hint': '仅当您在测试中标记了警示症状时才会使用。未经您确认绝不会发送任何信息。',
+      'trusted.nameLabel': '亲属或紧急联系人姓名',
+      'trusted.namePlaceholder': '例如：家人',
+      'trusted.phoneLabel': '含区号的电话号码（WhatsApp）',
+      'trusted.phonePlaceholder': '例如：+86 138 0000 0000',
+      'trusted.btnSave': '保存联系人',
+      'trusted.btnClear': '删除',
+      'trusted.savedOk': '联系人仅保存在当前设备本地。',
+      'trusted.clearedOk': '联系人已删除。',
+      'trusted.errInvalid': '请填写姓名和有效的含区号电话号码。',
+      'trusted.notSet': '未设置',
+      'trusted.btnNotify': '通知 {name}',
+      'trusted.setupInvite': '添加紧急联系人以便一键通知',
+      'trusted.waMessage': '你好，{contact}。我正在使用 HR60 进行恢复测试，并标记了警示症状（{symptoms}）。请现在给我打个电话好吗？{user}',
       'light.btnOpen': '测试光线与摄像头 (5 秒)',
       'light.title': '光线与摄像头快速测试',
       'light.subtitle': '运动前请面向摄像头 5 秒——不会录制或保存任何内容。',
@@ -1321,10 +1381,41 @@
     return out;
   }
 
+  const LS_HP_TRUSTED = 'hr60play:contato_confianca';
+  function refreshHpTrustedUi() {
+    if (!window.HR60TrustedContact) return;
+    const c = window.HR60TrustedContact.loadContact(window.localStorage, LS_HP_TRUSTED);
+    const badge = $('hp-trusted-badge');
+    if (badge) {
+      badge.classList.toggle('ok', Boolean(c));
+      badge.textContent = c ? c.name : t('trusted.notSet');
+    }
+    if ($('hp-trusted-name') && document.activeElement !== $('hp-trusted-name')) {
+      $('hp-trusted-name').value = c ? c.name : '';
+    }
+    if ($('hp-trusted-phone') && document.activeElement !== $('hp-trusted-phone')) {
+      $('hp-trusted-phone').value = c ? (c.rawPhone || c.phone) : '';
+    }
+    updateRedFlagBanner();
+  }
+
   function updateRedFlagBanner() {
     const syms = selectedSymptoms();
     const hasFlag = syms.some((s) => RED_FLAGS.has(s));
     if ($('hp-redflag-alert')) $('hp-redflag-alert').classList.toggle('hidden', !hasFlag);
+    const helpBtn = $('hp-btn-redflag-help');
+    const setupBtn = $('hp-btn-redflag-setup');
+    if (hasFlag && helpBtn && setupBtn && window.HR60TrustedContact) {
+      const c = window.HR60TrustedContact.loadContact(window.localStorage, LS_HP_TRUSTED);
+      if (c) {
+        helpBtn.textContent = t('trusted.btnNotify').replace('{name}', c.name);
+        helpBtn.classList.remove('hidden');
+        setupBtn.classList.add('hidden');
+      } else {
+        helpBtn.classList.add('hidden');
+        setupBtn.classList.remove('hidden');
+      }
+    }
     return hasFlag;
   }
 
@@ -2304,6 +2395,65 @@
     if ($('hp-btn-light-close')) {
       $('hp-btn-light-close').addEventListener('click', closeLightCheck);
     }
+
+    if ($('hp-btn-trusted-save')) {
+      $('hp-btn-trusted-save').addEventListener('click', () => {
+        if (!window.HR60TrustedContact) return;
+        const name = $('hp-trusted-name') ? $('hp-trusted-name').value : '';
+        const phone = $('hp-trusted-phone') ? $('hp-trusted-phone').value : '';
+        const errEl = $('hp-trusted-err');
+        const okEl = $('hp-trusted-msg');
+        if (errEl) errEl.classList.add('hidden');
+        if (okEl) okEl.classList.add('hidden');
+        const res = window.HR60TrustedContact.saveContact(window.localStorage, LS_HP_TRUSTED, { name, phone });
+        if (!res.ok) {
+          if (errEl) { errEl.textContent = t('trusted.errInvalid'); errEl.classList.remove('hidden'); }
+          return;
+        }
+        if (okEl) { okEl.textContent = t('trusted.savedOk'); okEl.classList.remove('hidden'); }
+        refreshHpTrustedUi();
+      });
+    }
+    if ($('hp-btn-trusted-clear')) {
+      $('hp-btn-trusted-clear').addEventListener('click', () => {
+        if (!window.HR60TrustedContact) return;
+        window.HR60TrustedContact.clearContact(window.localStorage, LS_HP_TRUSTED);
+        if ($('hp-trusted-err')) $('hp-trusted-err').classList.add('hidden');
+        if ($('hp-trusted-msg')) {
+          $('hp-trusted-msg').textContent = t('trusted.clearedOk');
+          $('hp-trusted-msg').classList.remove('hidden');
+        }
+        refreshHpTrustedUi();
+      });
+    }
+    if ($('hp-btn-redflag-setup')) {
+      $('hp-btn-redflag-setup').addEventListener('click', () => {
+        showStep('setup');
+        const det = $('hp-trusted-details');
+        if (det) {
+          det.open = true;
+          det.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    }
+    if ($('hp-btn-redflag-help')) {
+      $('hp-btn-redflag-help').addEventListener('click', () => {
+        if (!window.HR60TrustedContact) return;
+        const c = window.HR60TrustedContact.loadContact(window.localStorage, LS_HP_TRUSTED);
+        if (!c) return;
+        let userName = '';
+        try { userName = window.localStorage.getItem('hr60play:paciente') || ''; } catch (_) {}
+        const msg = window.HR60TrustedContact.buildHelpMessage({
+          contactName: c.name,
+          symptoms: selectedSymptoms(),
+          userName,
+          t,
+        });
+        const url = window.HR60TrustedContact.buildWhatsAppUrl(c.phone, msg, false);
+        if (url) window.open(url, '_blank', 'noopener');
+      });
+    }
+    refreshHpTrustedUi();
 
     if ($('hp-btn-enable-notif')) {
       $('hp-btn-enable-notif').addEventListener('click', async () => {

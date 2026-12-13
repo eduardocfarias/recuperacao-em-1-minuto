@@ -118,6 +118,30 @@
           </div>
         </div>
 
+        <details class="hp-json-details" id="hp-trusted-details" style="margin-bottom:10px">
+          <summary style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span data-i18n="trusted.title">Contato de confiança (ajuda em alerta)</span>
+            <span id="hp-trusted-badge" class="hp-status-pill" data-i18n="trusted.notSet">Não cadastrado</span>
+          </summary>
+          <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px">
+            <p class="hp-hint" style="margin:0" data-i18n="trusted.hint">Usado apenas se você marcar um sintoma de alerta no teste. Nada é enviado sem você confirmar.</p>
+            <label style="font-size:12.5px;font-weight:700;color:#334155">
+              <span data-i18n="trusted.nameLabel">Nome do parente próximo</span>
+              <input id="hp-trusted-name" type="text" class="hp-input" maxlength="80" data-i18n-placeholder="trusted.namePlaceholder" placeholder="Ex.: Maria, minha esposa">
+            </label>
+            <label style="font-size:12.5px;font-weight:700;color:#334155">
+              <span data-i18n="trusted.phoneLabel">Telefone com DDD (WhatsApp)</span>
+              <input id="hp-trusted-phone" type="tel" class="hp-input" maxlength="32" data-i18n-placeholder="trusted.phonePlaceholder" placeholder="Ex.: (21) 99999-8888">
+            </label>
+            <div class="hp-btn-row">
+              <button id="hp-btn-trusted-save" type="button" class="hp-btn-mini hp-btn-mini-red" data-i18n="trusted.btnSave">Salvar contato</button>
+              <button id="hp-btn-trusted-clear" type="button" class="hp-btn-mini" data-i18n="trusted.btnClear">Remover</button>
+            </div>
+            <p id="hp-trusted-msg" class="hp-ok hidden"></p>
+            <p id="hp-trusted-err" class="hp-inline-err hidden" role="alert"></p>
+          </div>
+        </details>
+
         <label class="hp-consent">
           <input type="checkbox" id="hp-consent-check">
           <span data-i18n="setup.consentCheck">Compreendo que isto é apenas informação/educação (não é diagnóstico), que os dados ficam no meu aparelho e que tenho liberação médica para treinar.</span>
@@ -241,8 +265,12 @@
           </div>
         </div>
 
-        <div id="hp-redflag-alert" class="hp-redflag hidden" role="alert" data-i18n-html="checkin.redflagAlert">
-          <strong>Atenção médica importante:</strong> você marcou dor no peito, falta de ar incomum, tontura ou palpitação. Procure avaliação médica e <strong>não repita o teste</strong> sem liberação médica.
+        <div id="hp-redflag-alert" class="hp-redflag hidden" role="alert">
+          <div data-i18n-html="checkin.redflagAlert"><strong>Atenção médica importante:</strong> você marcou dor no peito, falta de ar incomum, tontura ou palpitação. Procure avaliação médica e <strong>não repita o teste</strong> sem liberação médica.</div>
+          <div id="hp-redflag-help-wrap" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <button id="hp-btn-redflag-help" type="button" class="hp-btn hp-btn-danger hidden"></button>
+            <button id="hp-btn-redflag-setup" type="button" class="hp-btn-mini hidden" style="align-self:flex-start" data-i18n="trusted.setupInvite">Cadastrar um contato de confiança para avisar com um toque</button>
+          </div>
         </div>
 
         <div class="hp-field">
@@ -421,7 +449,8 @@
 <script type="module" src="cloud-sync.js"></script>
 <script src="speech-guide.js?v=1"></script>
 <script src="light-check.js?v=2"></script>
+<script src="trusted-contact.js?v=1"></script>
 <script src="print-summary.js?v=3"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

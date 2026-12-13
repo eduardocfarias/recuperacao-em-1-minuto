@@ -255,10 +255,10 @@ check('HR60Play mantém seletor PT/EN/ES/中文',
 for (const id of ['hp-cloud-card', 'hp-cloud-consent', 'hp-preview-box', 'hp-voice-banner', 'hp-voice-caption', 'hp-voice-unavailable']) {
   check('HR60Play HTML tem #' + id, hpHtml.includes('id="' + id + '"'));
 }
-for (const id of ['voice-banner', 'voice-caption', 'voice-unavailable', 'btn-voice-repeat', 'btn-print-summary', 'print-summary-modal', 'ps-sheet', 'btn-ps-share-img', 'btn-ps-dl-img', 'btn-ps-wa', 'btn-ps-email', 'btn-ps-copy-img']) {
+for (const id of ['voice-banner', 'voice-caption', 'voice-unavailable', 'btn-voice-repeat', 'btn-print-summary', 'print-summary-modal', 'ps-sheet', 'btn-ps-share-img', 'btn-ps-dl-img', 'btn-ps-wa', 'btn-ps-email', 'btn-ps-copy-img', 'screen-trusted', 'trusted-name', 'trusted-phone', 'btn-redflag-help', 'btn-redflag-setup']) {
   check('HR60 HTML tem #' + id, html.includes('id="' + id + '"'));
 }
-for (const id of ['hp-btn-print-summary', 'hp-print-summary-modal', 'hp-ps-sheet', 'hp-btn-ps-share-img', 'hp-btn-ps-dl-img', 'hp-btn-ps-wa', 'hp-btn-ps-email', 'hp-btn-ps-copy-img', 'hp-btn-light-check', 'hp-light-modal', 'hp-light-video']) {
+for (const id of ['hp-btn-print-summary', 'hp-print-summary-modal', 'hp-ps-sheet', 'hp-btn-ps-share-img', 'hp-btn-ps-dl-img', 'hp-btn-ps-wa', 'hp-btn-ps-email', 'hp-btn-ps-copy-img', 'hp-btn-light-check', 'hp-light-modal', 'hp-light-video', 'hp-trusted-details', 'hp-trusted-name', 'hp-trusted-phone', 'hp-btn-redflag-help', 'hp-btn-redflag-setup']) {
   check('HR60Play HTML tem #' + id, hpHtml.includes('id="' + id + '"'));
 }
 
@@ -332,6 +332,21 @@ check('lightCheck: detecta ambiente escuro, reflexo/flicker, rosto ausente e boa
   lightCheck.evaluateLightSamples([{ meanLuma: 110, clippedRatio: 0 }, { meanLuma: 140, clippedRatio: 0 }], 5).status === 'glare_flicker' &&
   lightCheck.evaluateLightSamples([{ meanLuma: 130, clippedRatio: 0 }, { meanLuma: 131, clippedRatio: 0 }], 0).status === 'no_face' &&
   lightCheck.evaluateLightSamples([{ meanLuma: 130, clippedRatio: 0.01 }, { meanLuma: 131, clippedRatio: 0.01 }], 5).status === 'ok');
+
+// 2g. trustedContact (contato de confiança e botão de ajuda no alerta médico)
+const tc = require('../src/trusted-contact');
+const memStore = { _m: {}, getItem(k) { return this._m[k] || null; }, setItem(k, v) { this._m[k] = v; }, removeItem(k) { delete this._m[k]; } };
+const savedTc = tc.saveContact(memStore, 'k', { name: 'Maria', phone: '(21) 99999-8888' });
+const loadedTc = tc.loadContact(memStore, 'k');
+const tcMsg = tc.buildHelpMessage({ contactName: 'Maria', symptoms: ['dor_no_peito'], userName: 'Eduardo', t: (k) => (k === 'trusted.waMessage' ? 'Oi, {contact} ({symptoms}){user}' : k) });
+check('trustedContact: normaliza DDD BR, salva/carrega/remove e gera links WhatsApp sem enviar sozinho',
+  savedTc.ok &&
+  loadedTc && loadedTc.phone === '5521999998888' &&
+  tcMsg.includes('Maria') && tcMsg.includes('Eduardo') && tcMsg.includes('symptom.dor_no_peito') &&
+  tc.buildWhatsAppUrl('5521999998888', tcMsg, false).startsWith('https://wa.me/5521999998888?text=') &&
+  tc.buildWhatsAppUrl('5521999998888', tcMsg, true).startsWith('https://web.whatsapp.com/send?phone=5521999998888&text='));
+tc.clearContact(memStore, 'k');
+check('trustedContact: remove contato corretamente', tc.loadContact(memStore, 'k') === null);
 
 // 3. package.json: scripts e dependências.
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));

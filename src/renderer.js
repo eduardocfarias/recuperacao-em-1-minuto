@@ -7,6 +7,8 @@ const { PROFILES, dropPercent } = require('./profiles');
 const { t, applyLang, initLang, translateSdkHint, getLang } = require('./i18n');
 const speechGuide = require('./speech-guide');
 const printSummary = require('./print-summary');
+const trustedContact = require('./trusted-contact');
+const LS_TRUSTED_CONTACT = 'recuperacao:contato_confianca';
 const { extractFrameStats, fuseRecoveryPulse } = require('./recovery-rppg');
 const { isReliableBreathingPoint, summarizeBreathing, round1 } = require('./breathing');
 const { parseSessionJson, hasRedFlagSymptoms, VALID_SYMPTOMS } = require('./session-json');
@@ -48,6 +50,7 @@ const els = {
   activities: $('screen-activities'),
   about: $('screen-about'),
   cloud: $('screen-cloud'),
+  trusted: $('screen-trusted'),
   badge: $('mode-badge'),
   pulse: $('pulse-value'),
   hrv: $('hrv-value'),
@@ -104,6 +107,7 @@ const NAV_KEY_FOR_SCREEN = {
   'screen-roadmap': 'roadmap',
   'screen-about': 'about',
   'screen-cloud': 'cloud',
+  'screen-trusted': 'trusted',
 };
 
 function show(screen, opts) {
@@ -111,7 +115,7 @@ function show(screen, opts) {
   if (sid !== 'screen-recovery' && !(opts && opts.keepVoice)) {
     restVoice.stop();
   }
-  const all = [els.consent, els.exercise, els.recovery, els.result, els.upload, els.faq, els.roadmap, els.activities, els.about, els.cloud];
+  const all = [els.consent, els.exercise, els.recovery, els.result, els.upload, els.faq, els.roadmap, els.activities, els.about, els.cloud, els.trusted];
   for (const s of all) {
     if (s) s.classList.add('hidden');
   }
@@ -531,11 +535,28 @@ function readSelectedSymptoms() {
   return checked;
 }
 
+function refreshRedFlagHelpUi(syms) {
+  const helpBtn = $('btn-redflag-help');
+  const setupBtn = $('btn-redflag-setup');
+  if (!helpBtn || !setupBtn) return;
+  const c = trustedContact.loadContact(window.localStorage, LS_TRUSTED_CONTACT);
+  if (c) {
+    helpBtn.textContent = t('trusted.btnNotify').replace('{name}', c.name);
+    helpBtn.classList.remove('hidden');
+    setupBtn.classList.add('hidden');
+  } else {
+    helpBtn.classList.add('hidden');
+    setupBtn.classList.remove('hidden');
+  }
+}
+
 function updateRedFlagAlert() {
   const alertEl = $('symptom-redflag-alert');
   if (!alertEl) return;
   const syms = readSelectedSymptoms();
-  alertEl.classList.toggle('hidden', !hasRedFlagSymptoms(syms));
+  const hasFlag = hasRedFlagSymptoms(syms);
+  alertEl.classList.toggle('hidden', !hasFlag);
+  if (hasFlag) refreshRedFlagHelpUi(syms);
 }
 
 function updateWeatherDisplay() {
@@ -1593,6 +1614,9 @@ window.addEventListener('DOMContentLoaded', () => {
       } else if (target === 'cloud') {
         show(els.cloud);
         renderCloudUi();
+      } else if (target === 'trusted') {
+        show(els.trusted);
+        refreshTrustedForm();
       }
     });
   });
@@ -1955,6 +1979,57 @@ window.addEventListener('DOMContentLoaded', () => {
     } catch (_) {
       if (blockedEl) blockedEl.classList.remove('hidden');
     }
+  });
+
+  // ---- Contato de Confiança (botão de ajuda no alerta médico) ----
+  function refreshTrustedForm() {
+    const c = trustedContact.loadContact(window.localStorage, LS_TRUSTED_CONTACT);
+    if ($('trusted-name')) $('trusted-name').value = c ? c.name : '';
+    if ($('trusted-phone')) $('trusted-phone').value = c ? (c.rawPhone || c.phone) : '';
+    if ($('trusted-status-msg')) $('trusted-status-msg').classList.add('hidden');
+    if ($('trusted-err-msg')) $('trusted-err-msg').classList.add('hidden');
+  }
+  on('btn-trusted-save', 'click', () => {
+    const name = $('trusted-name') ? $('trusted-name').value : '';
+    const phone = $('trusted-phone') ? $('trusted-phone').value : '';
+    const errEl = $('trusted-err-msg');
+    const okEl = $('trusted-status-msg');
+    if (errEl) errEl.classList.add('hidden');
+    if (okEl) okEl.classList.add('hidden');
+    const res = trustedContact.saveContact(window.localStorage, LS_TRUSTED_CONTACT, { name, phone });
+    if (!res.ok) {
+      if (errEl) { errEl.textContent = t('trusted.errInvalid'); errEl.classList.remove('hidden'); }
+      return;
+    }
+    if (okEl) { okEl.textContent = t('trusted.savedOk'); okEl.classList.remove('hidden'); }
+    updateRedFlagAlert();
+  });
+  on('btn-trusted-clear', 'click', () => {
+    trustedContact.clearContact(window.localStorage, LS_TRUSTED_CONTACT);
+    refreshTrustedForm();
+    if ($('trusted-status-msg')) {
+      $('trusted-status-msg').textContent = t('trusted.clearedOk');
+      $('trusted-status-msg').classList.remove('hidden');
+    }
+    updateRedFlagAlert();
+  });
+  on('btn-redflag-setup', 'click', () => {
+    show(els.trusted);
+    refreshTrustedForm();
+  });
+  on('btn-redflag-help', 'click', () => {
+    const c = trustedContact.loadContact(window.localStorage, LS_TRUSTED_CONTACT);
+    if (!c) return;
+    let userName = '';
+    try { userName = window.localStorage.getItem('recuperacao:paciente') || ''; } catch (_) {}
+    const msg = trustedContact.buildHelpMessage({
+      contactName: c.name,
+      symptoms: readSelectedSymptoms(),
+      userName,
+      t,
+    });
+    const url = trustedContact.buildWhatsAppUrl(c.phone, msg, true);
+    if (url) window.open(url, '_blank', 'noopener');
   });
 
   // Upload: sessão HR60Play (.json, opcional)

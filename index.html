@@ -57,6 +57,13 @@
       <span class="nav-item-text" data-i18n="nav.cloud">Sincronização HR60Play</span>
       <span class="nav-item-arrow" aria-hidden="true">›</span>
     </button>
+    <button type="button" class="nav-item" data-nav="trusted">
+      <span class="nav-item-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </span>
+      <span class="nav-item-text" data-i18n="nav.trusted">Contato de confiança</span>
+      <span class="nav-item-arrow" aria-hidden="true">›</span>
+    </button>
     <div class="nav-group-label" data-i18n="nav.groupExplore">Guias &amp; Ciência</div>
     <button type="button" class="nav-item" data-nav="activities">
       <span class="nav-item-icon" aria-hidden="true">
@@ -458,8 +465,12 @@
         </div>
       </div>
 
-      <div id="symptom-redflag-alert" class="redflag-alert hidden" role="alert" data-i18n-html="checkin.redflagAlert">
-        <strong>Atenção médica importante:</strong> você marcou um sintoma de alerta (dor no peito, falta de ar incomum, tontura ou palpitação). Procure avaliação médica e <strong>não repita este teste</strong> sem liberação do seu médico.
+      <div id="symptom-redflag-alert" class="redflag-alert hidden" role="alert">
+        <div data-i18n-html="checkin.redflagAlert"><strong>Atenção médica importante:</strong> você marcou um sintoma de alerta (dor no peito, falta de ar incomum, tontura ou palpitação). Procure avaliação médica e <strong>não repita este teste</strong> sem liberação do seu médico.</div>
+        <div id="redflag-help-wrap" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <button id="btn-redflag-help" type="button" class="primary hidden"></button>
+          <button id="btn-redflag-setup" type="button" class="btn-link hidden" data-i18n="trusted.setupInvite">Cadastrar um contato de confiança para avisar com um toque</button>
+        </div>
       </div>
 
       <div class="checkin-actions">
@@ -728,6 +739,33 @@
     </div>
 
     <p class="notice" data-i18n-html="cloud.privacyNotice"><strong>Privacidade e segurança:</strong> vídeos com rosto e dados de saúde ficam isolados na sua conta autenticada (<code>treinos/&lt;uid&gt;/</code>), protegidos por regras fechadas no Firestore e Storage. Tudo aqui é apenas informação/educação — nunca diagnóstico.</p>
+  </section>
+
+  <!-- CONTATO DE CONFIANÇA -->
+  <section id="screen-trusted" class="screen hidden">
+    <div class="screen-head">
+      <h2 data-i18n="trusted.title">Contato de confiança</h2>
+      <button type="button" class="secondary btn-back-flow" data-i18n="nav.backToTest">← Voltar ao teste</button>
+    </div>
+    <p class="hint" data-i18n="trusted.hint">Usado apenas se você marcar um sintoma de alerta no teste. Nada é enviado sem você confirmar.</p>
+    <div class="cloud-card" style="max-width:560px">
+      <div class="cloud-field-grid">
+        <label>
+          <span data-i18n="trusted.nameLabel">Nome do parente próximo</span>
+          <input id="trusted-name" type="text" maxlength="80" data-i18n-placeholder="trusted.namePlaceholder" placeholder="Ex.: Maria, minha esposa">
+        </label>
+        <label>
+          <span data-i18n="trusted.phoneLabel">Telefone com DDD (WhatsApp)</span>
+          <input id="trusted-phone" type="tel" maxlength="32" data-i18n-placeholder="trusted.phonePlaceholder" placeholder="Ex.: (21) 99999-8888">
+        </label>
+      </div>
+      <div class="cloud-btn-row" style="margin-top:12px">
+        <button id="btn-trusted-save" type="button" class="primary" data-i18n="trusted.btnSave">Salvar contato</button>
+        <button id="btn-trusted-clear" type="button" class="secondary" data-i18n="trusted.btnClear">Remover contato</button>
+      </div>
+      <p id="trusted-status-msg" class="saved-ok hidden" style="margin-top:8px"></p>
+      <p id="trusted-err-msg" class="inline-error hidden" role="alert" style="margin-top:8px"></p>
+    </div>
   </section>
 </main>
 

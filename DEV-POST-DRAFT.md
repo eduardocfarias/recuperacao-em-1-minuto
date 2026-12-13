@@ -103,6 +103,10 @@ The app is honest about the limits: melanin absorbs more light, so the pulse sig
 
 The project keeps evolving — newest first.
 
+### Dec 13, 2026 — One tap sends the summary to your doctor
+
+HR60 always said: this is information to take to your cardiologist, never a diagnosis. But in the waiting room, nobody knows how to show a test history on a phone screen, and saving a file, finding it and attaching it to a message is a long road for an elderly, breathless or anxious patient. So the history screen now has a big button, "Send summary to the doctor". One tap opens the phone's own share menu — the same one you already use for photos — and you choose WhatsApp, Telegram or email. No file to hunt, nothing to attach by hand. The sheet itself is clean and large-print: "Personal training record — not a medical diagnosis" at the top, your last tests in a simple table (peak, heart rate after 1 minute, drop, temperature, symptoms), and the same warning repeated at the bottom. Prefer paper? "Print / Save as PDF" is still there, and "Preview before sending" shows the sheet first. It works in the app's 4 languages, offline, with no server and no cost: the summary is generated on your own device and only leaves it when you choose where to send it.
+
 ### Dec 13, 2026 — A voice guides the 60 seconds of rest
 
 After 2 minutes of strong effort, a sedentary person or a cardiac patient is breathless, sometimes with blurry vision. Reading small text on the screen makes you move your head, and head movement hurts the camera reading. So HR60Play now speaks to you during the recovery minute, using the free voice already built into your phone or computer — it even works offline, at zero cost: "Stay still and look at the camera", "30 seconds left", "10 seconds left", "Done, you can rest now". The voice speaks in the app's 4 languages (PT, EN, ES, 中文), so your eyes and head can stay exactly where the camera needs them: still, facing forward, recovering.

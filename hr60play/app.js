@@ -65,6 +65,12 @@
       'summary.btnOpen': 'Gerar resumo para consulta',
       'summary.btnPrint': 'Imprimir / Salvar PDF',
       'summary.btnShare': 'Compartilhar (WhatsApp, E-mail…)',
+      'summary.btnShareImage': 'Compartilhar imagem (WhatsApp / E-mail)',
+      'summary.btnDownloadImage': 'Baixar imagem (.png)',
+      'summary.cardHighlight': 'Resumo do Treino',
+      'summary.cardHistory': 'Registros anteriores',
+      'summary.imageSaved': 'Imagem salva! Agora você pode anexar no WhatsApp ou E-mail.',
+      'summary.tagline': 'TREINE COM CONSCIÊNCIA. EVOLUA COM SAÚDE.',
       'summary.btnCopy': 'Copiar resumo',
       'summary.btnWhatsapp': 'WhatsApp',
       'summary.btnEmail': 'E-mail',
@@ -234,6 +240,12 @@
       'summary.btnOpen': 'Generate summary for doctor',
       'summary.btnPrint': 'Print / Save PDF',
       'summary.btnShare': 'Share (WhatsApp, Email…)',
+      'summary.btnShareImage': 'Share image (WhatsApp / Email)',
+      'summary.btnDownloadImage': 'Download image (.png)',
+      'summary.cardHighlight': 'Workout Summary',
+      'summary.cardHistory': 'Previous records',
+      'summary.imageSaved': 'Image saved! You can attach it in WhatsApp or Email.',
+      'summary.tagline': 'TRAIN WITH AWARENESS. EVOLVE WITH HEALTH.',
       'summary.btnCopy': 'Copy summary',
       'summary.btnWhatsapp': 'WhatsApp',
       'summary.btnEmail': 'Email',
@@ -403,6 +415,12 @@
       'summary.btnOpen': 'Generar resumen para consulta',
       'summary.btnPrint': 'Imprimir / Guardar PDF',
       'summary.btnShare': 'Compartir (WhatsApp, Correo…)',
+      'summary.btnShareImage': 'Compartir imagen (WhatsApp / Correo)',
+      'summary.btnDownloadImage': 'Descargar imagen (.png)',
+      'summary.cardHighlight': 'Resumen del Entrenamiento',
+      'summary.cardHistory': 'Registros anteriores',
+      'summary.imageSaved': '¡Imagen guardada! Ya puedes adjuntarla en WhatsApp o Correo.',
+      'summary.tagline': 'ENTRENA CON CONCIENCIA. EVOLUCIONA CON SALUD.',
       'summary.btnCopy': 'Copiar resumen',
       'summary.btnWhatsapp': 'WhatsApp',
       'summary.btnEmail': 'Correo',
@@ -572,6 +590,12 @@
       'summary.btnOpen': '生成就诊摘要',
       'summary.btnPrint': '打印 / 保存 PDF',
       'summary.btnShare': '分享（微信、WhatsApp、邮件…）',
+      'summary.btnShareImage': '分享图片（WhatsApp / 邮件）',
+      'summary.btnDownloadImage': '下载图片 (.png)',
+      'summary.cardHighlight': '训练摘要',
+      'summary.cardHistory': '历史记录',
+      'summary.imageSaved': '图片已保存！可在 WhatsApp 或邮件中直接发送。',
+      'summary.tagline': '科学训练 · 健康进阶',
       'summary.btnCopy': '复制摘要',
       'summary.btnWhatsapp': 'WhatsApp',
       'summary.btnEmail': '邮件',
@@ -2000,6 +2024,49 @@
         fb.textContent = msg;
         fb.classList.remove('hidden');
       };
+      const getHpCardOpts = () => ({
+        entries: buildEntriesFromCloud(),
+        period: $('hp-ps-period') ? $('hp-ps-period').value : 'last10',
+        patientName: $('hp-ps-patient-name') ? $('hp-ps-patient-name').value : '',
+        locale: lang,
+        t,
+      });
+      const downloadHpCardPng = async () => {
+        const blob = await window.HR60PrintSummary.summaryCardToBlob(getHpCardOpts());
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'hr60-resumo-consulta.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showHpShareFeedback(t('summary.imageSaved'));
+      };
+      if ($('hp-btn-ps-share-img')) {
+        $('hp-btn-ps-share-img').addEventListener('click', async () => {
+          try {
+            const blob = await window.HR60PrintSummary.summaryCardToBlob(getHpCardOpts());
+            const file = new File([blob], 'hr60-resumo-consulta.png', { type: 'image/png' });
+            if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+              try {
+                await navigator.share({
+                  title: t('summary.subtitle'),
+                  text: t('summary.title'),
+                  files: [file],
+                });
+                return;
+              } catch (err) {
+                if (err && err.name === 'AbortError') return;
+              }
+            }
+            await downloadHpCardPng();
+          } catch (_) {}
+        });
+      }
+      if ($('hp-btn-ps-dl-img')) {
+        $('hp-btn-ps-dl-img').addEventListener('click', downloadHpCardPng);
+      }
       if ($('hp-btn-ps-share')) {
         $('hp-btn-ps-share').addEventListener('click', async () => {
           const text = getHpShareText();

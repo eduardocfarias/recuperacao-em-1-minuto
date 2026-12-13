@@ -1874,6 +1874,49 @@ window.addEventListener('DOMContentLoaded', () => {
     fb.textContent = msg;
     fb.classList.remove('hidden');
   };
+  const getCardOpts = () => {
+    const periodEl = $('ps-period');
+    const nameEl = $('ps-patient-name');
+    return {
+      entries: loadHistory(),
+      period: periodEl ? periodEl.value : 'last10',
+      patientName: nameEl ? nameEl.value : '',
+      locale: getLang(),
+      t,
+    };
+  };
+  const downloadCardPng = async () => {
+    const blob = await printSummary.summaryCardToBlob(getCardOpts());
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'hr60-resumo-consulta.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showPsFeedback(t('summary.imageSaved'));
+  };
+  on('btn-ps-share-img', 'click', async () => {
+    try {
+      const blob = await printSummary.summaryCardToBlob(getCardOpts());
+      const file = new File([blob], 'hr60-resumo-consulta.png', { type: 'image/png' });
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+        try {
+          await navigator.share({
+            title: t('summary.subtitle'),
+            text: t('summary.title'),
+            files: [file],
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      await downloadCardPng();
+    } catch (_) {}
+  });
+  on('btn-ps-dl-img', 'click', downloadCardPng);
   on('btn-ps-share', 'click', async () => {
     const text = getShareText();
     if (navigator.share) {

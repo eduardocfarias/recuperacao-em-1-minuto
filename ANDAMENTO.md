@@ -2,6 +2,13 @@
 
 Registro de atualizações entre agentes para manter o `main` sincronizado.
 
+## 2026-12-12 — Layout mobile corrigido + visor retrato com guia oval e malha facial no HR60Play
+- **Layout mobile (`hr60play/index.html`, `hr60play/styles.css`):**
+  - Corrigida quebra do e-mail da conta (`eduardocfarias@gmail.com` em linha própria acima dos botões), título da gravação sem quebrar `"s"` isolado e barra de 5 etapas compacta em coluna (número + rótulo) para caber sem cortes em telas estreitas.
+- **Visor retrato (3:4) + guia oval e malha facial ao vivo (`hr60play/face-guide.js`, `hr60play/cloud-sync.js`, `hr60play/app.js`):**
+  - Visor da câmera alterado para formato retrato (`aspect-ratio: 3 / 4`) com `<canvas id="hp-face-overlay">` sobreposto (cantoneiras + guia oval + malha geométrica via MediaPipe `FaceLandmarker` quando disponível, com fallback automático para a guia oval estática).
+  - O efeito visual fica apenas no visor (`pointer-events: none`); o `MediaRecorder` grava o `camStream` puro para não interferir na leitura do SmartSpectra SDK no HR60 desktop.
+
 ## 2026-12-11 — README atualizado para jurados do concurso
 - Adicionada seção **Quick Start (English — for DEV Challenge Judges)** no topo do `README.md` com `git clone`, `npm install`, `npm run smoke`, `npm start` e os 3 modos de teste (simulação, vídeo de exemplo `videosTeste/exemplo-recuperacao-63s.mp4`/webcam e HR60Play).
 - Adicionado `git clone` na seção em português e corrigidas as notas de status do Storage (já ativo com `storage.rules`) e do intervalo de sincronização (`5 min auto/manual`).

@@ -52,6 +52,10 @@
       'recovery.btnFinish': 'Encerrar gravação e continuar',
       'recovery.btnSkip': 'Continuar sem vídeo (gravei na câmera nativa)',
       'recovery.camError': 'Não foi possível acessar a câmera frontal aqui (em celulares, exige HTTPS e permissão de câmera). Você pode continuar e anexar o vídeo gravado na câmera nativa depois no HR60.',
+      'recovery.faceHint': 'Alinhe o rosto no oval',
+      'recovery.faceOk': 'Rosto alinhado — fique imóvel',
+      'recovery.faceMove': 'Fique mais parado',
+      'recovery.faceCenter': 'Centralize o rosto no oval',
       'checkin.title': 'Como você se sentiu e clima',
       'checkin.subtitle': 'Campos vazios ficam como "não informado" (null) no arquivo .json — nunca inventamos valores.',
       'checkin.rpeLabel': 'Esforço percebido (0–10)',
@@ -181,6 +185,10 @@
       'recovery.btnFinish': 'Finish recording & continue',
       'recovery.btnSkip': 'Continue without video (used native camera)',
       'recovery.camError': 'Could not access the front camera here (on phones, HTTPS and camera permission are required). You can continue and attach a natively recorded video later in HR60.',
+      'recovery.faceHint': 'Align your face in the oval',
+      'recovery.faceOk': 'Face aligned — hold still',
+      'recovery.faceMove': 'Hold a bit stiller',
+      'recovery.faceCenter': 'Center your face in the oval',
       'checkin.title': 'How you felt & weather',
       'checkin.subtitle': 'Blank fields stay "not reported" (null) in the .json file — we never invent values.',
       'checkin.rpeLabel': 'Perceived exertion (0–10)',
@@ -310,6 +318,10 @@
       'recovery.btnFinish': 'Finalizar grabación y continuar',
       'recovery.btnSkip': 'Continuar sin vídeo (grabé con la cámara nativa)',
       'recovery.camError': 'No se pudo acceder a la cámara frontal aquí (en móviles requiere HTTPS y permiso). Puedes continuar y adjuntar después el vídeo grabado con tu cámara.',
+      'recovery.faceHint': 'Alinea tu rostro en el óvalo',
+      'recovery.faceOk': 'Rostro alineado — quédate quieto',
+      'recovery.faceMove': 'Quédate más quieto',
+      'recovery.faceCenter': 'Centra tu rostro en el óvalo',
       'checkin.title': 'Cómo te sentiste y clima',
       'checkin.subtitle': 'Los campos vacíos quedan como "no informado" (null) en el .json — nunca inventamos valores.',
       'checkin.rpeLabel': 'Esfuerzo percibido (0–10)',
@@ -439,6 +451,10 @@
       'recovery.btnFinish': '结束录制并继续',
       'recovery.btnSkip': '无视频继续（使用系统相机拍摄）',
       'recovery.camError': '此处无法打开前置摄像头（手机端需 HTTPS 及相机权限）。您可继续流程，稍后在 HR60 中附加系统相机拍摄的视频。',
+      'recovery.faceHint': '请将面部对准椭圆框',
+      'recovery.faceOk': '已对准 — 请保持静止',
+      'recovery.faceMove': '请尽量保持不动',
+      'recovery.faceCenter': '请将面部移至椭圆框中央',
       'checkin.title': '主观感受与环境天气',
       'checkin.subtitle': '留空字段在 .json 中将保持为 null（未提供），我们从不编造数据。',
       'checkin.rpeLabel': '主观用力程度（0–10）',
@@ -625,6 +641,7 @@
   // Câmera e gravação
   let camStream = null;
   let mediaRecorder = null;
+  let stopFaceGuide = null;
   let recChunks = [];
   let recTimerId = null;
   let recRemainingSec = REC_TARGET_SEC;
@@ -890,6 +907,7 @@
   }
 
   function stopCamera() {
+    if (stopFaceGuide) { try { stopFaceGuide(); } catch (_) {} stopFaceGuide = null; }
     if (recTimerId) { clearInterval(recTimerId); recTimerId = null; }
     if (mediaRecorder && mediaRecorder.state === 'recording') {
       try { mediaRecorder.stop(); } catch (_) {}
@@ -931,6 +949,20 @@
       });
       const v = $('hp-cam-preview');
       if (v) v.srcObject = camStream;
+      const overlay = $('hp-face-overlay');
+      const guidePill = $('hp-face-guide-pill');
+      if (v && overlay && window.HR60PlayFaceGuide && typeof window.HR60PlayFaceGuide.startFaceGuide === 'function') {
+        if (stopFaceGuide) { try { stopFaceGuide(); } catch (_) {} }
+        stopFaceGuide = window.HR60PlayFaceGuide.startFaceGuide(v, overlay, (state) => {
+          if (!guidePill) return;
+          guidePill.classList.toggle('ok', state === 'ok');
+          guidePill.textContent = t(
+            state === 'ok' ? 'recovery.faceOk'
+              : (state === 'move' ? 'recovery.faceMove'
+                : (state === 'center' ? 'recovery.faceCenter' : 'recovery.faceHint'))
+          );
+        });
+      }
     } catch (_) {
       if (errEl) { errEl.textContent = t('recovery.camError'); errEl.classList.remove('hidden'); }
       if (recBtn) recBtn.disabled = true;

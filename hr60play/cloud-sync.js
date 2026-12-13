@@ -2,6 +2,7 @@
 // Carrega a configuração pública dinamicamente de /__/firebase/init.json (Firebase Hosting)
 // para nunca embutir chaves de API diretamente no repositório.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+import { startFaceGuide } from './face-guide.js';
 import {
   getAuth,
   onAuthStateChanged,
@@ -276,6 +277,7 @@ function subscribeMyTreinos(cb) {
   };
 }
 
+window.HR60PlayFaceGuide = { startFaceGuide };
 window.HR60PlayCloud = {
   ensureInit,
   signIn,

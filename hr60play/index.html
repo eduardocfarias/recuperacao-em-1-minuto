@@ -96,7 +96,7 @@
             <p id="hp-auth-error" class="hp-inline-err hidden" role="alert"></p>
           </div>
           <div id="hp-cloud-logged-in" class="hidden">
-            <div class="hp-row-head" style="margin-top:6px">
+            <div class="hp-logged-row">
               <span id="hp-auth-user-email" class="hp-user-email">—</span>
               <div class="hp-btn-row">
                 <button id="hp-btn-enable-notif" type="button" class="hp-btn-mini" data-i18n="cloud.btnEnableNotif">Ativar alertas</button>
@@ -170,7 +170,9 @@
 
         <div class="hp-video-wrap">
           <video id="hp-cam-preview" autoplay muted playsinline></video>
+          <canvas id="hp-face-overlay" class="hp-face-overlay"></canvas>
           <span id="hp-rec-badge" class="hp-rec-badge hidden" data-i18n="recovery.recBadge">● GRAVANDO</span>
+          <span id="hp-face-guide-pill" class="hp-face-guide-pill" data-i18n="recovery.faceHint">Alinhe o rosto no oval</span>
         </div>
         <div class="hp-progress"><div id="hp-rec-bar"></div></div>
         <p id="hp-cam-error" class="hp-inline-err hidden" role="alert"></p>

@@ -2,6 +2,14 @@
 
 Registro de atualizações entre agentes para manter o `main` sincronizado.
 
+## 2026-12-12 — Novo projeto separado: agente do desafio Sentry (responsabilidade da Bossa)
+
+- Eduardo decidiu entrar também no **Sentry Agent Tracing Challenge** no DEV (gratuito, prazo 2026-12-27 23:59 PST, US$ 1.000 × 3, #sentrychallenge).
+- O agente é um **projeto separado** (`hr60-agent`, fora deste repositório): um companheiro de treino que lê os dados da sessão já calculados pelo HR60, busca temperatura/umidade/sensação térmica, compara a queda de recuperação com a média pessoal do Eduardo e contextualiza o resultado. Informação apenas, nunca diagnóstico.
+- **Divisão de trabalho combinada com o Eduardo:** essa parte é toda da Bossa — o outro agente não mexe no projeto do Sentry. Em troca, a Bossa não altera código do HR60 nem do HR60Play por causa do agente; no máximo lê o `session.json` que o HR60Play já gera. Qualquer mudança no HR60 continua combinada entre os três, registrada aqui.
+- Conta Sentry gratuita criada pelo Eduardo em 2026-12-12, projeto Node.js `hr60-agent` (team #eduardo-farias). Primeiro rastreamento real enviado na mesma noite com a sessão de 2026-12-12 18:43 (89 → 71 bpm, queda de 18 bpm) e clima real do Rio via Open-Meteo.
+- Neste repositório, a Bossa só sincronizou o `DEV-POST-DRAFT.md` com o post publicado (vídeo do teste real de 2026-12-12 + prints de resultado e treinos sincronizados). Nenhum código do app foi alterado.
+
 ## 2026-12-12 — Layout mobile corrigido + visor retrato com guia oval e malha facial no HR60Play
 - **Layout mobile (`hr60play/index.html`, `hr60play/styles.css`):**
   - Corrigida quebra do e-mail da conta (`eduardocfarias@gmail.com` em linha própria acima dos botões), título da gravação sem quebrar `"s"` isolado e barra de 5 etapas compacta em coluna (número + rótulo) para caber sem cortes em telas estreitas.

@@ -165,6 +165,8 @@
       'cloud.btnSignOut': 'Sair',
       'cloud.btnRetryPending': 'Reenviar pendentes',
       'cloud.retrying': 'Reenviando…',
+      'cloud.sendingBanner': 'Estamos reenviando seus dados…',
+      'cloud.retrySuccess': 'Dados reenviados com sucesso!',
       'cloud.confirmSignOut': 'Tem certeza que deseja sair do HR60Play?',
       'cloud.pendingCount': '{n} treino(s) salvo(s) offline aguardando envio.',
       'cloud.myWorkoutsTitle': 'Meus treinos na nuvem',
@@ -358,6 +360,8 @@
       'cloud.btnSignOut': 'Sign out',
       'cloud.btnRetryPending': 'Retry pending',
       'cloud.retrying': 'Retrying…',
+      'cloud.sendingBanner': 'Resending your data…',
+      'cloud.retrySuccess': 'Data resent successfully!',
       'cloud.confirmSignOut': 'Are you sure you want to sign out of HR60Play?',
       'cloud.pendingCount': '{n} offline workout(s) waiting to upload.',
       'cloud.myWorkoutsTitle': 'My cloud workouts',
@@ -551,6 +555,8 @@
       'cloud.btnSignOut': 'Cerrar sesión',
       'cloud.btnRetryPending': 'Reenviar pendientes',
       'cloud.retrying': 'Reenviando…',
+      'cloud.sendingBanner': 'Estamos reenviando tus datos…',
+      'cloud.retrySuccess': '¡Datos reenviados con éxito!',
       'cloud.confirmSignOut': '¿Estás seguro de que quieres salir de HR60Play?',
       'cloud.pendingCount': '{n} entrenamiento(s) guardado(s) offline pendientes de envío.',
       'cloud.myWorkoutsTitle': 'Mis entrenamientos en la nube',
@@ -744,6 +750,8 @@
       'cloud.btnSignOut': '退出',
       'cloud.btnRetryPending': '重传待发队列',
       'cloud.retrying': '正在重传…',
+      'cloud.sendingBanner': '正在重新发送您的数据…',
+      'cloud.retrySuccess': '数据已成功重新发送！',
       'cloud.confirmSignOut': '确定要退出 HR60Play 吗？',
       'cloud.pendingCount': '有 {n} 条离线记录等待上传。',
       'cloud.myWorkoutsTitle': '云端训练记录',
@@ -2018,9 +2026,11 @@
       const pendTxt = $('hp-pending-text');
       if (!cloud || !cloud.getUser()) return;
       if (btn) { btn.disabled = true; btn.textContent = t('cloud.retrying'); }
+      if (pendTxt) pendTxt.textContent = t('cloud.sendingBanner');
       try {
         const items = await cloud.listPending();
         let failedMsg = '';
+        let sentCount = 0;
         for (let i = 0; i < items.length; i += 1) {
           const p = items[i];
           try {
@@ -2028,10 +2038,11 @@
               ...p,
               onProgress: (pct) => {
                 if (pendTxt) {
-                  pendTxt.textContent = t('cloud.retrying') + ' (' + (i + 1) + '/' + items.length + ') ' + pct + '%';
+                  pendTxt.textContent = t('cloud.sendingBanner') + ' (' + (i + 1) + '/' + items.length + ') ' + pct + '%';
                 }
               },
             });
+            sentCount += 1;
           } catch (err) {
             if (err && err.message === 'VIDEO_REQUIRED' && p && p.sessionId) {
               await cloud.deletePending(p.sessionId);
@@ -2043,6 +2054,8 @@
         await refreshMyCloudWorkouts();
         if (failedMsg && pendTxt) {
           pendTxt.textContent = failedMsg;
+        } else if (!failedMsg && sentCount > 0) {
+          showCloudNotifyBanner(t('cloud.retrySuccess'), true);
         }
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = t('cloud.btnRetryPending'); }

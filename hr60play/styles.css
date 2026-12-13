@@ -381,3 +381,67 @@ h1, h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; 
   margin: 6px 0 0; font-size: 12.5px; font-weight: 700; color: #fde047;
 }
 .hp-voice-unavail.hidden { display: none !important; }
+
+/* ---- Folha Pronta para o Cardiologista (PrintSummary) ---- */
+.ps-modal {
+  position: fixed; inset: 0; z-index: 9999; overflow: auto;
+  background: rgba(2, 11, 22, 0.78); padding: 14px;
+}
+.ps-modal.hidden { display: none !important; }
+.ps-toolbar {
+  max-width: 900px; margin: 0 auto 12px; background: #ffffff;
+  border-radius: 14px; padding: 12px 14px; border: 1px solid #cbd5e1;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.ps-toolbar-fields { display: flex; flex-wrap: wrap; gap: 10px; }
+.ps-toolbar-fields label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #0f172a; flex: 1; min-width: 180px; }
+.ps-toolbar-fields select, .ps-toolbar-fields input {
+  padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 14px;
+}
+.ps-toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ps-warn { margin: 0; font-size: 13px; font-weight: 700; color: #92400e; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 8px; padding: 8px 10px; }
+.ps-warn.hidden { display: none !important; }
+
+.print-sheet {
+  max-width: 900px; margin: 0 auto; background: #ffffff; color: #000000;
+  padding: 18px; border-radius: 12px; overflow-x: auto;
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "WenQuanYi Micro Hei", system-ui, -apple-system, sans-serif;
+  font-size: 14pt; line-height: 1.4;
+}
+.ps-table { width: 100%; border-collapse: collapse; color: #000000; font-size: 14pt; }
+.ps-banner-cell { padding: 0 0 12px; text-align: left; border: none; background: #ffffff; }
+.ps-header-box { border: 2px solid #000000; padding: 12px 14px; background: #ffffff; }
+.ps-title { margin: 0 0 4px; font-size: 18pt; font-weight: 800; color: #000000; line-height: 1.25; }
+.ps-subtitle { margin: 0 0 8px; font-size: 14pt; font-weight: 600; color: #000000; }
+.ps-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12pt; color: #000000; }
+.ps-col-row th {
+  border: 1.5px solid #000000; padding: 8px 7px; text-align: left;
+  background: #f1f5f9; color: #000000; font-size: 14pt; font-weight: 800;
+}
+.ps-table tbody td {
+  border: 1px solid #334155; padding: 8px 7px; text-align: left;
+  vertical-align: top; color: #000000; font-size: 14pt;
+}
+.ps-table tbody tr { break-inside: avoid; page-break-inside: avoid; }
+.ps-empty-cell { text-align: center !important; padding: 20px !important; font-weight: 700; }
+.ps-footer { margin-top: 16px; border-top: 1.5px solid #000000; padding-top: 8px; font-size: 10.5pt; color: #000000; }
+.ps-footer p { margin: 2px 0; }
+.ps-app-ver { font-weight: 700; }
+
+@media print {
+  @page { size: A4; margin: 15mm; }
+  body * { visibility: hidden !important; }
+  #hp-print-summary-modal, #hp-print-summary-modal .print-sheet, #hp-print-summary-modal .print-sheet * {
+    visibility: visible !important;
+  }
+  #hp-print-summary-modal {
+    position: static !important; inset: auto !important;
+    background: #ffffff !important; padding: 0 !important; overflow: visible !important;
+  }
+  .ps-toolbar { display: none !important; }
+  .print-sheet {
+    max-width: none !important; width: 100% !important;
+    margin: 0 !important; padding: 0 !important; border-radius: 0 !important; overflow: visible !important;
+  }
+  .ps-repeat-head { display: table-header-group; }
+}

@@ -6,6 +6,7 @@ const { makeDemoPulse } = require('./demo-pulse');
 const { PROFILES, dropPercent } = require('./profiles');
 const { t, applyLang, initLang, translateSdkHint, getLang } = require('./i18n');
 const speechGuide = require('./speech-guide');
+const printSummary = require('./print-summary');
 const { extractFrameStats, fuseRecoveryPulse } = require('./recovery-rppg');
 const { isReliableBreathingPoint, summarizeBreathing, round1 } = require('./breathing');
 const { parseSessionJson, hasRedFlagSymptoms, VALID_SYMPTOMS } = require('./session-json');
@@ -1807,6 +1808,64 @@ window.addEventListener('DOMContentLoaded', () => {
     try { window.localStorage.removeItem(LS_HISTORY); } catch (e) { /* ignorar */ }
     const last = recoveryEndPulse !== null ? recoveryEndPulse : peakPulse;
     updatePerformanceCard(peakPulse, last, peakPulse - last, false);
+  });
+
+  // ---- Folha Pronta para o Cardiologista (PrintSummary) ----
+  const LS_PATIENT = 'recuperacao:paciente';
+  function renderPrintSheet() {
+    const modal = $('print-summary-modal');
+    const sheet = $('ps-sheet');
+    if (!modal || !sheet) return;
+    const periodEl = $('ps-period');
+    const nameEl = $('ps-patient-name');
+    const hintEl = $('ps-too-many-hint');
+    const period = periodEl ? periodEl.value : 'last10';
+    const patientName = nameEl ? nameEl.value : '';
+    const hist = loadHistory();
+    const filtered = printSummary.filterEntries(hist, period);
+    if (hintEl) hintEl.classList.toggle('hidden', filtered.length <= 120);
+    sheet.innerHTML = printSummary.buildPrintSheetHtml({
+      entries: hist,
+      period,
+      patientName,
+      locale: getLang(),
+      t,
+      appVersion: 'HR60 v0.1.0',
+    });
+  }
+  function openPrintSummary() {
+    const modal = $('print-summary-modal');
+    if (!modal) return;
+    const nameEl = $('ps-patient-name');
+    const blockedEl = $('ps-print-blocked');
+    if (blockedEl) blockedEl.classList.add('hidden');
+    if (nameEl) {
+      try { nameEl.value = window.localStorage.getItem(LS_PATIENT) || ''; } catch (_) {}
+    }
+    renderPrintSheet();
+    modal.classList.remove('hidden');
+  }
+  on('btn-print-summary', 'click', openPrintSummary);
+  on('btn-ps-close', 'click', () => {
+    const modal = $('print-summary-modal');
+    if (modal) modal.classList.add('hidden');
+  });
+  on('ps-period', 'change', renderPrintSheet);
+  if ($('ps-patient-name')) {
+    $('ps-patient-name').addEventListener('input', (ev) => {
+      try { window.localStorage.setItem(LS_PATIENT, ev.target.value || ''); } catch (_) {}
+      renderPrintSheet();
+    });
+  }
+  on('btn-ps-print', 'click', () => {
+    const blockedEl = $('ps-print-blocked');
+    if (blockedEl) blockedEl.classList.add('hidden');
+    try {
+      if (typeof window.print !== 'function') throw new Error('no-print');
+      window.print();
+    } catch (_) {
+      if (blockedEl) blockedEl.classList.remove('hidden');
+    }
   });
 
   // Upload: sessão HR60Play (.json, opcional)

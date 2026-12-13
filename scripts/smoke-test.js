@@ -255,9 +255,41 @@ check('HR60Play mantém seletor PT/EN/ES/中文',
 for (const id of ['hp-cloud-card', 'hp-cloud-consent', 'hp-preview-box', 'hp-voice-banner', 'hp-voice-caption', 'hp-voice-unavailable']) {
   check('HR60Play HTML tem #' + id, hpHtml.includes('id="' + id + '"'));
 }
-for (const id of ['voice-banner', 'voice-caption', 'voice-unavailable', 'btn-voice-repeat']) {
+for (const id of ['voice-banner', 'voice-caption', 'voice-unavailable', 'btn-voice-repeat', 'btn-print-summary', 'print-summary-modal', 'ps-sheet']) {
   check('HR60 HTML tem #' + id, html.includes('id="' + id + '"'));
 }
+for (const id of ['hp-btn-print-summary', 'hp-print-summary-modal', 'hp-ps-sheet']) {
+  check('HR60Play HTML tem #' + id, hpHtml.includes('id="' + id + '"'));
+}
+
+// 2e. printSummary (Folha Pronta para o Cardiologista)
+const printSummary = require('../src/print-summary');
+const sampleEntries = [
+  { at: 1797100000000, peak: 155, end: 120, drop: 35, weather: { temperatureC: 27.5 }, position: 'standing', symptoms: ['cansaco'], feeling: 'ok' },
+  { at: 1797000000000, peak: null, end: undefined, drop: null },
+];
+const row1 = printSummary.buildRowData(sampleEntries[0], 'pt-BR', (k) => k);
+const row2 = printSummary.buildRowData(sampleEntries[1], 'pt-BR', (k) => k);
+check('printSummary: formata valores e substitui ausentes por —',
+  row1.peak === '155 bpm' &&
+  row1.recovery1min === '120 bpm' &&
+  row1.drop === '−35 bpm' &&
+  row1.temperature.includes('°C') &&
+  row2.peak === '—' &&
+  row2.recovery1min === '—' &&
+  row2.drop === '—' &&
+  row2.temperature === '—' &&
+  row2.position === '—' &&
+  row2.symptoms === '—');
+const emptySheetHtml = printSummary.buildPrintSheetHtml({ entries: [], locale: 'zh', t: (k) => k });
+check('printSummary: histórico vazio gera folha com cabeçalho e summary.empty',
+  emptySheetHtml.includes('summary.title') && emptySheetHtml.includes('summary.empty'));
+const rootCss = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+check('printSummary: CSS tem @media print A4, >= 14pt e fonte CJK',
+  rootCss.includes('@media print') &&
+  rootCss.includes('size: A4') &&
+  rootCss.includes('font-size: 14pt') &&
+  rootCss.includes('Noto Sans SC'));
 
 // 2d. speechGuide (narração por voz guiada offline nos 60 s de recuperação)
 const speechGuide = require('../src/speech-guide');

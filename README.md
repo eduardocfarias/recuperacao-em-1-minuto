@@ -187,6 +187,29 @@ Run in **HR60** (`npm start`) and **HR60Play** (`https://hr60play.web.app`), swi
 - [ ] **Zero paid/network TTS:** Network tab shows zero external TTS/API calls during the 60 s rest.
 - [ ] **Visual accessibility:** High-contrast caption updates synchronously with each spoken milestone in the active UI language.
 
+## Printable Cardiologist Summary ("Folha Pronta para o Cardiologista")
+
+Both **HR60** (on the Result/Evolution history card) and **HR60Play** (under *Meus treinos na nuvem*) include a 1-click **"Gerar resumo para consulta"** (`PrintSummary`) modal (`src/print-summary.js` / `hr60play/print-summary.js`) using native `window.print()` (Save as PDF, 100% offline, zero paid libraries or server calls).
+
+- **Repeating header & A4 print CSS:** `@page { size: A4; margin: 15mm; }`, `14pt` body, `18pt` title, `thead { display: table-header-group }` so the *"Registro pessoal de treino — não é diagnóstico médico"* disclaimer repeats on every page, and `break-inside: avoid` on table rows.
+- **CJK font fallback:** `"Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "WenQuanYi Micro Hei", sans-serif` prevents "tofu" boxes when printing in Mandarin (`zh-CN`).
+
+### Manual Test Checklist (11 Acceptance Criteria × 4 Languages)
+
+Run across `PT`, `EN`, `ES`, and `中文` (including real A4 print preview and "Save as PDF"):
+
+- [ ] **"Gerar resumo para consulta"** button is visible and opens the clean print sheet from history.
+- [ ] **1 click → clean sheet** with zero app menus/buttons in print preview / PDF.
+- [ ] **Disclaimer header** (*"Registro pessoal de treino — não é diagnóstico médico"*) appears at top and repeats at the top of every printed page.
+- [ ] **7 mandatory columns** (`Data`, `Pico`, `Batimento após 1 min`, `Queda`, `Temperatura`, `Posição`, `Sintomas`) with body `>= 14pt` and title `>= 18pt`.
+- [ ] **Missing values** always render as `—` (never blank or `null`).
+- [ ] **Active UI language** (`pt-BR`, `en`, `es`, `zh`) formats dates and numbers by locale.
+- [ ] **Mandarin printing** renders cleanly without "tofu" squares using CJK font fallbacks.
+- [ ] **Offline** operation in both HR60 and HR60Play.
+- [ ] **Empty history** renders the header + localized empty message (never a blank PDF).
+- [ ] **Multi-page pagination** repeats the header and avoids splitting table rows.
+- [ ] **Zero paid dependencies / zero server calls.**
+
 ## Prazo do desafio
 
 Submissões até **27 de dezembro de 2026, 23h59 PST** (28 de dezembro, 04h59 BRT). Vencedores anunciados a 14 de janeiro de 2027.

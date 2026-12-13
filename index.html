@@ -474,7 +474,10 @@
           <h3 data-i18n="perf.evoTitle">Evolução da recuperação (HR60)</h3>
           <p class="hint" data-i18n="perf.evoSub">Queda da frequência cardíaca em 60 segundos ao longo dos seus testes locais.</p>
         </div>
-        <button id="btn-clear-history" type="button" class="secondary btn-back-flow" data-i18n="perf.clearHistory">Limpar histórico</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="btn-print-summary" type="button" class="primary btn-back-flow" data-i18n="summary.btnOpen" aria-label="Gerar resumo para consulta">Gerar resumo para consulta</button>
+          <button id="btn-clear-history" type="button" class="secondary btn-back-flow" data-i18n="perf.clearHistory">Limpar histórico</button>
+        </div>
       </div>
       <canvas id="history-chart" width="880" height="190"></canvas>
       <div class="evolution-stats">
@@ -731,6 +734,32 @@
 <footer>
   <p data-i18n="footer">HR60 — desafio DEV Presage SmartSpectra SDK, Round Two. Apenas informação/educação.</p>
 </footer>
+
+<div id="print-summary-modal" class="ps-modal hidden" role="dialog" aria-modal="true" aria-labelledby="ps-modal-title">
+  <div class="ps-toolbar">
+    <div class="ps-toolbar-fields">
+      <label>
+        <span data-i18n="summary.periodLabel">Período</span>
+        <select id="ps-period">
+          <option value="last10" data-i18n="summary.period.last10">Últimos 10 testes</option>
+          <option value="last30days" data-i18n="summary.period.last30days">Últimos 30 dias</option>
+          <option value="all" data-i18n="summary.period.all">Todos</option>
+        </select>
+      </label>
+      <label>
+        <span data-i18n="summary.patientLabel">Paciente</span>
+        <input id="ps-patient-name" type="text" maxlength="80" data-i18n-placeholder="summary.patientPlaceholder" placeholder="Nome do paciente (opcional)">
+      </label>
+    </div>
+    <div class="ps-toolbar-actions">
+      <button id="btn-ps-print" type="button" class="primary" data-i18n="summary.btnPrint">Imprimir / Salvar PDF</button>
+      <button id="btn-ps-close" type="button" class="secondary" data-i18n="summary.btnClose">Fechar</button>
+    </div>
+    <p id="ps-too-many-hint" class="ps-warn hidden" data-i18n="summary.tooManyHint"></p>
+    <p id="ps-print-blocked" class="ps-warn hidden" data-i18n="summary.printBlocked"></p>
+  </div>
+  <div id="ps-sheet" class="print-sheet"></div>
+</div>
 
 <script src="dist/renderer.bundle.js"></script>
 </body>

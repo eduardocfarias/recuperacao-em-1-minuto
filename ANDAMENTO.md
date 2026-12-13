@@ -215,3 +215,10 @@ Registro de atualizações entre agentes para manter o `main` sincronizado.
   - Bloco expansível **Contato de confiança (ajuda em alerta)** (`#hp-trusted-details`) na tela inicial `#hp-setup`.
   - Dentro do alerta `#hp-redflag-alert`, exibe o botão **"Avisar [nome]"** abrindo `wa.me` ou o botão discreto para ir ao cadastro.
 - **Testes:** `npm run smoke` e `firebase deploy --only hosting --project hr60play` executados após as alterações. Sem pendências.
+
+## 2026-12-13 — Indicador de período do dia e dica de comparação no histórico (HR60 desktop)
+- **Histórico local (`src/renderer.js`, `index.html`, `styles.css`, `src/i18n.js`):**
+  - Adicionado `getDayPeriod(at)` que calcula localmente (sem alterar `localStorage` nem `session.json`) o período do dia a partir de `it.at`: **Manhã** (`05:00–11:59`), **Tarde** (`12:00–17:59`) e **Noite** (`18:00–04:59`).
+  - Cada registro em `#history-log-list` exibe o selo `<span class="history-period-badge">` colorido por período junto à data/hora (sem inventar nada se `it.at` for inválido).
+  - Quando há 2+ registros em períodos diferentes, exibe `#history-period-tip` com a dica educativa para comparar testes no mesmo período do dia, traduzida nos 4 idiomas (`pt`, `en`, `es`, `zh`).
+- **Testes:** `npm run build:renderer` e `npm run smoke` executados e aprovados 100%.

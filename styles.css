@@ -832,3 +832,17 @@ footer p { margin: 0; }
   }
   .ps-repeat-head { display: table-header-group; }
 }
+
+.history-period-badge {
+  display: inline-block; padding: 1px 7px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700; vertical-align: middle;
+}
+.history-period-badge.period-morning { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+.history-period-badge.period-afternoon { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+.history-period-badge.period-night { background: #e0e7ff; color: #3730a3; border: 1px solid #a5b4fc; }
+.history-period-tip {
+  margin: 0 0 8px; padding: 8px 10px; border-radius: 8px;
+  font-size: 12.5px; font-weight: 600; color: #0369a1;
+  background: #f0f9ff; border: 1px solid #bae6fd;
+}
+.history-period-tip.hidden { display: none !important; }

@@ -637,11 +637,31 @@ function buildCheckinPayload() {
   return { rpe: checkinRpe, feeling, symptoms, weather };
 }
 
+function getDayPeriod(at) {
+  const num = Number(at);
+  if (!Number.isFinite(num) || num <= 0) return null;
+  const dt = new Date(num);
+  if (!Number.isFinite(dt.getTime())) return null;
+  const h = dt.getHours();
+  if (h >= 5 && h <= 11) return 'morning';
+  if (h >= 12 && h <= 17) return 'afternoon';
+  return 'night';
+}
+
 function renderHistoryLogList(hist) {
   const listEl = $('history-log-list');
+  const tipEl = $('history-period-tip');
   if (!listEl || typeof document.createElement !== 'function') return;
   while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
-  const recent = (Array.isArray(hist) ? hist : []).slice(-10).reverse();
+  const allItems = Array.isArray(hist) ? hist : [];
+  const periodsSeen = new Set();
+  for (const item of allItems) {
+    const p = item && item.at ? getDayPeriod(item.at) : null;
+    if (p) periodsSeen.add(p);
+  }
+  if (tipEl) tipEl.classList.toggle('hidden', periodsSeen.size < 2);
+
+  const recent = allItems.slice(-10).reverse();
   if (!recent.length) {
     const emptyLi = document.createElement('li');
     emptyLi.textContent = t('perf.historyEmpty');
@@ -655,8 +675,19 @@ function renderHistoryLogList(hist) {
     }
     const parts = [];
     const dt = it.at ? new Date(it.at) : null;
+    const period = getDayPeriod(it.at);
     if (dt && Number.isFinite(dt.getTime())) {
-      parts.push(dt.toLocaleDateString() + ' ' + dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      const dtSpan = document.createElement('span');
+      dtSpan.textContent = dt.toLocaleDateString() + ' ' + dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      li.appendChild(dtSpan);
+      if (period) {
+        const badge = document.createElement('span');
+        badge.className = 'history-period-badge period-' + period;
+        badge.textContent = t('perf.period.' + period);
+        li.appendChild(document.createTextNode(' '));
+        li.appendChild(badge);
+      }
+      li.appendChild(document.createTextNode(' · '));
     }
     if (it.activity) parts.push(t('activity.' + it.activity));
     parts.push('FC: −' + Math.abs(it.drop || 0) + ' bpm (' + it.peak + '→' + it.end + ')');
@@ -676,7 +707,7 @@ function renderHistoryLogList(hist) {
       parts.push(it.symptoms.map((s) => t('symptom.' + s)).join(', '));
     }
     if (it.feeling) parts.push('“' + it.feeling + '”');
-    li.textContent = parts.join(' · ');
+    li.appendChild(document.createTextNode(parts.join(' · ')));
     listEl.appendChild(li);
   }
 }

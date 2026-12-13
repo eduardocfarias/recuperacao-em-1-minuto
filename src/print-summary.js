@@ -178,11 +178,52 @@
     `;
   }
 
+  function buildShareText(opts) {
+    const o = opts || {};
+    const t = typeof o.t === 'function' ? o.t : (k) => k;
+    const bcp47 = toBcp47(o.locale);
+    const period = o.period || 'last10';
+    const filtered = filterEntries(o.entries, period, o.nowMs);
+    const generatedStr = formatDateTime(Number.isFinite(o.nowMs) ? o.nowMs : Date.now(), bcp47);
+    const patient = o.patientName && String(o.patientName).trim()
+      ? String(o.patientName).trim()
+      : '—';
+
+    const lines = [
+      '*' + t('summary.title') + '*',
+      t('summary.subtitle'),
+      t('summary.patientLabel') + ': ' + patient,
+      t('summary.generatedAt') + ': ' + generatedStr,
+      '',
+    ];
+
+    if (filtered.length === 0) {
+      lines.push(t('summary.empty'));
+    } else {
+      filtered.forEach((entry, idx) => {
+        const r = buildRowData(entry, bcp47, t);
+        lines.push(
+          (idx + 1) + '. ' + r.date +
+          ' | ' + t('summary.col.peak') + ': ' + r.peak +
+          ' | ' + t('summary.col.recovery1min') + ': ' + r.recovery1min +
+          ' | ' + t('summary.col.drop') + ': ' + r.drop +
+          (r.temperature !== '—' ? ' | ' + t('summary.col.temperature') + ': ' + r.temperature : '') +
+          (r.position !== '—' ? ' | ' + t('summary.col.position') + ': ' + r.position : '') +
+          (r.symptoms !== '—' ? ' | ' + t('summary.col.symptoms') + ': ' + r.symptoms : '')
+        );
+      });
+    }
+
+    lines.push('', t('summary.footer'));
+    return lines.join('\n');
+  }
+
   return {
     toBcp47,
     filterEntries,
     formatDateTime,
     buildRowData,
     buildPrintSheetHtml,
+    buildShareText,
   };
 });

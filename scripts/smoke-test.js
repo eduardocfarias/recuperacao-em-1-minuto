@@ -255,10 +255,10 @@ check('HR60Play mantém seletor PT/EN/ES/中文',
 for (const id of ['hp-cloud-card', 'hp-cloud-consent', 'hp-preview-box', 'hp-voice-banner', 'hp-voice-caption', 'hp-voice-unavailable']) {
   check('HR60Play HTML tem #' + id, hpHtml.includes('id="' + id + '"'));
 }
-for (const id of ['voice-banner', 'voice-caption', 'voice-unavailable', 'btn-voice-repeat', 'btn-print-summary', 'print-summary-modal', 'ps-sheet']) {
+for (const id of ['voice-banner', 'voice-caption', 'voice-unavailable', 'btn-voice-repeat', 'btn-print-summary', 'print-summary-modal', 'ps-sheet', 'btn-ps-share', 'btn-ps-wa', 'btn-ps-copy']) {
   check('HR60 HTML tem #' + id, html.includes('id="' + id + '"'));
 }
-for (const id of ['hp-btn-print-summary', 'hp-print-summary-modal', 'hp-ps-sheet']) {
+for (const id of ['hp-btn-print-summary', 'hp-print-summary-modal', 'hp-ps-sheet', 'hp-btn-ps-share', 'hp-btn-ps-wa', 'hp-btn-ps-copy']) {
   check('HR60Play HTML tem #' + id, hpHtml.includes('id="' + id + '"'));
 }
 
@@ -284,6 +284,9 @@ check('printSummary: formata valores e substitui ausentes por —',
 const emptySheetHtml = printSummary.buildPrintSheetHtml({ entries: [], locale: 'zh', t: (k) => k });
 check('printSummary: histórico vazio gera folha com cabeçalho e summary.empty',
   emptySheetHtml.includes('summary.title') && emptySheetHtml.includes('summary.empty'));
+const shareText = printSummary.buildShareText({ entries: sampleEntries, locale: 'pt', t: (k) => k });
+check('printSummary: buildShareText inclui título, dados e rodapé',
+  shareText.includes('summary.title') && shareText.includes('155 bpm') && shareText.includes('summary.footer'));
 const rootCss = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 check('printSummary: CSS tem @media print A4, >= 14pt e fonte CJK',
   rootCss.includes('@media print') &&

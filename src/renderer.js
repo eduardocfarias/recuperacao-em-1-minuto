@@ -1857,6 +1857,50 @@ window.addEventListener('DOMContentLoaded', () => {
       renderPrintSheet();
     });
   }
+  const getShareText = () => {
+    const periodEl = $('ps-period');
+    const nameEl = $('ps-patient-name');
+    return printSummary.buildShareText({
+      entries: loadHistory(),
+      period: periodEl ? periodEl.value : 'last10',
+      patientName: nameEl ? nameEl.value : '',
+      locale: getLang(),
+      t,
+    });
+  };
+  const showPsFeedback = (msg) => {
+    const fb = $('ps-feedback');
+    if (!fb) return;
+    fb.textContent = msg;
+    fb.classList.remove('hidden');
+  };
+  on('btn-ps-share', 'click', async () => {
+    const text = getShareText();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: t('summary.subtitle'), text });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      showPsFeedback(t('summary.copied'));
+    } catch (_) {}
+  });
+  on('btn-ps-wa', 'click', () => {
+    window.open('https://wa.me/?text=' + encodeURIComponent(getShareText()), '_blank', 'noopener');
+  });
+  on('btn-ps-email', 'click', () => {
+    window.location.href = 'mailto:?subject=' + encodeURIComponent(t('summary.subtitle')) + '&body=' + encodeURIComponent(getShareText());
+  });
+  on('btn-ps-copy', 'click', async () => {
+    try {
+      await navigator.clipboard.writeText(getShareText());
+      showPsFeedback(t('summary.copied'));
+    } catch (_) {}
+  });
   on('btn-ps-print', 'click', () => {
     const blockedEl = $('ps-print-blocked');
     if (blockedEl) blockedEl.classList.add('hidden');

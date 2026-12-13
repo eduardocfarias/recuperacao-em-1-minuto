@@ -64,6 +64,11 @@
       'rest.voice.repeat': 'Repetir instrução',
       'summary.btnOpen': 'Gerar resumo para consulta',
       'summary.btnPrint': 'Imprimir / Salvar PDF',
+      'summary.btnShare': 'Compartilhar (WhatsApp, E-mail…)',
+      'summary.btnCopy': 'Copiar resumo',
+      'summary.btnWhatsapp': 'WhatsApp',
+      'summary.btnEmail': 'E-mail',
+      'summary.copied': 'Resumo copiado! Agora é só colar no mensageiro.',
       'summary.btnClose': 'Fechar',
       'summary.title': 'Registro pessoal de treino — não é diagnóstico médico',
       'summary.subtitle': 'Resumo para levar à consulta médica',
@@ -228,6 +233,11 @@
       'rest.voice.repeat': 'Repeat prompt',
       'summary.btnOpen': 'Generate summary for doctor',
       'summary.btnPrint': 'Print / Save PDF',
+      'summary.btnShare': 'Share (WhatsApp, Email…)',
+      'summary.btnCopy': 'Copy summary',
+      'summary.btnWhatsapp': 'WhatsApp',
+      'summary.btnEmail': 'Email',
+      'summary.copied': 'Summary copied! Paste it into any messenger.',
       'summary.btnClose': 'Close',
       'summary.title': 'Personal training record — not a medical diagnosis',
       'summary.subtitle': 'Summary to bring to your medical appointment',
@@ -392,6 +402,11 @@
       'rest.voice.repeat': 'Repetir instrucción',
       'summary.btnOpen': 'Generar resumen para consulta',
       'summary.btnPrint': 'Imprimir / Guardar PDF',
+      'summary.btnShare': 'Compartir (WhatsApp, Correo…)',
+      'summary.btnCopy': 'Copiar resumen',
+      'summary.btnWhatsapp': 'WhatsApp',
+      'summary.btnEmail': 'Correo',
+      'summary.copied': '¡Resumen copiado! Pégalo en tu mensajero.',
       'summary.btnClose': 'Cerrar',
       'summary.title': 'Registro personal de entrenamiento — no es un diagnóstico médico',
       'summary.subtitle': 'Resumen para llevar a la consulta médica',
@@ -556,6 +571,11 @@
       'rest.voice.repeat': '重播提示',
       'summary.btnOpen': '生成就诊摘要',
       'summary.btnPrint': '打印 / 保存 PDF',
+      'summary.btnShare': '分享（微信、WhatsApp、邮件…）',
+      'summary.btnCopy': '复制摘要',
+      'summary.btnWhatsapp': 'WhatsApp',
+      'summary.btnEmail': '邮件',
+      'summary.copied': '摘要已复制！可直接粘贴发送。',
       'summary.btnClose': '关闭',
       'summary.title': '个人训练记录 — 非医学诊断',
       'summary.subtitle': '就诊时供医生参考的摘要',
@@ -1961,6 +1981,58 @@
         $('hp-ps-patient-name').addEventListener('input', (ev) => {
           try { window.localStorage.setItem(LS_HP_PATIENT, ev.target.value || ''); } catch (_) {}
           renderHpSheet();
+        });
+      }
+      const getHpShareText = () => {
+        const period = $('hp-ps-period') ? $('hp-ps-period').value : 'last10';
+        const patientName = $('hp-ps-patient-name') ? $('hp-ps-patient-name').value : '';
+        return window.HR60PrintSummary.buildShareText({
+          entries: buildEntriesFromCloud(),
+          period,
+          patientName,
+          locale: lang,
+          t,
+        });
+      };
+      const showHpShareFeedback = (msg) => {
+        const fb = $('hp-ps-feedback');
+        if (!fb) return;
+        fb.textContent = msg;
+        fb.classList.remove('hidden');
+      };
+      if ($('hp-btn-ps-share')) {
+        $('hp-btn-ps-share').addEventListener('click', async () => {
+          const text = getHpShareText();
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: t('summary.subtitle'), text });
+              return;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
+          try {
+            await navigator.clipboard.writeText(text);
+            showHpShareFeedback(t('summary.copied'));
+          } catch (_) {}
+        });
+      }
+      if ($('hp-btn-ps-wa')) {
+        $('hp-btn-ps-wa').addEventListener('click', () => {
+          window.open('https://wa.me/?text=' + encodeURIComponent(getHpShareText()), '_blank', 'noopener');
+        });
+      }
+      if ($('hp-btn-ps-email')) {
+        $('hp-btn-ps-email').addEventListener('click', () => {
+          window.location.href = 'mailto:?subject=' + encodeURIComponent(t('summary.subtitle')) + '&body=' + encodeURIComponent(getHpShareText());
+        });
+      }
+      if ($('hp-btn-ps-copy')) {
+        $('hp-btn-ps-copy').addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(getHpShareText());
+            showHpShareFeedback(t('summary.copied'));
+          } catch (_) {}
         });
       }
       if ($('hp-btn-ps-print')) {

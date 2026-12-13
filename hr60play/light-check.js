@@ -107,27 +107,51 @@
       if (videoEl) videoEl.srcObject = null;
     }
 
+    async function openFrontCamera() {
+      const attempts = [
+        { video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 1280 }, frameRate: { ideal: 30 } }, audio: false },
+        { video: { facingMode: 'user' }, audio: false },
+        { video: true, audio: false },
+      ];
+      let lastErr = null;
+      for (const constraints of attempts) {
+        try {
+          return await navigator.mediaDevices.getUserMedia(constraints);
+        } catch (err) {
+          lastErr = err;
+          if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+            throw err;
+          }
+        }
+      }
+      throw lastErr || new Error('Camera unavailable');
+    }
+
     (async () => {
       if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
-        if (typeof o.onError === 'function') o.onError('cam');
+        if (typeof o.onError === 'function') o.onError('getUserMedia unavailable');
         return;
       }
       try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 1280 }, frameRate: { ideal: 30 } },
-          audio: false,
-        });
+        stream = await openFrontCamera();
         if (stopped) { cleanup(); return; }
-        if (videoEl) videoEl.srcObject = stream;
+        if (videoEl) {
+          videoEl.srcObject = stream;
+          try { await videoEl.play(); } catch (_) {}
+        }
 
         if (videoEl && overlayEl && root.HR60PlayFaceGuide && typeof root.HR60PlayFaceGuide.startFaceGuide === 'function') {
-          faceSeenFrames = 0;
-          stopGuide = root.HR60PlayFaceGuide.startFaceGuide(videoEl, overlayEl, (state) => {
-            if (state === 'ok' || state === 'move' || state === 'center') {
-              faceSeenFrames = (faceSeenFrames || 0) + 1;
-            }
-            if (typeof o.onFaceState === 'function') o.onFaceState(state);
-          });
+          try {
+            faceSeenFrames = 0;
+            stopGuide = root.HR60PlayFaceGuide.startFaceGuide(videoEl, overlayEl, (state) => {
+              if (state === 'ok' || state === 'move' || state === 'center') {
+                faceSeenFrames = (faceSeenFrames || 0) + 1;
+              }
+              if (typeof o.onFaceState === 'function') o.onFaceState(state);
+            });
+          } catch (_) {
+            faceSeenFrames = null;
+          }
         }
 
         let remaining = durationSec;
@@ -152,9 +176,10 @@
             if (typeof o.onComplete === 'function') o.onComplete(evalRes);
           }
         }, 1000);
-      } catch (_) {
+      } catch (err) {
         cleanup();
-        if (typeof o.onError === 'function') o.onError('cam');
+        const detail = err && err.name ? (err.name + (err.message ? ': ' + err.message : '')) : 'cam';
+        if (typeof o.onError === 'function') o.onError(detail);
       }
     })();
 

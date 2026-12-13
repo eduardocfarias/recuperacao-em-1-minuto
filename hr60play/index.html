@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#020b16">
   <title>HR60Play</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 <header class="hp-top-header">
@@ -405,7 +405,7 @@
       <span id="hp-light-timer" class="hp-rec-timer">00:05</span>
     </div>
     <p class="hero-sub" style="margin:0" data-i18n="light.subtitle">Olhe para a câmera por 5 segundos antes de suar — nada é gravado ou salvo.</p>
-    <div class="hp-video-wrap">
+    <div class="hp-video-wrap hp-light-video-wrap">
       <video id="hp-light-video" autoplay muted playsinline></video>
       <canvas id="hp-light-overlay" class="hp-face-overlay"></canvas>
       <span id="hp-light-face-pill" class="hp-face-guide-pill" data-i18n="recovery.faceHint">Alinhe o rosto no oval</span>
@@ -420,8 +420,8 @@
 
 <script type="module" src="cloud-sync.js"></script>
 <script src="speech-guide.js?v=1"></script>
-<script src="light-check.js?v=1"></script>
+<script src="light-check.js?v=2"></script>
 <script src="print-summary.js?v=3"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

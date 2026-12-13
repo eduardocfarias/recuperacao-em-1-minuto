@@ -2243,6 +2243,7 @@
       const facePill = $('hp-light-face-pill');
       const retryBtn = $('hp-btn-light-retry');
       if (!modal || !window.HR60PlayLightCheck) return;
+      stopCamera();
       if (stopLightCheck) { try { stopLightCheck(); } catch (_) {} stopLightCheck = null; }
       if (retryBtn) retryBtn.classList.add('hidden');
       if (statusEl) {
@@ -2283,10 +2284,10 @@
           }
           if (retryBtn) retryBtn.classList.remove('hidden');
         },
-        onError: () => {
+        onError: (detail) => {
           stopLightCheck = null;
           if (statusEl) {
-            statusEl.textContent = t('recovery.camError');
+            statusEl.textContent = t('recovery.camError') + (detail ? ' (' + detail + ')' : '');
             statusEl.classList.remove('ok');
             statusEl.classList.add('warn');
           }

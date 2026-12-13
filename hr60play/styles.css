@@ -389,6 +389,7 @@ h1, h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; 
 }
 .hp-light-result.ok { background: #dcfce7; border-color: #86efac; color: #166534; }
 .hp-light-result.warn { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+.hp-light-video-wrap { max-width: 230px; margin: 4px auto; }
 
 /* ---- Folha Pronta para o Cardiologista (PrintSummary) ---- */
 .ps-modal {

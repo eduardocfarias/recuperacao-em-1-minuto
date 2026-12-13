@@ -107,6 +107,15 @@ The project keeps evolving — newest first.
 
 HR60 always said: this is information to take to your cardiologist, never a diagnosis. But in the waiting room, nobody knows how to show a test history on a phone screen, and saving a file, finding it and attaching it to a message is a long road for an elderly, breathless or anxious patient. So the history screen now has a big button, "Send summary to the doctor". One tap opens the phone's own share menu — the same one you already use for photos — and you choose WhatsApp, Telegram or email. No file to hunt, nothing to attach by hand. The sheet itself is clean and large-print: "Personal training record — not a medical diagnosis" at the top, your last tests in a simple table (peak, heart rate after 1 minute, drop, temperature, symptoms), and the same warning repeated at the bottom. Prefer paper? "Print / Save as PDF" is still there, and "Preview before sending" shows the sheet first. It works in the app's 4 languages, offline, with no server and no cost: the summary is generated on your own device and only leaves it when you choose where to send it.
 
+![HR60 share dialog: choose WhatsApp, email, copy image, download PNG or print](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/fxxerbmiwd8jjlhz2m0j.png)
+
+*The share screen: period, patient name, and big clear options — WhatsApp, email, copy image, download, print.*
+
+
+![HR60 summary sheet for the doctor: peak 89 bpm, 71 bpm after 1 minute, drop 18, 23.7 degrees, no symptoms](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/z66tus1drk9lfk1rjaul.png)
+
+*The sheet itself, from a real test: "Personal training record — not a medical diagnosis", large print, ready to send or print.*
+
 ### Dec 13, 2026 — A voice guides the 60 seconds of rest
 
 After 2 minutes of strong effort, a sedentary person or a cardiac patient is breathless, sometimes with blurry vision. Reading small text on the screen makes you move your head, and head movement hurts the camera reading. So HR60Play now speaks to you during the recovery minute, using the free voice already built into your phone or computer — it even works offline, at zero cost: "Stay still and look at the camera", "30 seconds left", "10 seconds left", "Done, you can rest now". The voice speaks in the app's 4 languages (PT, EN, ES, 中文), so your eyes and head can stay exactly where the camera needs them: still, facing forward, recovering.

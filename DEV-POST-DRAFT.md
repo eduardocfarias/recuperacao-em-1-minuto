@@ -105,7 +105,7 @@ The project keeps evolving — newest first.
 
 ### Dec 13, 2026 — One tap alerts someone who loves you
 
-The chest-pain test raised a question: when the warning appears, the person is scared and alone. So Eduardo asked for a help button inside the medical warning itself. Now you register a trusted contact once — name and WhatsApp number of a close relative, on the phone and on the desktop — and if an alert symptom is marked, the warning shows a big button: "Alert [name]". One tap opens WhatsApp with the message ready, saying which symptom was marked and asking for a call. Nothing is ever sent automatically; the person confirms. No diagnosis, no heart-rate numbers in the message, just a human asking another human for help. The app does not treat anyone. It connects people.
+Failure-mode testing exposed a safety gap: when the medical warning appears, the user may be frightened, symptomatic and alone, and a warning alone does not summon help. The requirement was therefore extended — the warning itself must offer an escalation path. A trusted contact (name and WhatsApp number of a close relative) can now be registered once, on the phone and on the desktop. If an alert symptom is marked, the warning presents a prominent "Alert [name]" action: one tap opens WhatsApp with a prefilled message stating the marked symptom and requesting a call. Transmission is never automatic; the user reviews and confirms. The message carries no diagnosis and no heart-rate values, by design. The system does not treat anyone; it reduces the distance between a symptomatic user and a person who can help.
 
 
 ![Alert symptoms checked and the medical warning with the Alert Gisele Cunha button](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/wpfid65rywo31jn323ro.jpg)
@@ -119,7 +119,7 @@ The chest-pain test raised a question: when the warning appears, the person is s
 
 ### Dec 13, 2026 — Two failure tests: bad reading and chest pain
 
-Today Eduardo sent two deliberate failure tests from the phone, and the system answered both honestly. First, an unstable video reading was rejected with the reason on screen — movement, glare or low signal-to-noise — and no estimated number was shown. A wrong number would be worse than no number. Second, he marked chest pain in the "how did you feel" check-in (a fictional test, he is fine), and before any result the app showed a medical warning: seek medical evaluation and do not repeat the test without medical clearance. Safety speaks before performance, in the app and in the companion agent.
+Two deliberate failure-mode tests were executed from the phone to validate the system's refusal behaviour. In the first, an unstable video reading was rejected with the cause stated on screen — movement, glare or low signal-to-noise ratio — and no estimated value was displayed: an incorrect number is a greater hazard than no number. In the second, chest pain was marked in the post-effort check-in (simulated data; no real symptom), and the medical warning was presented before any result: seek medical evaluation and do not repeat the test without medical clearance. The design principle is consistent across the app and the companion agent: safety signalling takes precedence over performance reporting.
 
 
 ![HR60Play rejecting an unstable reading and showing a medical warning for the chest-pain check-in](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/225604dmqsgudgn05pxu.png)

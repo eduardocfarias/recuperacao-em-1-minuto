@@ -165,6 +165,28 @@ Verifica a curva simulada, a sintaxe dos ficheiros, os scripts e a geração do 
 5. **Resumo para o cardiologista** (Medicina 3.0).
 6. **Versão na web** — o app a correr no navegador, sem instalar nada, hospedado gratuitamente (GitHub Pages, Netlify ou Vercel), adaptado ao SDK de navegador da Presage, com a chave da API protegida por um servidor, nunca exposta no navegador. Isto é depois do desafio — a versão de computador continua a ser a principal para a submissão.
 
+## Guided Voice Narration (60s Recovery — Offline & Multi-language)
+
+During the 60-second recovery phase (in both **HR60** desktop and **HR60Play** mobile web), `speechGuide` (`src/speech-guide.js` / `hr60play/speech-guide.js`) uses the device's native `window.speechSynthesis` (100% offline, zero network/paid TTS calls) to speak prompts at **0 s** (`holdStill`), **30 s**, **10 s**, and **60 s** (`done`) while showing the same text in a high-contrast banner on screen (`#voice-banner` / `#hp-voice-banner`) with an optional repeat button.
+
+- **Supported BCP-47 locales & rates:** `pt` → `pt-BR` (`0.9`), `en` → `en-US` (`0.9`), `es` → `es-ES` (`0.9`), `zh` → `zh-CN` (`0.8`), with prefix fallback for regional variants (`pt-PT`, `en-GB`, `es-MX`, `zh-TW`).
+- **Voice fallback cascade:** exact `lang` match → prefix match → system default voice → visual-only banner with localized `rest.voice.unavailable` notice.
+- **Language-change rule during rest:** the active UI language is locked at the start of the 60 s rest until completion/abort so a breathless user is not confused mid-recovery; aborting or leaving the recovery screen calls `speechSynthesis.cancel()` immediately.
+
+### Manual Test Checklist (9 Acceptance Criteria × 4 Languages)
+
+Run in **HR60** (`npm start`) and **HR60Play** (`https://hr60play.web.app`), switching the header language selector for each pass (`PT`, `EN`, `ES`, `中文`):
+
+- [ ] **pt-BR:** All 4 prompts speak in Portuguese at 0 s, 30 s, 10 s, and 0 s (±500 ms) matching the large on-screen caption.
+- [ ] **en:** All 4 prompts speak in English at the 4 milestones.
+- [ ] **es:** All 4 prompts speak in Spanish at the 4 milestones.
+- [ ] **zh:** All 4 prompts speak in Mandarin (`zh-CN`, rate `0.8`) at the 4 milestones.
+- [ ] **Clean abort:** Stopping/skipping recovery or leaving the screen halts speech immediately (`speechSynthesis.cancel()`) in any language.
+- [ ] **Offline:** Works with Wi-Fi/mobile data turned off (native OS/browser voices only).
+- [ ] **Missing voice fallback:** If a language voice (e.g. `zh-CN`) is not installed, the localized `rest.voice.unavailable` notice appears and the large visual captions continue normally.
+- [ ] **Zero paid/network TTS:** Network tab shows zero external TTS/API calls during the 60 s rest.
+- [ ] **Visual accessibility:** High-contrast caption updates synchronously with each spoken milestone in the active UI language.
+
 ## Prazo do desafio
 
 Submissões até **27 de dezembro de 2026, 23h59 PST** (28 de dezembro, 04h59 BRT). Vencedores anunciados a 14 de janeiro de 2027.

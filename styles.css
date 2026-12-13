@@ -736,3 +736,17 @@ footer p { margin: 0; }
 .cloud-status-pill.processing { background: #fef3c7; color: #92400e; }
 .cloud-status-pill.done { background: #dcfce7; color: #166534; }
 .cloud-status-pill.failed { background: #fef2f2; color: #b91c1c; }
+
+.voice-banner {
+  margin-top: 14px; background: #020b16; color: #ffffff;
+  border: 2px solid #22c55e; border-radius: 14px; padding: 14px 16px;
+}
+.voice-banner.hidden { display: none !important; }
+.voice-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.voice-caption {
+  margin: 0; font-size: 20px; line-height: 1.3; font-weight: 800; color: #ffffff; flex: 1;
+}
+.voice-unavail {
+  margin: 8px 0 0; font-size: 13px; font-weight: 700; color: #fde047;
+}
+.voice-unavail.hidden { display: none !important; }

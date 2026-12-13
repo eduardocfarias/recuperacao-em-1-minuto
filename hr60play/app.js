@@ -56,6 +56,12 @@
       'recovery.faceOk': 'Rosto alinhado — fique imóvel',
       'recovery.faceMove': 'Fique mais parado',
       'recovery.faceCenter': 'Centralize o rosto no oval',
+      'rest.voice.holdStill': 'Fique parado e olhe para a câmera.',
+      'rest.voice.30s': 'Faltam 30 segundos.',
+      'rest.voice.10s': 'Faltam 10 segundos.',
+      'rest.voice.done': 'Pronto, pode descansar!',
+      'rest.voice.unavailable': 'Narração indisponível — acompanhe pelos avisos na tela.',
+      'rest.voice.repeat': 'Repetir instrução',
       'checkin.title': 'Como você se sentiu e clima',
       'checkin.subtitle': 'Campos vazios ficam como "não informado" (null) no arquivo .json — nunca inventamos valores.',
       'checkin.rpeLabel': 'Esforço percebido (0–10)',
@@ -189,6 +195,12 @@
       'recovery.faceOk': 'Face aligned — hold still',
       'recovery.faceMove': 'Hold a bit stiller',
       'recovery.faceCenter': 'Center your face in the oval',
+      'rest.voice.holdStill': 'Stand still and look at the camera.',
+      'rest.voice.30s': '30 seconds left.',
+      'rest.voice.10s': '10 seconds left.',
+      'rest.voice.done': 'Done, you can relax!',
+      'rest.voice.unavailable': 'Voice unavailable — follow the on-screen prompts.',
+      'rest.voice.repeat': 'Repeat prompt',
       'checkin.title': 'How you felt & weather',
       'checkin.subtitle': 'Blank fields stay "not reported" (null) in the .json file — we never invent values.',
       'checkin.rpeLabel': 'Perceived exertion (0–10)',
@@ -322,6 +334,12 @@
       'recovery.faceOk': 'Rostro alineado — quédate quieto',
       'recovery.faceMove': 'Quédate más quieto',
       'recovery.faceCenter': 'Centra tu rostro en el óvalo',
+      'rest.voice.holdStill': 'Quédate quieto y mira a la cámara.',
+      'rest.voice.30s': 'Faltan 30 segundos.',
+      'rest.voice.10s': 'Faltan 10 segundos.',
+      'rest.voice.done': '¡Listo, puedes descansar!',
+      'rest.voice.unavailable': 'Narración no disponible — sigue los avisos en pantalla.',
+      'rest.voice.repeat': 'Repetir instrucción',
       'checkin.title': 'Cómo te sentiste y clima',
       'checkin.subtitle': 'Los campos vacíos quedan como "no informado" (null) en el .json — nunca inventamos valores.',
       'checkin.rpeLabel': 'Esfuerzo percibido (0–10)',
@@ -455,6 +473,12 @@
       'recovery.faceOk': '已对准 — 请保持静止',
       'recovery.faceMove': '请尽量保持不动',
       'recovery.faceCenter': '请将面部移至椭圆框中央',
+      'rest.voice.holdStill': '请保持不动，看着摄像头。',
+      'rest.voice.30s': '还剩30秒。',
+      'rest.voice.10s': '还剩10秒。',
+      'rest.voice.done': '完成了，可以休息了！',
+      'rest.voice.unavailable': '语音不可用 — 请查看屏幕提示。',
+      'rest.voice.repeat': '重播提示',
       'checkin.title': '主观感受与环境天气',
       'checkin.subtitle': '留空字段在 .json 中将保持为 null（未提供），我们从不编造数据。',
       'checkin.rpeLabel': '主观用力程度（0–10）',
@@ -647,6 +671,27 @@
   let recRemainingSec = REC_TARGET_SEC;
   let recordedBlob = null;
   let recordedFileName = null;
+  const restVoice = (typeof window !== 'undefined' && window.HR60SpeechGuide)
+    ? window.HR60SpeechGuide.createRestVoiceController({
+        getLocale: () => lang,
+        t,
+        onPrompt: (text) => {
+          const b = $('hp-voice-banner');
+          const c = $('hp-voice-caption');
+          if (c) c.textContent = text;
+          if (b) b.classList.remove('hidden');
+        },
+        onUnavailable: () => {
+          const b = $('hp-voice-banner');
+          const u = $('hp-voice-unavailable');
+          if (u) { u.textContent = t('rest.voice.unavailable'); u.classList.remove('hidden'); }
+          if (b) b.classList.remove('hidden');
+        },
+      })
+    : null;
+  if (typeof window !== 'undefined' && window.HR60SpeechGuide) {
+    window.HR60SpeechGuide.preloadVoices();
+  }
   function formatSessionId(date) {
     const d = date instanceof Date ? date : new Date(date);
     const pad = (n) => String(Math.max(0, Math.trunc(n))).padStart(2, '0');
@@ -667,7 +712,8 @@
   let retryTimerId = null;
   let retryAttempt = 0;
 
-  function showStep(step) {
+  function showStep(step, opts) {
+    if (step !== 'recovery' && restVoice && !(opts && opts.keepVoice)) restVoice.stop();
     currentStep = step;
     for (const s of STEPS) {
       const el = $('hp-' + s);
@@ -906,7 +952,8 @@
     } catch (_) { /* usuário negou ou não exigido */ }
   }
 
-  function stopCamera() {
+  function stopCamera(opts) {
+    if (restVoice && !(opts && opts.keepVoice)) restVoice.stop();
     if (stopFaceGuide) { try { stopFaceGuide(); } catch (_) {} stopFaceGuide = null; }
     if (recTimerId) { clearInterval(recTimerId); recTimerId = null; }
     if (mediaRecorder && mediaRecorder.state === 'recording') {
@@ -933,6 +980,8 @@
     if (badge) badge.classList.add('hidden');
     if (stopBtn) stopBtn.classList.add('hidden');
     if (recBtn) { recBtn.classList.remove('hidden'); recBtn.disabled = false; }
+    if ($('hp-voice-banner')) $('hp-voice-banner').classList.add('hidden');
+    if ($('hp-voice-unavailable')) $('hp-voice-unavailable').classList.add('hidden');
     if (bar) bar.style.width = '0%';
     recRemainingSec = REC_TARGET_SEC;
     if ($('hp-rec-timer')) $('hp-rec-timer').textContent = fmtClock(REC_TARGET_SEC);
@@ -1005,8 +1054,9 @@
         recordedBlob = new Blob(recChunks, { type: chosenType });
         recordedFileName = 'hr60play-' + sessionActivity + '-' + stamp + '.' + ext;
       }
-      stopCamera();
-      showStep('checkin');
+      const completed = recRemainingSec <= 0;
+      stopCamera({ keepVoice: completed });
+      showStep('checkin', { keepVoice: completed });
     };
 
     try {
@@ -1020,6 +1070,7 @@
 
     recRemainingSec = REC_TARGET_SEC;
     if ($('hp-rec-timer')) $('hp-rec-timer').textContent = fmtClock(recRemainingSec);
+    if (restVoice) restVoice.start();
     recTimerId = setInterval(() => {
       recRemainingSec -= 1;
       if ($('hp-rec-timer')) $('hp-rec-timer').textContent = fmtClock(Math.max(0, recRemainingSec));
@@ -1027,6 +1078,7 @@
         const pct = Math.min(100, ((REC_TARGET_SEC - recRemainingSec) / REC_TARGET_SEC) * 100);
         $('hp-rec-bar').style.width = pct + '%';
       }
+      if (restVoice) restVoice.tick(recRemainingSec);
       if (recRemainingSec <= 0) {
         clearInterval(recTimerId);
         recTimerId = null;
@@ -1220,6 +1272,11 @@
     });
 
     $('hp-btn-rec-start').addEventListener('click', startRecording60s);
+    if ($('hp-btn-voice-repeat')) {
+      $('hp-btn-voice-repeat').addEventListener('click', () => {
+        if (restVoice) restVoice.repeatLast();
+      });
+    }
     $('hp-btn-rec-stop').addEventListener('click', () => {
       if (recTimerId) { clearInterval(recTimerId); recTimerId = null; }
       if (mediaRecorder && mediaRecorder.state === 'recording') {

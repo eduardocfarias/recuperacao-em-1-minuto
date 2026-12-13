@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#020b16">
   <title>HR60Play</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <header class="hp-top-header">
@@ -168,6 +168,14 @@
         </div>
         <p class="hero-sub" data-i18n="recovery.instruction">Fique parado, olhando para a câmera frontal, com luz difusa no rosto (evite luz forte atrás de você). Gravamos 62 s para garantir 60 s completos no HR60.</p>
 
+        <div id="hp-voice-banner" class="hp-voice-banner hidden" role="status" aria-live="polite">
+          <div class="hp-voice-row">
+            <p id="hp-voice-caption" class="hp-voice-caption"></p>
+            <button id="hp-btn-voice-repeat" type="button" class="hp-btn-mini" data-i18n="rest.voice.repeat">Repetir instrução</button>
+          </div>
+          <p id="hp-voice-unavailable" class="hp-voice-unavail hidden" data-i18n="rest.voice.unavailable">Narração indisponível — acompanhe pelos avisos na tela.</p>
+        </div>
+
         <div class="hp-video-wrap">
           <video id="hp-cam-preview" autoplay muted playsinline></video>
           <canvas id="hp-face-overlay" class="hp-face-overlay"></canvas>
@@ -325,6 +333,7 @@
 </footer>
 
 <script type="module" src="cloud-sync.js"></script>
-<script src="app.js"></script>
+<script src="speech-guide.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

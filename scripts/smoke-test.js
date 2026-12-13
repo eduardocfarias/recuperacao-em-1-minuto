@@ -252,9 +252,36 @@ check('HR60Play mantém seletor PT/EN/ES/中文',
   /<option value="en">EN<\/option>/.test(hpHtml) &&
   /<option value="es">ES<\/option>/.test(hpHtml) &&
   /<option value="zh">中文<\/option>/.test(hpHtml));
-for (const id of ['hp-cloud-card', 'hp-cloud-consent', 'hp-preview-box']) {
+for (const id of ['hp-cloud-card', 'hp-cloud-consent', 'hp-preview-box', 'hp-voice-banner', 'hp-voice-caption', 'hp-voice-unavailable']) {
   check('HR60Play HTML tem #' + id, hpHtml.includes('id="' + id + '"'));
 }
+for (const id of ['voice-banner', 'voice-caption', 'voice-unavailable', 'btn-voice-repeat']) {
+  check('HR60 HTML tem #' + id, html.includes('id="' + id + '"'));
+}
+
+// 2d. speechGuide (narração por voz guiada offline nos 60 s de recuperação)
+const speechGuide = require('../src/speech-guide');
+check('speechGuide: normalizeLocale aceita variações (pt-PT, en-GB, es-MX, zh-TW)',
+  speechGuide.normalizeLocale('pt-PT').bcp47 === 'pt-BR' &&
+  speechGuide.normalizeLocale('en-GB').bcp47 === 'en-US' &&
+  speechGuide.normalizeLocale('es-MX').bcp47 === 'es-ES' &&
+  speechGuide.normalizeLocale('zh-TW').bcp47 === 'zh-CN');
+check('speechGuide: rate é 0.8 em zh e 0.9 em pt/en/es',
+  speechGuide.getRateForLocale('zh') === 0.8 &&
+  speechGuide.getRateForLocale('pt') === 0.9 &&
+  speechGuide.getRateForLocale('en') === 0.9 &&
+  speechGuide.getRateForLocale('es') === 0.9);
+check('speechGuide: cascata de voz (exata -> prefixo -> padrão -> visual)',
+  speechGuide.selectVoice([{ lang: 'en-US', name: 'A' }, { lang: 'pt-BR', name: 'B' }], 'pt-BR').voice.name === 'B' &&
+  speechGuide.selectVoice([{ lang: 'es-MX', name: 'C' }], 'es-ES').voice.name === 'C' &&
+  speechGuide.selectVoice([{ lang: 'en-US', name: 'D', default: true }], 'zh-CN').languageMatched === false &&
+  speechGuide.selectVoice([], 'pt-BR').voice === null);
+check('speechGuide: marcos 60/30/10/0 mapeados e silencioso entre marcos',
+  speechGuide.getMilestoneKey(60) === 'rest.voice.holdStill' &&
+  speechGuide.getMilestoneKey(30) === 'rest.voice.30s' &&
+  speechGuide.getMilestoneKey(10) === 'rest.voice.10s' &&
+  speechGuide.getMilestoneKey(0) === 'rest.voice.done' &&
+  speechGuide.getMilestoneKey(45) === null);
 
 // 3. package.json: scripts e dependências.
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));

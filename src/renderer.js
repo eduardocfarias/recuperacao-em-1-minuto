@@ -4,7 +4,8 @@
 // Modo SIMULAÇÃO: curva de pulso simulada (src/demo-pulse.js), sem chave nem câmara.
 const { makeDemoPulse } = require('./demo-pulse');
 const { PROFILES, dropPercent } = require('./profiles');
-const { t, applyLang, initLang, translateSdkHint } = require('./i18n');
+const { t, applyLang, initLang, translateSdkHint, getLang } = require('./i18n');
+const speechGuide = require('./speech-guide');
 const { extractFrameStats, fuseRecoveryPulse } = require('./recovery-rppg');
 const { isReliableBreathingPoint, summarizeBreathing, round1 } = require('./breathing');
 const { parseSessionJson, hasRedFlagSymptoms, VALID_SYMPTOMS } = require('./session-json');
@@ -18,6 +19,23 @@ const LS_FILE = 'recuperacao:contexto:ficheiro';
 const LS_HISTORY = 'recuperacao:historico';
 
 const $ = (id) => document.getElementById(id);
+const restVoice = speechGuide.createRestVoiceController({
+  getLocale: () => getLang(),
+  t,
+  onPrompt: (text) => {
+    const b = $('voice-banner');
+    const c = $('voice-caption');
+    if (c) c.textContent = text;
+    if (b) b.classList.remove('hidden');
+  },
+  onUnavailable: () => {
+    const b = $('voice-banner');
+    const u = $('voice-unavailable');
+    if (u) { u.textContent = t('rest.voice.unavailable'); u.classList.remove('hidden'); }
+    if (b) b.classList.remove('hidden');
+  },
+});
+speechGuide.preloadVoices();
 const els = {
   consent: $('screen-consent'),
   exercise: $('screen-exercise'),
@@ -87,14 +105,17 @@ const NAV_KEY_FOR_SCREEN = {
   'screen-cloud': 'cloud',
 };
 
-function show(screen) {
+function show(screen, opts) {
+  const sid = screen && screen.id ? screen.id : 'screen-consent';
+  if (sid !== 'screen-recovery' && !(opts && opts.keepVoice)) {
+    restVoice.stop();
+  }
   const all = [els.consent, els.exercise, els.recovery, els.result, els.upload, els.faq, els.roadmap, els.activities, els.about, els.cloud];
   for (const s of all) {
     if (s) s.classList.add('hidden');
   }
   if (screen) screen.classList.remove('hidden');
 
-  const sid = screen && screen.id ? screen.id : 'screen-consent';
   const shortName = sid.replace('screen-', '');
   if (FLOW_SCREENS.has(shortName)) lastFlowScreen = shortName;
 
@@ -343,13 +364,17 @@ async function startRecovery() {
   let remaining = 60;
   els.recTimer.textContent = '01:00';
   els.recBar.style.width = '0%';
+  if ($('voice-banner')) $('voice-banner').classList.add('hidden');
+  if ($('voice-unavailable')) $('voice-unavailable').classList.add('hidden');
+  restVoice.start();
   const recInterval = setInterval(() => {
     remaining -= 1;
     els.recTimer.textContent = fmtClock(Math.max(0, remaining));
     els.recBar.style.width = ((60 - remaining) / 60 * 100) + '%';
+    restVoice.tick(remaining);
     if (remaining <= 0) {
       clearInterval(recInterval);
-      finishRecovery();
+      finishRecovery({ keepVoice: true });
     }
   }, 1000);
 }
@@ -930,8 +955,9 @@ function renderCloudUi(status) {
   }
 }
 
-async function finishRecovery() {
+async function finishRecovery(opts) {
   await stopMeasurement();
+  if (!(opts && opts.keepVoice)) restVoice.stop();
   phase = 'result';
   let finalPeak = peakPulse;
   let last = samples.length >= 3
@@ -960,7 +986,7 @@ async function finishRecovery() {
   peakPulse = finalPeak;
   recoveryEndPulse = last;
   fillResult(finalPeak, last, { breathing });
-  show(els.result);
+  show(els.result, opts);
 }
 
 // ---- Upload de vídeo gravado -------------------------------------------------
@@ -1775,6 +1801,7 @@ window.addEventListener('DOMContentLoaded', () => {
   on('btn-consent-help-close', 'click', () => toggleConsentHelp(false));
 
   on('btn-stop-exercise', 'click', () => startRecovery());
+  on('btn-voice-repeat', 'click', () => restVoice.repeatLast());
   on('btn-restart', 'click', resetAll);
   on('btn-clear-history', 'click', () => {
     try { window.localStorage.removeItem(LS_HISTORY); } catch (e) { /* ignorar */ }

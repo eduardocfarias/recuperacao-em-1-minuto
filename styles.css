@@ -2,6 +2,7 @@
    Fundo suave, cartões brancos, vermelho (#dc2626) como acento,
    tipografia grande e hierarquia clara. */
 * { box-sizing: border-box; }
+.hidden { display: none !important; }
 body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   margin: 0;

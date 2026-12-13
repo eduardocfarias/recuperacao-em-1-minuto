@@ -103,6 +103,20 @@ The app is honest about the limits: melanin absorbs more light, so the pulse sig
 
 The project keeps evolving — newest first.
 
+### Dec 13, 2026 — One tap alerts someone who loves you
+
+The chest-pain test raised a question: when the warning appears, the person is scared and alone. So Eduardo asked for a help button inside the medical warning itself. Now you register a trusted contact once — name and WhatsApp number of a close relative, on the phone and on the desktop — and if an alert symptom is marked, the warning shows a big button: "Alert [name]". One tap opens WhatsApp with the message ready, saying which symptom was marked and asking for a call. Nothing is ever sent automatically; the person confirms. No diagnosis, no heart-rate numbers in the message, just a human asking another human for help. The app does not treat anyone. It connects people.
+
+
+![Alert symptoms checked and the medical warning with the Alert Gisele Cunha button](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/wpfid65rywo31jn323ro.jpg)
+
+*Every alert symptom marked in the test, and inside the warning: one tap to alert a trusted relative.*
+
+
+![Trusted contact registration form on HR60Play](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/ifzknf4qhk3m0v0dp0n9.jpg)
+
+*Registering the trusted contact: used only if an alert symptom is marked, nothing sent without confirmation.*
+
 ### Dec 13, 2026 — Two failure tests: bad reading and chest pain
 
 Today Eduardo sent two deliberate failure tests from the phone, and the system answered both honestly. First, an unstable video reading was rejected with the reason on screen — movement, glare or low signal-to-noise — and no estimated number was shown. A wrong number would be worse than no number. Second, he marked chest pain in the "how did you feel" check-in (a fictional test, he is fine), and before any result the app showed a medical warning: seek medical evaluation and do not repeat the test without medical clearance. Safety speaks before performance, in the app and in the companion agent.

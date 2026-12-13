@@ -1885,8 +1885,17 @@ window.addEventListener('DOMContentLoaded', () => {
       t,
     };
   };
-  const downloadCardPng = async () => {
-    const blob = await printSummary.summaryCardToBlob(getCardOpts());
+  const copyCardPng = async (blob) => {
+    if (navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem !== 'undefined') {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        return true;
+      } catch (_) {}
+    }
+    return false;
+  };
+  const downloadCardPng = async (existingBlob) => {
+    const blob = existingBlob || await printSummary.summaryCardToBlob(getCardOpts());
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -1895,9 +1904,9 @@ window.addEventListener('DOMContentLoaded', () => {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    showPsFeedback(t('summary.imageSaved'));
+    return blob;
   };
-  on('btn-ps-share-img', 'click', async () => {
+  const shareCardImage = async (channel) => {
     try {
       const blob = await printSummary.summaryCardToBlob(getCardOpts());
       const file = new File([blob], 'hr60-resumo-consulta.png', { type: 'image/png' });
@@ -1905,7 +1914,6 @@ window.addEventListener('DOMContentLoaded', () => {
         try {
           await navigator.share({
             title: t('summary.subtitle'),
-            text: t('summary.title'),
             files: [file],
           });
           return;
@@ -1913,36 +1921,30 @@ window.addEventListener('DOMContentLoaded', () => {
           if (err && err.name === 'AbortError') return;
         }
       }
-      await downloadCardPng();
-    } catch (_) {}
-  });
-  on('btn-ps-dl-img', 'click', downloadCardPng);
-  on('btn-ps-share', 'click', async () => {
-    const text = getShareText();
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: t('summary.subtitle'), text });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
+      await copyCardPng(blob);
+      await downloadCardPng(blob);
+      showPsFeedback(t('summary.imageReady'));
+      if (channel === 'wa') {
+        window.open('https://web.whatsapp.com/', '_blank', 'noopener');
+      } else if (channel === 'email') {
+        window.location.href = 'mailto:?subject=' + encodeURIComponent(t('summary.subtitle'));
       }
-    }
+    } catch (_) {}
+  };
+  on('btn-ps-share-img', 'click', () => shareCardImage('all'));
+  on('btn-ps-wa', 'click', () => shareCardImage('wa'));
+  on('btn-ps-email', 'click', () => shareCardImage('email'));
+  on('btn-ps-copy-img', 'click', async () => {
     try {
-      await navigator.clipboard.writeText(text);
-      showPsFeedback(t('summary.copied'));
+      const blob = await printSummary.summaryCardToBlob(getCardOpts());
+      const copied = await copyCardPng(blob);
+      if (!copied) await downloadCardPng(blob);
+      showPsFeedback(t('summary.imageReady'));
     } catch (_) {}
   });
-  on('btn-ps-wa', 'click', () => {
-    window.open('https://wa.me/?text=' + encodeURIComponent(getShareText()), '_blank', 'noopener');
-  });
-  on('btn-ps-email', 'click', () => {
-    window.location.href = 'mailto:?subject=' + encodeURIComponent(t('summary.subtitle')) + '&body=' + encodeURIComponent(getShareText());
-  });
-  on('btn-ps-copy', 'click', async () => {
-    try {
-      await navigator.clipboard.writeText(getShareText());
-      showPsFeedback(t('summary.copied'));
-    } catch (_) {}
+  on('btn-ps-dl-img', 'click', async () => {
+    await downloadCardPng();
+    showPsFeedback(t('summary.imageSaved'));
   });
   on('btn-ps-print', 'click', () => {
     const blockedEl = $('ps-print-blocked');

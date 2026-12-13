@@ -255,10 +255,10 @@ check('HR60Play mantém seletor PT/EN/ES/中文',
 for (const id of ['hp-cloud-card', 'hp-cloud-consent', 'hp-preview-box', 'hp-voice-banner', 'hp-voice-caption', 'hp-voice-unavailable']) {
   check('HR60Play HTML tem #' + id, hpHtml.includes('id="' + id + '"'));
 }
-for (const id of ['voice-banner', 'voice-caption', 'voice-unavailable', 'btn-voice-repeat', 'btn-print-summary', 'print-summary-modal', 'ps-sheet', 'btn-ps-share-img', 'btn-ps-dl-img', 'btn-ps-share', 'btn-ps-wa', 'btn-ps-copy']) {
+for (const id of ['voice-banner', 'voice-caption', 'voice-unavailable', 'btn-voice-repeat', 'btn-print-summary', 'print-summary-modal', 'ps-sheet', 'btn-ps-share-img', 'btn-ps-dl-img', 'btn-ps-wa', 'btn-ps-email', 'btn-ps-copy-img']) {
   check('HR60 HTML tem #' + id, html.includes('id="' + id + '"'));
 }
-for (const id of ['hp-btn-print-summary', 'hp-print-summary-modal', 'hp-ps-sheet', 'hp-btn-ps-share-img', 'hp-btn-ps-dl-img', 'hp-btn-ps-share', 'hp-btn-ps-wa', 'hp-btn-ps-copy']) {
+for (const id of ['hp-btn-print-summary', 'hp-print-summary-modal', 'hp-ps-sheet', 'hp-btn-ps-share-img', 'hp-btn-ps-dl-img', 'hp-btn-ps-wa', 'hp-btn-ps-email', 'hp-btn-ps-copy-img']) {
   check('HR60Play HTML tem #' + id, hpHtml.includes('id="' + id + '"'));
 }
 

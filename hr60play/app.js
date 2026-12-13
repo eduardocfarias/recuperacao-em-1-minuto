@@ -63,6 +63,11 @@
       'rest.voice.unavailable': 'Narração indisponível — acompanhe pelos avisos na tela.',
       'rest.voice.repeat': 'Repetir instrução',
       'summary.btnOpen': 'Gerar resumo para consulta',
+      'summary.modalTitle': 'Compartilhar Resultado',
+      'summary.shareBy': 'Compartilhar por:',
+      'summary.shareAll': 'Compartilhar Tudo',
+      'summary.btnCopyImage': 'Copiar imagem',
+      'summary.imageReady': 'Imagem PNG copiada e salva! Cole ou anexe hr60-resumo-consulta.png.',
       'summary.btnPrint': 'Imprimir / Salvar PDF',
       'summary.btnShare': 'Compartilhar (WhatsApp, E-mail…)',
       'summary.btnShareImage': 'Compartilhar imagem (WhatsApp / E-mail)',
@@ -238,6 +243,11 @@
       'rest.voice.unavailable': 'Voice unavailable — follow the on-screen prompts.',
       'rest.voice.repeat': 'Repeat prompt',
       'summary.btnOpen': 'Generate summary for doctor',
+      'summary.modalTitle': 'Share Result',
+      'summary.shareBy': 'Share via:',
+      'summary.shareAll': 'Share All',
+      'summary.btnCopyImage': 'Copy image',
+      'summary.imageReady': 'PNG image copied and saved! Paste or attach hr60-resumo-consulta.png.',
       'summary.btnPrint': 'Print / Save PDF',
       'summary.btnShare': 'Share (WhatsApp, Email…)',
       'summary.btnShareImage': 'Share image (WhatsApp / Email)',
@@ -413,6 +423,11 @@
       'rest.voice.unavailable': 'Narración no disponible — sigue los avisos en pantalla.',
       'rest.voice.repeat': 'Repetir instrucción',
       'summary.btnOpen': 'Generar resumen para consulta',
+      'summary.modalTitle': 'Compartir Resultado',
+      'summary.shareBy': 'Compartir por:',
+      'summary.shareAll': 'Compartir Todo',
+      'summary.btnCopyImage': 'Copiar imagen',
+      'summary.imageReady': '¡Imagen PNG copiada y guardada! Pégala o adjunta hr60-resumo-consulta.png.',
       'summary.btnPrint': 'Imprimir / Guardar PDF',
       'summary.btnShare': 'Compartir (WhatsApp, Correo…)',
       'summary.btnShareImage': 'Compartir imagen (WhatsApp / Correo)',
@@ -588,6 +603,11 @@
       'rest.voice.unavailable': '语音不可用 — 请查看屏幕提示。',
       'rest.voice.repeat': '重播提示',
       'summary.btnOpen': '生成就诊摘要',
+      'summary.modalTitle': '分享结果',
+      'summary.shareBy': '分享方式：',
+      'summary.shareAll': '一键分享',
+      'summary.btnCopyImage': '复制图片',
+      'summary.imageReady': 'PNG 图片已复制并保存！可直接粘贴或作为附件发送。',
       'summary.btnPrint': '打印 / 保存 PDF',
       'summary.btnShare': '分享（微信、WhatsApp、邮件…）',
       'summary.btnShareImage': '分享图片（WhatsApp / 邮件）',
@@ -2031,8 +2051,17 @@
         locale: lang,
         t,
       });
-      const downloadHpCardPng = async () => {
-        const blob = await window.HR60PrintSummary.summaryCardToBlob(getHpCardOpts());
+      const copyHpCardPng = async (blob) => {
+        if (navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem !== 'undefined') {
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            return true;
+          } catch (_) {}
+        }
+        return false;
+      };
+      const downloadHpCardPng = async (existingBlob) => {
+        const blob = existingBlob || await window.HR60PrintSummary.summaryCardToBlob(getHpCardOpts());
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -2041,65 +2070,56 @@
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
-        showHpShareFeedback(t('summary.imageSaved'));
+        return blob;
       };
-      if ($('hp-btn-ps-share-img')) {
-        $('hp-btn-ps-share-img').addEventListener('click', async () => {
-          try {
-            const blob = await window.HR60PrintSummary.summaryCardToBlob(getHpCardOpts());
-            const file = new File([blob], 'hr60-resumo-consulta.png', { type: 'image/png' });
-            if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
-              try {
-                await navigator.share({
-                  title: t('summary.subtitle'),
-                  text: t('summary.title'),
-                  files: [file],
-                });
-                return;
-              } catch (err) {
-                if (err && err.name === 'AbortError') return;
-              }
-            }
-            await downloadHpCardPng();
-          } catch (_) {}
-        });
-      }
-      if ($('hp-btn-ps-dl-img')) {
-        $('hp-btn-ps-dl-img').addEventListener('click', downloadHpCardPng);
-      }
-      if ($('hp-btn-ps-share')) {
-        $('hp-btn-ps-share').addEventListener('click', async () => {
-          const text = getHpShareText();
-          if (navigator.share) {
+      const shareHpCardImage = async (channel) => {
+        try {
+          const blob = await window.HR60PrintSummary.summaryCardToBlob(getHpCardOpts());
+          const file = new File([blob], 'hr60-resumo-consulta.png', { type: 'image/png' });
+          if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
             try {
-              await navigator.share({ title: t('summary.subtitle'), text });
+              await navigator.share({
+                title: t('summary.subtitle'),
+                files: [file],
+              });
               return;
             } catch (err) {
               if (err && err.name === 'AbortError') return;
             }
           }
-          try {
-            await navigator.clipboard.writeText(text);
-            showHpShareFeedback(t('summary.copied'));
-          } catch (_) {}
-        });
+          await copyHpCardPng(blob);
+          await downloadHpCardPng(blob);
+          showHpShareFeedback(t('summary.imageReady'));
+          if (channel === 'wa') {
+            window.open('https://web.whatsapp.com/', '_blank', 'noopener');
+          } else if (channel === 'email') {
+            window.location.href = 'mailto:?subject=' + encodeURIComponent(t('summary.subtitle'));
+          }
+        } catch (_) {}
+      };
+      if ($('hp-btn-ps-share-img')) {
+        $('hp-btn-ps-share-img').addEventListener('click', () => shareHpCardImage('all'));
       }
       if ($('hp-btn-ps-wa')) {
-        $('hp-btn-ps-wa').addEventListener('click', () => {
-          window.open('https://wa.me/?text=' + encodeURIComponent(getHpShareText()), '_blank', 'noopener');
-        });
+        $('hp-btn-ps-wa').addEventListener('click', () => shareHpCardImage('wa'));
       }
       if ($('hp-btn-ps-email')) {
-        $('hp-btn-ps-email').addEventListener('click', () => {
-          window.location.href = 'mailto:?subject=' + encodeURIComponent(t('summary.subtitle')) + '&body=' + encodeURIComponent(getHpShareText());
+        $('hp-btn-ps-email').addEventListener('click', () => shareHpCardImage('email'));
+      }
+      if ($('hp-btn-ps-copy-img')) {
+        $('hp-btn-ps-copy-img').addEventListener('click', async () => {
+          try {
+            const blob = await window.HR60PrintSummary.summaryCardToBlob(getHpCardOpts());
+            const copied = await copyHpCardPng(blob);
+            if (!copied) await downloadHpCardPng(blob);
+            showHpShareFeedback(t('summary.imageReady'));
+          } catch (_) {}
         });
       }
-      if ($('hp-btn-ps-copy')) {
-        $('hp-btn-ps-copy').addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(getHpShareText());
-            showHpShareFeedback(t('summary.copied'));
-          } catch (_) {}
+      if ($('hp-btn-ps-dl-img')) {
+        $('hp-btn-ps-dl-img').addEventListener('click', async () => {
+          await downloadHpCardPng();
+          showHpShareFeedback(t('summary.imageSaved'));
         });
       }
       if ($('hp-btn-ps-print')) {

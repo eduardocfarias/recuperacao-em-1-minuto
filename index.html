@@ -736,7 +736,11 @@
 </footer>
 
 <div id="print-summary-modal" class="ps-modal hidden" role="dialog" aria-modal="true" aria-labelledby="ps-modal-title">
-  <div class="ps-toolbar">
+  <div class="ps-toolbar ps-share-card">
+    <div class="ps-card-head">
+      <svg class="ps-head-icon" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      <h2 id="ps-modal-title" class="ps-modal-title" data-i18n="summary.modalTitle">Compartilhar Resultado</h2>
+    </div>
     <div class="ps-toolbar-fields">
       <label>
         <span data-i18n="summary.periodLabel">Período</span>
@@ -751,14 +755,36 @@
         <input id="ps-patient-name" type="text" maxlength="80" data-i18n-placeholder="summary.patientPlaceholder" placeholder="Nome do paciente (opcional)">
       </label>
     </div>
+    <p class="ps-share-by" data-i18n="summary.shareBy">Compartilhar por:</p>
+    <div class="ps-share-list">
+      <button id="btn-ps-wa" type="button" class="ps-share-row">
+        <span class="ps-share-ico ps-ico-wa" aria-hidden="true">💬</span>
+        <span class="ps-share-lbl" data-i18n="summary.btnWhatsapp">WhatsApp</span>
+        <span class="ps-share-chev" aria-hidden="true">›</span>
+      </button>
+      <button id="btn-ps-email" type="button" class="ps-share-row">
+        <span class="ps-share-ico ps-ico-mail" aria-hidden="true">✉️</span>
+        <span class="ps-share-lbl" data-i18n="summary.btnEmail">E-mail</span>
+        <span class="ps-share-chev" aria-hidden="true">›</span>
+      </button>
+      <button id="btn-ps-copy-img" type="button" class="ps-share-row">
+        <span class="ps-share-ico ps-ico-img" aria-hidden="true">🖼️</span>
+        <span class="ps-share-lbl" data-i18n="summary.btnCopyImage">Copiar imagem</span>
+        <span class="ps-share-chev" aria-hidden="true">›</span>
+      </button>
+      <button id="btn-ps-dl-img" type="button" class="ps-share-row">
+        <span class="ps-share-ico ps-ico-dl" aria-hidden="true">⬇️</span>
+        <span class="ps-share-lbl" data-i18n="summary.btnDownloadImage">Baixar imagem (.png)</span>
+        <span class="ps-share-chev" aria-hidden="true">›</span>
+      </button>
+      <button id="btn-ps-print" type="button" class="ps-share-row">
+        <span class="ps-share-ico ps-ico-pdf" aria-hidden="true">🖨️</span>
+        <span class="ps-share-lbl" data-i18n="summary.btnPrint">Imprimir / Salvar PDF</span>
+        <span class="ps-share-chev" aria-hidden="true">›</span>
+      </button>
+    </div>
     <div class="ps-toolbar-actions">
-      <button id="btn-ps-share-img" type="button" class="primary" data-i18n="summary.btnShareImage">Compartilhar imagem (WhatsApp / E-mail)</button>
-      <button id="btn-ps-dl-img" type="button" class="secondary" data-i18n="summary.btnDownloadImage">Baixar imagem (.png)</button>
-      <button id="btn-ps-share" type="button" class="secondary" data-i18n="summary.btnShare">Compartilhar (WhatsApp, E-mail…)</button>
-      <button id="btn-ps-wa" type="button" class="secondary" data-i18n="summary.btnWhatsapp">WhatsApp</button>
-      <button id="btn-ps-email" type="button" class="secondary" data-i18n="summary.btnEmail">E-mail</button>
-      <button id="btn-ps-copy" type="button" class="secondary" data-i18n="summary.btnCopy">Copiar resumo</button>
-      <button id="btn-ps-print" type="button" class="secondary" data-i18n="summary.btnPrint">Imprimir / Salvar PDF</button>
+      <button id="btn-ps-share-img" type="button" class="primary" data-i18n="summary.shareAll">Compartilhar Tudo</button>
       <button id="btn-ps-close" type="button" class="secondary" data-i18n="summary.btnClose">Fechar</button>
     </div>
     <p id="ps-feedback" class="inline-ok hidden"></p>

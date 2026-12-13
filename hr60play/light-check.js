@@ -140,10 +140,11 @@
           try { await videoEl.play(); } catch (_) {}
         }
 
-        if (videoEl && overlayEl && root.HR60PlayFaceGuide && typeof root.HR60PlayFaceGuide.startFaceGuide === 'function') {
+        const faceGuide = typeof window !== 'undefined' ? window.HR60PlayFaceGuide : null;
+        if (videoEl && overlayEl && faceGuide && typeof faceGuide.startFaceGuide === 'function') {
           try {
             faceSeenFrames = 0;
-            stopGuide = root.HR60PlayFaceGuide.startFaceGuide(videoEl, overlayEl, (state) => {
+            stopGuide = faceGuide.startFaceGuide(videoEl, overlayEl, (state) => {
               if (state === 'ok' || state === 'move' || state === 'center') {
                 faceSeenFrames = (faceSeenFrames || 0) + 1;
               }

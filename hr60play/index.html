@@ -79,7 +79,7 @@
         </div>
 
         <div class="hp-cloud-account" id="hp-cloud-account-box">
-          <div class="hp-row-head">
+          <div class="hp-row-head" id="hp-cloud-head-row">
             <strong class="hp-label" style="margin:0" data-i18n="cloud.accountTitle">Sincronização automática (Firebase)</strong>
             <span id="hp-cloud-badge" class="hp-status-pill" data-i18n="cloud.loggedOut">Desconectado</span>
           </div>
@@ -96,9 +96,12 @@
             <p id="hp-auth-error" class="hp-inline-err hidden" role="alert"></p>
           </div>
           <div id="hp-cloud-logged-in" class="hidden">
-            <div class="hp-logged-row">
-              <span id="hp-auth-user-email" class="hp-user-email">—</span>
-              <div class="hp-btn-row">
+            <div class="hp-row-head" style="gap:8px">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0">
+                <span id="hp-auth-user-email" class="hp-user-email">—</span>
+                <span class="hp-status-pill ok" data-i18n="cloud.loggedIn">Conectado</span>
+              </div>
+              <div class="hp-btn-row" style="margin:0">
                 <button id="hp-btn-enable-notif" type="button" class="hp-btn-mini" data-i18n="cloud.btnEnableNotif">Ativar alertas</button>
                 <button id="hp-btn-signout" type="button" class="hp-btn-mini" data-i18n="cloud.btnSignOut">Sair</button>
               </div>
@@ -419,6 +422,6 @@
 <script src="speech-guide.js?v=1"></script>
 <script src="light-check.js?v=1"></script>
 <script src="print-summary.js?v=3"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

@@ -164,6 +164,8 @@
       'cloud.btnSignUp': 'Criar conta',
       'cloud.btnSignOut': 'Sair',
       'cloud.btnRetryPending': 'Reenviar pendentes',
+      'cloud.retrying': 'Reenviando…',
+      'cloud.confirmSignOut': 'Tem certeza que deseja sair do HR60Play?',
       'cloud.pendingCount': '{n} treino(s) salvo(s) offline aguardando envio.',
       'cloud.myWorkoutsTitle': 'Meus treinos na nuvem',
       'cloud.myWorkoutsEmpty': 'Nenhum treino enviado ainda.',
@@ -355,6 +357,8 @@
       'cloud.btnSignUp': 'Create account',
       'cloud.btnSignOut': 'Sign out',
       'cloud.btnRetryPending': 'Retry pending',
+      'cloud.retrying': 'Retrying…',
+      'cloud.confirmSignOut': 'Are you sure you want to sign out of HR60Play?',
       'cloud.pendingCount': '{n} offline workout(s) waiting to upload.',
       'cloud.myWorkoutsTitle': 'My cloud workouts',
       'cloud.myWorkoutsEmpty': 'No uploaded workouts yet.',
@@ -546,6 +550,8 @@
       'cloud.btnSignUp': 'Crear cuenta',
       'cloud.btnSignOut': 'Cerrar sesión',
       'cloud.btnRetryPending': 'Reenviar pendientes',
+      'cloud.retrying': 'Reenviando…',
+      'cloud.confirmSignOut': '¿Estás seguro de que quieres salir de HR60Play?',
       'cloud.pendingCount': '{n} entrenamiento(s) guardado(s) offline pendientes de envío.',
       'cloud.myWorkoutsTitle': 'Mis entrenamientos en la nube',
       'cloud.myWorkoutsEmpty': 'Aún no hay entrenamientos enviados.',
@@ -737,6 +743,8 @@
       'cloud.btnSignUp': '注册',
       'cloud.btnSignOut': '退出',
       'cloud.btnRetryPending': '重传待发队列',
+      'cloud.retrying': '正在重传…',
+      'cloud.confirmSignOut': '确定要退出 HR60Play 吗？',
       'cloud.pendingCount': '有 {n} 条离线记录等待上传。',
       'cloud.myWorkoutsTitle': '云端训练记录',
       'cloud.myWorkoutsEmpty': '暂无已上传记录。',
@@ -1715,11 +1723,13 @@
     }
 
     function updateCloudAuthUi(user) {
+      const headRow = $('hp-cloud-head-row');
       const badge = $('hp-cloud-badge');
       const outBox = $('hp-cloud-logged-out');
       const inBox = $('hp-cloud-logged-in');
       const uEmail = $('hp-auth-user-email');
       const signedIn = Boolean(user && user.uid);
+      if (headRow) headRow.classList.toggle('hidden', signedIn);
       if (badge) {
         badge.classList.toggle('ok', signedIn);
         badge.textContent = t(signedIn ? 'cloud.loggedIn' : 'cloud.loggedOut');
@@ -1972,6 +1982,7 @@
       }
     });
     $('hp-btn-signout').addEventListener('click', async () => {
+      if (!window.confirm(t('cloud.confirmSignOut'))) return;
       if (window.HR60PlayCloud) await window.HR60PlayCloud.signOut();
     });
     $('hp-btn-export-signin').addEventListener('click', async () => {
@@ -2003,12 +2014,39 @@
     });
     $('hp-btn-retry-pending').addEventListener('click', async () => {
       const cloud = window.HR60PlayCloud;
+      const btn = $('hp-btn-retry-pending');
+      const pendTxt = $('hp-pending-text');
       if (!cloud || !cloud.getUser()) return;
-      const items = await cloud.listPending();
-      for (const p of items) {
-        try { await cloud.uploadTreino(p); } catch (_) {}
+      if (btn) { btn.disabled = true; btn.textContent = t('cloud.retrying'); }
+      try {
+        const items = await cloud.listPending();
+        let failedMsg = '';
+        for (let i = 0; i < items.length; i += 1) {
+          const p = items[i];
+          try {
+            await cloud.uploadTreino({
+              ...p,
+              onProgress: (pct) => {
+                if (pendTxt) {
+                  pendTxt.textContent = t('cloud.retrying') + ' (' + (i + 1) + '/' + items.length + ') ' + pct + '%';
+                }
+              },
+            });
+          } catch (err) {
+            if (err && err.message === 'VIDEO_REQUIRED' && p && p.sessionId) {
+              await cloud.deletePending(p.sessionId);
+            } else {
+              failedMsg = err && err.message ? err.message : 'Upload error';
+            }
+          }
+        }
+        await refreshMyCloudWorkouts();
+        if (failedMsg && pendTxt) {
+          pendTxt.textContent = failedMsg;
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = t('cloud.btnRetryPending'); }
       }
-      refreshMyCloudWorkouts();
     });
     $('hp-btn-open-hr60').addEventListener('click', () => {
       if ($('hp-open-hr60-note')) $('hp-open-hr60-note').classList.remove('hidden');

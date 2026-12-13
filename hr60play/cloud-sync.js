@@ -172,8 +172,11 @@ async function uploadTreino({ sessionId, session, videoBlob, videoExt, onProgres
   if (!videoBlob) {
     throw new Error('VIDEO_REQUIRED');
   }
-  const uid = currentUser.uid;
   const safeExt = videoExt === 'webm' ? 'webm' : 'mp4';
+  const safeBlob = videoBlob instanceof Blob
+    ? videoBlob
+    : new Blob([videoBlob], { type: safeExt === 'mp4' ? 'video/mp4' : 'video/webm' });
+  const uid = currentUser.uid;
   const basePath = 'treinos/' + uid + '/' + sessionId;
   const videoPath = basePath + '/video.' + safeExt;
   const sessionPath = basePath + '/session.json';
@@ -181,8 +184,8 @@ async function uploadTreino({ sessionId, session, videoBlob, videoExt, onProgres
   if (typeof onProgress === 'function') onProgress(2);
   await uploadBlobWithProgress(
     ref(storage, videoPath),
-    videoBlob,
-    { contentType: videoBlob.type || (safeExt === 'mp4' ? 'video/mp4' : 'video/webm') },
+    safeBlob,
+    { contentType: safeBlob.type || (safeExt === 'mp4' ? 'video/mp4' : 'video/webm') },
     (pct) => {
       if (typeof onProgress === 'function') onProgress(Math.min(90, Math.max(4, Math.round(pct * 0.9))));
     },

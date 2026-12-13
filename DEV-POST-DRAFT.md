@@ -103,6 +103,10 @@ The app is honest about the limits: melanin absorbs more light, so the pulse sig
 
 The project keeps evolving — newest first.
 
+### Dec 13, 2026 — A voice guides the 60 seconds of rest
+
+After 2 minutes of strong effort, a sedentary person or a cardiac patient is breathless, sometimes with blurry vision. Reading small text on the screen makes you move your head, and head movement hurts the camera reading. So HR60Play now speaks to you during the recovery minute, using the free voice already built into your phone or computer — it even works offline, at zero cost: "Stay still and look at the camera", "30 seconds left", "10 seconds left", "Done, you can rest now". The voice speaks in the app's 4 languages (PT, EN, ES, 中文), so your eyes and head can stay exactly where the camera needs them: still, facing forward, recovering.
+
 ### Dec 12, 2026 — Real outdoor test on the phone, failures included
 
 Tonight I tested HR60Play outside, in real life, not in a studio: I trained, stopped, faced the phone camera for the 60-second recovery, said how I felt and sent the session. It synced automatically to HR60 on my PC, which analysed the video with the SmartSpectra SDK. Result: peak 89 bpm, 71 bpm after 60 seconds — a drop of 18 bpm, with temperature (23.7 °C), humidity (97%) and perceived effort (5/10) recorded as context.

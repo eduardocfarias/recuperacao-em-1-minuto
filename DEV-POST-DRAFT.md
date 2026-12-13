@@ -123,6 +123,15 @@ Tonight I tested HR60Play outside, in real life, not in a studio: I trained, sto
 
 Real life also means failures, and I want them on record: the same evening, another session (18:48) and an indoor-rower session the day before were rejected by the app as unstable readings — low light and vehicles passing behind me. When the signal is not trustworthy, HR60 shows no estimated number instead of inventing one. That refusal is part of the design: information you can trust enough to take to your cardiologist, never a diagnosis.
 
+### Dec 12, 2026 — Face-positioning guide in HR60Play
+
+One of the hardest parts of a real test is simple: where exactly do I put my face? HR60Play now shows a portrait viewfinder with an oval guide and a live facial mesh, so you can align your face before and during the 60-second recovery recording. When the face is in place, the app says so: "Rosto alinhado — fique imóvel" (Face aligned — stay still).
+
+
+![HR60Play recovery recording with oval face guide and facial mesh: face aligned, stay still](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/7wwyylsuuqy37o1hxa8g.png)
+
+*The guide lives only on the viewfinder. The recorded video stays clean, so the heart-rate reading on HR60 is not affected by the overlay.*
+
 ### Dec 11, 2026 — Phase 2: breathing, check-in and weather context
 
 - **Breathing-rate recovery** is now measured alongside heart-rate recovery: peak breathing rate, rate at 60 s, and the drop.

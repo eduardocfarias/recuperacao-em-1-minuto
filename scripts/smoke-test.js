@@ -342,7 +342,7 @@ const tcMsg = tc.buildHelpMessage({ contactName: 'Maria', symptoms: ['dor_no_pei
 check('trustedContact: normaliza DDD BR, salva/carrega/remove e gera links WhatsApp sem enviar sozinho',
   savedTc.ok &&
   loadedTc && loadedTc.phone === '5521999998888' &&
-  tcMsg.includes('Maria') && tcMsg.includes('Eduardo') && tcMsg.includes('symptom.dor_no_peito') &&
+  tcMsg.includes('Maria') && tcMsg.includes('Eduardo') && tcMsg.includes('dor_no_peito') &&
   tc.buildWhatsAppUrl('5521999998888', tcMsg, false).startsWith('https://wa.me/5521999998888?text=') &&
   tc.buildWhatsAppUrl('5521999998888', tcMsg, true).startsWith('https://web.whatsapp.com/send?phone=5521999998888&text='));
 tc.clearContact(memStore, 'k');

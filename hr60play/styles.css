@@ -266,9 +266,6 @@ h1, h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; 
 .hp-status-pill.ok { background: #dcfce7; border-color: #86efac; color: #166534; }
 .hp-status-pill.warn { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
 
-.hp-rec-timer { font-size: 28px; font-weight: 800; color: #dc2626; }
-.hp-video-wrap { position: relative; border-radius: 14px; overflow: hidden; background: #0f172a; margin: 8px 0; }
-.hp-video-wrap video { width: 100%; max-height: 290px; object-fit: cover; display: block; transform: scaleX(-1); }
 .hp-rec-badge {
   position: absolute; top: 10px; left: 10px;
   background: rgba(220, 38, 38, 0.92); color: #ffffff;

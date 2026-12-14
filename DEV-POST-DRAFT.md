@@ -18,14 +18,12 @@ The app is for anyone — sedentary people, cardiac patients and athletes — as
 
 ## Screenshots
 
-The app's four screens, in order: consent, exercise, 60-second recovery, and result. These are real sessions from the author's own tests, with the exercise screen shown in demo mode; the consent, analysis and result screens are real camera measurements, not simulation.
+The app's screens, in order: consent, 60-second recovery analysis, and result. These are real sessions from the author's own tests — real camera measurements, not simulation.
 1. Consent and profile selection — real session, cardiac patient profile.
 ![Consent](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/8g8jcjleu7tfuiahp4na.png)
-2. Exercise — live pulse during the 2-minute effort (demo/simulation mode, DEMO_MODE=1).
-![Exercise](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/hs4z9s1s9hh6cw53k4jg.png)
-3. Live analysis of a recorded recovery — pulse read from the face at 110 bpm while processing.
+2. Live analysis of a recorded recovery — pulse read from the face at 110 bpm while processing.
 ![Recovery](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/okyd4d81by42e482k9h6.png)
-4. Real result: peak 158 bpm, 117 bpm after 60 seconds, a drop of 41 bpm (-25.9%), with breathing recovery and personal history.
+3. Real result: peak 158 bpm, 117 bpm after 60 seconds, a drop of 41 bpm (-25.9%), with breathing recovery and personal history.
 ![Result](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/fcwhd9ik4j60jpgawzwv.png)
 
 ## How SmartSpectra is used
